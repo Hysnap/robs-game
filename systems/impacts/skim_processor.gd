@@ -6,6 +6,8 @@ const _ImpactRouter = preload("res://systems/impacts/impact_router.gd")
 const _ConditionEvaluator = preload("res://systems/condition_evaluator.gd")
 const _ActionPipelineHelpers = preload("res://systems/action_pipeline/action_pipeline_helpers.gd")
 
+const CANONICAL_POOLS: Array[String] = ["residents", "establishments", "caches", "organizations"]
+
 ## Returns true when metric_id is backed by a mounted sink declaring 'skim_config'
 static func is_skim_metric(metric_id: String) -> bool:
 	var sink: Variant = _ImpactRouter.get_sink(metric_id.to_upper().strip_edges())
@@ -42,8 +44,8 @@ static func refresh_turn_willingness(world_state: Dictionary) -> void:
 			continue
 
 		var elig_filter: Dictionary = skim_cfg.get("eligibility_filter", {})
-		for resident_id in residents.keys():
-			var resident: Variant = residents[resident_id]
+		for resident_key in residents.keys():
+			var resident: Variant = residents[resident_key]
 			if not (resident is Dictionary) or not resident.has(loyalty_field):
 				continue
 			if not _matches_actor_eligibility(resident, elig_filter):
@@ -74,15 +76,19 @@ static func process_verb_impact(
 		push_error("[SkimProcessor] FAIL_LOUD: Profile '%s' missing 'skim_config'." % metric_id)
 		return {"attempted": false, "reason": "missing_skim_config"}
 
-	var actor_id: String = str(directive.get(
+	var raw_actor: Variant = directive.get(
 		"assigned_to",
-		directive.get("assigned_agent", directive.get("initiator_id", "PLAYER"))
-	)).strip_edges()
-	var actor_key: Variant = _ActionPipelineHelpers.normalize_entity_key(actor_id)
+		directive.get("assigned_agent", directive.get("initiator_id", null))
+	)
+	var actor_id: int = _to_entity_int_key(raw_actor)
+	if actor_id < 0:
+		push_error("[SkimProcessor] FAIL_LOUD: Invalid or missing numeric actor id '%s'." % str(raw_actor))
+		return {"attempted": false, "reason": "invalid_actor_id"}
+
 	var residents: Dictionary = world_state.get("residents", {})
-	var actor: Variant = residents.get(actor_key, residents.get(actor_id))
-	if not (actor is Dictionary):
+	if not residents.has(actor_id) or not (residents[actor_id] is Dictionary):
 		return {"attempted": false, "reason": "actor_not_resident"}
+	var actor: Dictionary = residents[actor_id]
 
 	var elig_filter: Dictionary = skim_cfg.get("eligibility_filter", {})
 	if not _matches_actor_eligibility(actor, elig_filter):
@@ -97,10 +103,10 @@ static func process_verb_impact(
 		return {"attempted": false, "reason": "invalid_willingness_config"}
 
 	if not actor.has(loyalty_field):
-		push_error("[SkimProcessor] FAIL_LOUD: Actor '%s' missing loyalty field '%s'." % [actor_id, loyalty_field])
+		push_error("[SkimProcessor] FAIL_LOUD: Actor '%d' missing loyalty field '%s'." % [actor_id, loyalty_field])
 		return {"attempted": false, "reason": "loyalty_unavailable"}
 	if not actor.has(state_field):
-		push_error("[SkimProcessor] FAIL_LOUD: Actor '%s' missing hydrated willingness field '%s'." % [actor_id, state_field])
+		push_error("[SkimProcessor] FAIL_LOUD: Actor '%d' missing hydrated willingness field '%s'." % [actor_id, state_field])
 		return {"attempted": false, "reason": "willingness_unhydrated"}
 
 	var loyalty: float = float(actor[loyalty_field])
@@ -173,6 +179,20 @@ static func process_verb_impact(
 		"flow": flow
 	}
 
+static func _to_entity_int_key(raw_id: Variant) -> int:
+	if raw_id == null:
+		return -1
+	if typeof(raw_id) == TYPE_INT:
+		return int(raw_id)
+	if typeof(raw_id) == TYPE_FLOAT:
+		var f: float = float(raw_id)
+		return int(f) if is_equal_approx(f, floor(f)) else -1
+	if typeof(raw_id) == TYPE_STRING:
+		var s: String = str(raw_id).strip_edges()
+		if s.is_valid_int():
+			return s.to_int()
+	return -1
+
 static func _matches_actor_eligibility(actor: Dictionary, elig_filter: Dictionary) -> bool:
 	if elig_filter.is_empty():
 		return true
@@ -192,18 +212,19 @@ static func _matches_actor_eligibility(actor: Dictionary, elig_filter: Dictionar
 static func _transfer_from_entity(
 	world_state: Dictionary,
 	directive: Dictionary,
-	actor_id: String,
+	actor_id: int,
 	rule: Dictionary,
 	item_id: String,
 	volume: float,
 	fraction: float
 ) -> float:
 	var entity_field: String = str(rule.get("entity_field", "")).strip_edges()
-	var entity_id: Variant = directive.get(entity_field, null)
-	if entity_field.is_empty() or entity_id == null or str(entity_id).is_empty():
-		push_error("[SkimProcessor] FAIL_LOUD: Missing source entity '%s'." % entity_field)
+	var raw_entity_id: Variant = directive.get(entity_field, null)
+	var entity_id: int = _to_entity_int_key(raw_entity_id)
+	if entity_field.is_empty() or entity_id < 0:
+		push_error("[SkimProcessor] FAIL_LOUD: Missing or non-numeric source entity '%s' ('%s')." % [entity_field, str(raw_entity_id)])
 		return 0.0
-	if str(entity_id) == actor_id:
+	if entity_id == actor_id:
 		return 0.0
 
 	if not _entity_exists(world_state, entity_id) or not _entity_exists(world_state, actor_id):
@@ -219,33 +240,31 @@ static func _transfer_from_entity(
 
 static func _split_actor_credit(
 	world_state: Dictionary,
-	actor_id: String,
+	actor_id: int,
 	actor: Dictionary,
 	rule: Dictionary,
 	item_id: String,
 	volume: float,
 	fraction: float
 ) -> float:
-	var destination_id: Variant = null
+	var destination_id: int = -1
 	var destination: String = str(rule.get("destination", "")).strip_edges()
 	if destination == "ACTOR_EMPLOYER":
 		for employer_field in ["employer_establishment_id", "primary_employer_establishment_id", "work_establishment_id"]:
-			var employer_id: Variant = actor.get(employer_field, null)
-			if employer_id != null and not str(employer_id).is_empty() and str(employer_id) != "0":
-				destination_id = employer_id
+			var candidate_id: int = _to_entity_int_key(actor.get(employer_field, null))
+			if candidate_id > 0:
+				destination_id = candidate_id
 				break
 	elif destination == "ACTOR_ORG":
 		for org_field in ["employer_org_id", "org_id", "primary_org_id"]:
-			var org_id: Variant = actor.get(org_field, null)
-			if org_id != null and not str(org_id).is_empty():
-				destination_id = org_id
+			var candidate_id: int = _to_entity_int_key(actor.get(org_field, null))
+			if candidate_id > 0:
+				destination_id = candidate_id
 				break
 	elif not destination.is_empty():
-		destination_id = actor.get(destination)
+		destination_id = _to_entity_int_key(actor.get(destination, null))
 
-	if destination_id == null or str(destination_id).is_empty() or str(destination_id) == "0":
-		return 0.0
-	if str(destination_id) == actor_id:
+	if destination_id <= 0 or destination_id == actor_id:
 		return 0.0
 
 	if not _entity_exists(world_state, actor_id) or not _entity_exists(world_state, destination_id):
@@ -253,7 +272,7 @@ static func _split_actor_credit(
 	var actor_inventory: Dictionary = _ActionPipelineHelpers.get_entity_inventory(world_state, actor_id)
 	var available: float = float(actor_inventory.get(item_id, 0.0))
 	if available < volume:
-		push_error("[SkimProcessor] FAIL_LOUD: Actor '%s' holds %.2f of '%s' (expected >= %.2f post-action credit)." % [actor_id, available, item_id, volume])
+		push_error("[SkimProcessor] FAIL_LOUD: Actor '%d' holds %.2f of '%s' (expected >= %.2f post-action credit)." % [actor_id, available, item_id, volume])
 		return 0.0
 
 	var skim_amount: float = _ConditionEvaluator.calculate_ratio_amount(volume, fraction, available)
@@ -291,10 +310,11 @@ static func _resolve_volume(rule: Dictionary, directive: Dictionary, action_resu
 			return 0.0
 	return _ConditionEvaluator.multiply_non_negative_values(values)
 
-static func _entity_exists(world_state: Dictionary, entity_id: Variant) -> bool:
-	var key: Variant = _ActionPipelineHelpers.normalize_entity_key(entity_id)
-	for pool_name in ["residents", "establishments", "caches", "organizations"]:
+static func _entity_exists(world_state: Dictionary, entity_id: int) -> bool:
+	if entity_id < 0:
+		return false
+	for pool_name in CANONICAL_POOLS:
 		var pool: Dictionary = world_state.get(pool_name, {})
-		if pool.has(key) or pool.has(str(key)):
+		if pool.has(entity_id):
 			return true
 	return false

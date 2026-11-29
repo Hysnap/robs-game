@@ -642,11 +642,18 @@ func _on_pin_pressed() -> void:
 		var p_meta = opt_postal.get_item_metadata(opt_postal.selected)
 		postal_class = str(p_meta.get("id", "")) if p_meta is Dictionary else str(p_meta)
 
+	var active_verb: String = _get_active_verb()
+	var loc_scope: String = str(loc_meta.get("type", "DISTRICT")) if loc_meta is Dictionary else "DISTRICT"
+	var allowed_scopes: Array[String] = DirectiveComposerControllerScript.get_allowed_scopes(active_verb)
+	if not allowed_scopes.is_empty() and not allowed_scopes.has(loc_scope):
+		push_warning("[StickyOrderPad] Selected location scope '%s' is not valid for verb '%s'." % [loc_scope, active_verb])
+		return
+
 	var raw_node_id: Variant = loc_meta.get("id", "") if loc_meta is Dictionary else ""
 	var raw_contact_id: Variant = contact_meta if contact_meta != null and str(contact_meta) != "" else ""
 
 	var form_data: Dictionary = {
-		"verb": _get_active_verb(),
+		"verb": active_verb,
 		"initiator_id": actor_id,
 		"assigned_to": actor_id,
 		"assigned_to_name": opt_who.get_item_text(opt_who.selected) if opt_who and opt_who.item_count > 0 else "",

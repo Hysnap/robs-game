@@ -125,6 +125,9 @@ static func get_effective_score(
 		if clearance <= 0.0:
 			continue
 		var org_raw: float = get_direct_score(world_state, org_scope, org_id, target_scope, target_id, pool_container)
+		if org_raw <= 0.0 and org_scope == "ORG":
+			var alt_org_id: String = org_id.trim_prefix("ORG:") if org_id.begins_with("ORG:") else ("ORG:" + org_id)
+			org_raw = get_direct_score(world_state, org_scope, alt_org_id, target_scope, target_id, pool_container)
 		var inherited: float = org_raw * clampf(clearance, 0.0, 1.0)
 		if inherited > best_score:
 			best_score = inherited
@@ -552,8 +555,10 @@ static func process_verb_impact(world_state: Dictionary, impact_params: Dictiona
 
 	return {}
 
-## Returns whether an entity's existence/threshold is breached (>= existence_threshold)
+## Returns whether an entity is known either via its 0.0 baseline exposure tier or by breaching existence_threshold
 static func is_entity_known(score: float, target_scope: String, rules_module: String = DEFAULT_RULES_MODULE) -> bool:
+	if not get_exposed_fields(0.0, target_scope, rules_module).is_empty():
+		return true
 	var rules: Dictionary = get_rules(rules_module)
 	var defaults: Dictionary = rules.get("curve_defaults", {})
 	var scope_cfg: Dictionary = rules.get("scopes", {}).get(target_scope.to_upper(), {})
@@ -735,6 +740,7 @@ static func get_crew_residents(ws: Dictionary) -> Array[Dictionary]:
 	return crew
 
 ## Returns player-known districts and establishments (in active_district_id plus known external venues) filtered by 0-100 perception thresholds
+## Returns player-known districts and establishments (in active_district_id plus known external venues) filtered by 0-100 perception thresholds
 static func get_known_locations(active_district_id: String, ws: Dictionary) -> Array[Dictionary]:
 	var locations: Array[Dictionary] = []
 	var intel_ctx: Dictionary = build_player_intel_context(ws)
@@ -774,6 +780,9 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 				var a_scope := str(aff.get("org_scope", "ORG")).to_upper()
 				var a_id := str(aff.get("org_id", ""))
 				collect_from_dossier.call(pools.get(a_scope, {}).get(a_id, null))
+				if a_scope == "ORG" and not a_id.is_empty():
+					var alt_a_id: String = a_id.trim_prefix("ORG:") if a_id.begins_with("ORG:") else ("ORG:" + a_id)
+					collect_from_dossier.call(pools.get(a_scope, {}).get(alt_a_id, null))
 
 	# A. Known Districts (from world_state["districts"], active_district_id, and knowledge_pools)
 	var districts_map: Dictionary = ws.get("districts", {})
@@ -794,7 +803,7 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 		for cid in candidate_ids:
 			escaped_d.append("'%s'" % cid.replace("'", "''"))
 		var d_rows: Array = DBManager.query_rows(
-			"SELECT district_id, display_name FROM districts WHERE district_id IN (%s);" % ", ".join(escaped_d)
+			"SELECT district_id, COALESCE(NULLIF(display_name, ''), district_id) AS display_name FROM districts WHERE district_id IN (%s);" % ", ".join(escaped_d)
 		)
 		for dr in d_rows:
 			district_names_by_id[str(dr.get("district_id", ""))] = str(dr.get("display_name", ""))
@@ -805,7 +814,7 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 		var score: float = get_collective_score(ws, observers, "DISTRICT", s_id)
 		if is_landmark and score < 20.0:
 			score = 20.0
-		if s_id != active_district_id and not is_entity_known(score, "DISTRICT"):
+		if not is_entity_known(score, "DISTRICT"):
 			continue
 
 		var d_name: String = str(dist_rec.get("display_name", ""))
@@ -850,16 +859,15 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 				e.establishment_id,
 				e.name,
 				e.district_id,
-				d.display_name AS district_name,
+				COALESCE(NULLIF(d.display_name, ''), e.district_id) AS district_name,
 				e.unit_door_number,
-				l_cat.code AS category_code,
-				l_cat.title AS category_title,
+				COALESCE(l_cat.code, 'COMMERCIAL') AS category_code,
+				COALESCE(l_cat.title, '') AS category_title,
 				e.capacity
 			FROM establishments e
-			JOIN districts d ON e.district_id = d.district_id
-			JOIN system_labels l_cat ON e.category_id = l_cat.label_id
-			WHERE e.establishment_id IN (%s)
-			  AND e.is_vacant = 0;
+			LEFT JOIN districts d ON e.district_id = d.district_id
+			LEFT JOIN system_labels l_cat ON e.category_id = l_cat.label_id
+			WHERE e.establishment_id IN (%s);
 		""" % ", ".join(extra_estab_ids))
 		for er in extra_rows:
 			var er_id := int(er.get("establishment_id", 0))

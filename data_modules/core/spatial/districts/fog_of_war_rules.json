@@ -15,17 +15,6 @@
     "unexplored_placeholder_text": "UI_LBL_UNEXPLORED_TERRITORY"
   },
   "field_access": {
-    "universally_known_fields": [
-      "district_id",
-      "display_name",
-      "district_type",
-      "initial_sector",
-      "grid_coords",
-      "grid_size",
-      "spatial_anchor",
-      "spatial_radius",
-      "civic_features_list"
-    ],
     "engine_metadata_fields": [
       "is_known",
       "is_home_turf",

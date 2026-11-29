@@ -30,7 +30,6 @@ static func _get_rules() -> Dictionary:
 	assert(parsed.has("field_access"), "FATAL: [DistrictPerceptionFilter] Missing 'field_access' section in fog_of_war rules.")
 
 	var field_access: Dictionary = parsed["field_access"]
-	assert(field_access.has("universally_known_fields"), "FATAL: [DistrictPerceptionFilter] Missing 'universally_known_fields' in field_access.")
 	assert(field_access.has("engine_metadata_fields"), "FATAL: [DistrictPerceptionFilter] Missing 'engine_metadata_fields' in field_access.")
 	assert(field_access.has("unexplored_masked_defaults"), "FATAL: [DistrictPerceptionFilter] Missing 'unexplored_masked_defaults' in field_access.")
 
@@ -150,7 +149,7 @@ static func filter_district_view(raw_data: Dictionary, player_context: Dictionar
 	var general_cfg: Dictionary = rules["general"]
 	var field_access: Dictionary = rules["field_access"]
 
-	var universally_known: Array = field_access["universally_known_fields"]
+	var universally_known: Array[String] = IntelManagerScript.get_exposed_fields(0.0, "DISTRICT")
 	var engine_metadata: Array = field_access["engine_metadata_fields"]
 	var masked_defaults: Dictionary = field_access["unexplored_masked_defaults"]
 	var metric_profiles: Array = _get_perceived_metric_profiles()

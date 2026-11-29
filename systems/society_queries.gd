@@ -1279,20 +1279,31 @@ static func get_commercial_establishments_within_radius(
 		return results
 
 	var districts_map: Dictionary = world_state.get("districts", {})
-	if not districts_map.has(center_district_id):
-		return results
-
-	var center_pos: Vector2 = _resolve_district_anchor_meters(districts_map[center_district_id])
-	var escaped_districts: Array[String] = []
+	var anchor_by_district: Dictionary = {}
 
 	for d_id_raw in districts_map.keys():
 		var d_id := str(d_id_raw)
 		var d_rec = districts_map[d_id_raw]
-		if not (d_rec is Dictionary):
-			continue
-		var d_pos: Vector2 = _resolve_district_anchor_meters(d_rec)
+		if d_rec is Dictionary and (d_rec.has("spatial_anchor") or d_rec.has("grid_coords")):
+			anchor_by_district[d_id] = _resolve_district_anchor_meters(d_rec)
+
+	if not anchor_by_district.has(center_district_id) and DBManager.is_database_open():
+		var db_dists: Array = DBManager.query_rows("SELECT district_id, grid_x, grid_z FROM districts;")
+		for row in db_dists:
+			var did := str(row.get("district_id", ""))
+			if not did.is_empty() and not anchor_by_district.has(did):
+				anchor_by_district[did] = Vector2(float(row.get("grid_x", 0)) * 200.0, float(row.get("grid_z", 0)) * 200.0)
+
+	if not anchor_by_district.has(center_district_id):
+		return results
+
+	var center_pos: Vector2 = anchor_by_district[center_district_id]
+	var escaped_districts: Array[String] = []
+
+	for d_id in anchor_by_district.keys():
+		var d_pos: Vector2 = anchor_by_district[d_id]
 		if center_pos.distance_to(d_pos) <= radius_m:
-			escaped_districts.append("'%s'" % d_id.replace("'", "''"))
+			escaped_districts.append("'%s'" % str(d_id).replace("'", "''"))
 
 	if escaped_districts.is_empty():
 		return results

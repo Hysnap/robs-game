@@ -28,15 +28,24 @@
       "weekly_decay": 2.0,
       "thresholds": [
         {
-          "min_score": 1.0,
+          "min_score": 0.0,
           "fields": [
             "district_id",
             "display_name",
             "district_type",
-            "type_title",
+            "borough_id",
+            "borough_name",
+            "initial_sector",
             "grid_coords",
-            "grid_size"
+            "grid_size",
+            "spatial_anchor",
+            "spatial_radius",
+            "civic_features_list"
           ]
+        },
+        {
+          "min_score": 1.0,
+          "fields": ["type_title"]
         },
         {
           "min_score": 20.0,
@@ -73,6 +82,7 @@
       "default_access_permeability": 0.5,
       "weekly_decay": 2.5,
       "thresholds": [
+        { "min_score": 0.0, "fields": [] },
         {
           "min_score": 1.0,
           "fields": [
@@ -112,6 +122,7 @@
       "default_access_permeability": 0.6,
       "weekly_decay": 1.5,
       "thresholds": [
+        { "min_score": 0.0, "fields": [] },
         {
           "min_score": 1.0,
           "fields": [
@@ -158,6 +169,7 @@
       "default_access_permeability": 0.4,
       "weekly_decay": 4.0,
       "thresholds": [
+        { "min_score": 0.0, "fields": [] },
         {
           "min_score": 1.0,
           "fields": ["event_id", "event_type", "district_id"]
