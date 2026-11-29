@@ -2,11 +2,13 @@
 extends SceneTree
 
 const FILTER = preload("res://systems/multilayer_info_loop/district_perception_filter.gd")
+const CONDITION_EVALUATOR = preload("res://systems/condition_evaluator.gd")
 
 func _init() -> void:
 	print("\n=======================================================")
 	print("   STARTING DEMOGRAPHIC FUZZING & PERCEPTION TEST      ")
 	print("=======================================================")
+	_test_signed_impact_fuzz()
 
 	# 1. Setup Ground-Truth Raw District Data
 	var raw_ward: Dictionary = {
@@ -116,3 +118,22 @@ func _init() -> void:
 	print("   ALL DEMOGRAPHIC FUZZING TESTS PASSED CLEANLY!       ")
 	print("=======================================================\n")
 	quit(0)
+
+func _test_signed_impact_fuzz() -> void:
+	var negative_value: float = CONDITION_EVALUATOR.calculate_fuzzed_ratio(
+		-50.0, false, -0.1, 0.1, 0.0, 0.0
+	)
+	assert(negative_value < 0.0, "FAILED: Fuzzing must preserve negative signed impacts.")
+
+	var negative_bucket: Variant = CONDITION_EVALUATOR.transform_measure(-50.0, {
+		"mode": "N_BUCKET",
+		"fuzz_jitter_min": -0.1,
+		"fuzz_jitter_max": 0.1,
+		"buckets": [
+			{"max": -20.0, "token": "NEGATIVE"},
+			{"max": 20.0, "token": "NEUTRAL"},
+			{"token": "POSITIVE"}
+		]
+	})
+	assert(negative_bucket == "NEGATIVE", "FAILED: Negative impacts must map to their negative perception bucket.")
+	print("  PASS: Fuzzing and bucketing preserve signed negative impacts.")

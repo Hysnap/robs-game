@@ -17,6 +17,7 @@ const _DBManager = preload("res://systems/db_manager.gd")
 const _ObligationLedger = preload("res://systems/economy/obligation_ledger.gd")
 const _MacroEconomyProcessor = preload("res://systems/economy/macro_economy_processor.gd")
 const _LifeCycleProcessor = preload("res://systems/life_cycle_processor.gd")
+const _SkimProcessor = preload("res://systems/impacts/skim_processor.gd")
 
 const WINDOW_ANCHOR_HOURS := {
 	"EARLY_MORNING": 6.0,
@@ -44,10 +45,10 @@ static func execute_directive(world_state: Dictionary, action_directive: Diction
 		for metric_key in deltas.keys():
 			var delta_val: float = float(deltas[metric_key])
 			var scope: String = _ImpactRouter.get_metric_scope(metric_key)
-			var recipient_id: String = initiator_id if scope == "ACTOR" else target_node_id
+			var recipient_id: String = initiator_id if (scope in ["RESIDENT", "OPERATIONAL_TIME"]) else target_node_id
 			_ImpactRouter.dispatch_delta(world_state, recipient_id, metric_key, delta_val)
 
-		var verb_impacts_meta: Dictionary = _dispatch_verb_impacts(world_state, action_directive, verb_token, initiator_id, target_node_id)
+		var verb_impacts_meta: Dictionary = _dispatch_verb_impacts(world_state, action_directive, verb_token, initiator_id, target_node_id, result)
 		if not verb_impacts_meta.is_empty():
 			result["verb_impacts"] = verb_impacts_meta
 
@@ -92,13 +93,13 @@ static func _matches_impact_conditions(world_state: Dictionary, directive: Dicti
 
 	return true
 
-## Loads and executes declarative JSON impact configs from the verb's mounted core + active flavour impacts_dirs
 static func _dispatch_verb_impacts(
 	world_state: Dictionary,
 	directive: Dictionary,
 	verb_token: String,
 	actor_id: String,
-	target_node_id: String
+	target_node_id: String,
+	action_result: Dictionary = {}
 ) -> Dictionary:
 	var applied: Dictionary = {}
 	if verb_token.is_empty():
@@ -121,12 +122,17 @@ static func _dispatch_verb_impacts(
 			continue
 
 		var metric_id: String = str(parsed.get("metric_id", full_path.get_file().get_basename())).to_upper().strip_edges()
+		parsed["metric_id"] = metric_id
 		if metric_id == "OBLIGATION":
 			var obl_outcome: Dictionary = _ObligationLedger.process_verb_impact(world_state, directive, parsed)
 			if not obl_outcome.is_empty():
 				applied[metric_id] = obl_outcome
 				if obl_outcome.has("impacts") and obl_outcome["impacts"] is Array:
 					_apply_calendar_event_impacts(world_state, obl_outcome["impacts"], target_node_id, actor_id)
+		elif _SkimProcessor.is_skim_metric(metric_id):
+			var skim_outcome: Dictionary = _SkimProcessor.process_verb_impact(world_state, directive, parsed, action_result)
+			if not skim_outcome.is_empty():
+				applied[metric_id] = skim_outcome
 		elif parsed.has("rules_module") or parsed.has("model"):
 			var target_scope: String = str(parsed.get("target_scope", directive.get("target_scope", "DISTRICT"))).to_upper().strip_edges()
 			var resolved_target_id: String = target_node_id
@@ -154,11 +160,15 @@ static func _dispatch_verb_impacts(
 		elif parsed.has("delta"):
 			var delta_val: float = float(parsed["delta"])
 			var scope: String = _ImpactRouter.get_metric_scope(metric_id)
-			var target_role: String = str(parsed.get("target_role", "ACTOR")).to_upper().strip_edges()
+			var target_role: String = str(parsed.get("target_role", "RESIDENT")).to_upper().strip_edges()
 			var recipient_id: String = target_node_id
-			if scope == "ACTOR" or scope == "RESIDENT":
+			if scope in ["RESIDENT", "OPERATIONAL_TIME"]:
 				if target_role == "COUNTERPARTY":
-					recipient_id = str(directive.get("target_resident_id", directive.get("counterparty_id", directive.get("source_id", actor_id))))
+					recipient_id = str(directive.get("target_resident_id", directive.get("counterparty_id", actor_id)))
+				elif target_role == "ESTABLISHMENT":
+					recipient_id = str(directive.get("target_entity_id", target_node_id))
+				elif target_role == "ORGANIZATION":
+					recipient_id = str(directive.get("target_org_id", directive.get("org_id", target_node_id)))
 				else:
 					recipient_id = actor_id
 			elif scope == "OPERATIONS_STAMP" and target_node_id.is_empty():
@@ -184,7 +194,7 @@ static func _apply_calendar_event_impacts(
 		var scope := str(entry.get("target_scope", _ImpactRouter.get_metric_scope(metric_id))).to_upper().strip_edges()
 		var recipient_id := str(entry.get("target_id", "")).strip_edges()
 		if recipient_id.is_empty():
-			recipient_id = default_actor_id if (scope == "ACTOR" and not default_actor_id.is_empty()) else default_location_id
+			recipient_id = default_actor_id if (scope == "RESIDENT" and not default_actor_id.is_empty()) else default_location_id
 		if not recipient_id.is_empty():
 			_ImpactRouter.dispatch_delta(world_state, recipient_id, metric_id, delta_val)
 
@@ -1171,6 +1181,8 @@ static func _evaluate_cascade_impacts(
 	executed_events: Array,
 	diary_memos: Array[String]
 ) -> void:
+	_SkimProcessor.refresh_turn_willingness(world_state)
+
 	var order_keys: Array[String] = []
 	var layer_keys: Array[String] = ["core"]
 
@@ -1227,7 +1239,12 @@ static func _evaluate_cascade_impacts(
 
 	for file_path in ordered_files:
 		var doc: Dictionary = ScenarioManifestManager.load_json_file(file_path)
-		var rules_arr: Array = doc.get("cascades", []) if doc.get("cascades", null) is Array else ([doc] if not doc.is_empty() else [])
+		var raw_cascades: Variant = doc.get("cascades", null)
+		var rules_arr: Array = []
+		if raw_cascades is Array:
+			rules_arr = raw_cascades
+		elif not doc.is_empty():
+			rules_arr = [doc]
 
 		for rule_raw in rules_arr:
 			if not (rule_raw is Dictionary):
@@ -1237,7 +1254,7 @@ static func _evaluate_cascade_impacts(
 			var eval_scope := str(rule.get("scope", _ImpactRouter.get_metric_scope(rule_id))).to_upper().strip_edges()
 
 			var candidate_ids: Array[String] = []
-			if eval_scope in ["ACTOR", "RESIDENT"]:
+			if eval_scope in ["RESIDENT"]:
 				for r_key in residents_dict.keys():
 					candidate_ids.append(str(r_key))
 			elif eval_scope == "DISTRICT":
@@ -1250,6 +1267,8 @@ static func _evaluate_cascade_impacts(
 				candidate_ids.append(leader_id if not leader_id.is_empty() else "PLAYER")
 
 			for cand_id in candidate_ids:
+				if eval_scope in ["RESIDENT"]:
+					_hydrate_actor_daily_lot_thresholds(world_state, cand_id, sim_day)
 				var ctx_directive: Dictionary = {
 					"target_resident_id": cand_id,
 					"assigned_to": cand_id,
@@ -1267,7 +1286,7 @@ static func _evaluate_cascade_impacts(
 					var scale_by_horizon: bool = bool(rule.get("scale_by_horizon", false))
 					var applied_delta: float = (base_delta * horizon_scale) if scale_by_horizon else base_delta
 					var rec_scope := str(rule.get("target_scope", _ImpactRouter.get_metric_scope(target_metric))).to_upper().strip_edges()
-					var rec_id := cand_id if rec_scope in ["ACTOR", "RESIDENT"] else str(rule.get("target_id", cand_id))
+					var rec_id := cand_id if rec_scope in ["RESIDENT"] else str(rule.get("target_id", cand_id))
 					_ImpactRouter.dispatch_delta(world_state, rec_id, target_metric, applied_delta)
 
 				# 2. Optional follow-on action trigger (Leader never forced; non-Leader evaluated via OCEAN/probability)
@@ -1315,7 +1334,8 @@ static func _matches_cascade_gate(
 	if not _matches_impact_conditions(world_state, directive, rule):
 		return false
 
-	var gate: Dictionary = rule.get("metric_gate", {}) if rule.get("metric_gate", null) is Dictionary else {}
+	var raw_gate: Variant = rule.get("metric_gate", null)
+	var gate: Dictionary = raw_gate if raw_gate is Dictionary else {}
 	if gate.is_empty():
 		return true
 
@@ -1325,12 +1345,55 @@ static func _matches_cascade_gate(
 
 	var curr_val: float = _read_zero_baseline_metric(world_state, entity_id, metric_field)
 	var target_val: float = float(gate.get("value", 0.0))
+	var value_field := str(gate.get("value_field", "")).strip_edges()
+	if not value_field.is_empty():
+		target_val = _read_zero_baseline_metric(world_state, entity_id, value_field)
 	var op := str(gate.get("operator", ">=")).strip_edges()
 	return _ConditionEvaluator.evaluate_gate({
 		"current": curr_val,
 		"target": target_val,
 		"operator": op
 	})
+
+static func _hydrate_actor_daily_lot_thresholds(world_state: Dictionary, actor_id: String, sim_day: int) -> void:
+	var residents_dict: Dictionary = world_state.get("residents", {})
+	var rec: Dictionary = _lookup_resident_record(residents_dict, actor_id)
+	if rec.is_empty():
+		return
+
+	var avail_lots: int = 0
+	var is_unavailable: bool = false
+	var ops: Dictionary = world_state.get("operations", {})
+	for op_key in ops.keys():
+		var k_str := str(op_key)
+		if k_str == "paused_standing_orders_day" or not k_str.ends_with("_day"):
+			continue
+		var stamp_map = ops[op_key]
+		if stamp_map is Dictionary:
+			if stamp_map.has(actor_id) and sim_day <= int(stamp_map[actor_id]):
+				is_unavailable = true
+				break
+			if actor_id.is_valid_int() and stamp_map.has(int(actor_id)) and sim_day <= int(stamp_map[int(actor_id)]):
+				is_unavailable = true
+				break
+
+	if not is_unavailable:
+		var week_str: String = str(rec.get("available_hours_week", "")).strip_edges()
+		if week_str.is_empty() and _DBManager.is_database_open() and actor_id.is_valid_int():
+			var rows: Array = _DBManager.query_rows(
+				"SELECT available_hours_week FROM residents WHERE resident_id = %d LIMIT 1;" % int(actor_id)
+			)
+			if not rows.is_empty() and rows[0] is Dictionary:
+				week_str = str(rows[0].get("available_hours_week", "")).strip_edges()
+				if not week_str.is_empty():
+					rec["available_hours_week"] = week_str
+		if not week_str.is_empty():
+			avail_lots = _CalendarHelper.get_day_lots_for_day(week_str, sim_day)
+		else:
+			avail_lots = _CalendarHelper.hours_to_lots(float(rec.get("daily_operational_limit_hours", 8.0)))
+
+	rec["available_lots_today"] = float(avail_lots)
+	rec["available_lots_today_plus_8"] = float(avail_lots + 8)
 
 static func _read_zero_baseline_metric(world_state: Dictionary, entity_id: String, field_name: String) -> float:
 	var residents_dict: Dictionary = world_state.get("residents", {})

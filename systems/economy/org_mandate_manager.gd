@@ -5,6 +5,7 @@ extends RefCounted
 const DBManagerScript = preload("res://systems/db_manager.gd")
 const CalendarHelperScript = preload("res://systems/calendar_helper.gd")
 const ObligationLedgerScript = preload("res://systems/economy/obligation_ledger.gd")
+const ImpactRouterScript = preload("res://systems/impacts/impact_router.gd")
 
 ## Creates a 4-axis mandate (intra-org manager or inter-org ARMS_LENGTH affiliate) and syncs world_state
 static func create_mandate(world_state: Dictionary, params: Dictionary) -> Dictionary:
@@ -286,6 +287,181 @@ static func evaluate_intervention_authorization(mandate: Dictionary, current_sim
 		"excuse_granted": true
 	}
 
+## Resolves effective OPERATIONAL_TIME_MODIFIER (default 1.0) across establishment -> district -> borough
+static func resolve_day_modifier(world_state: Dictionary, establishment_id: Variant, district_id: String = "") -> float:
+	var est_rec: Dictionary = _lookup_establishment(world_state, establishment_id)
+	if est_rec.has("operational_time_modifier"):
+		return clampf(float(est_rec["operational_time_modifier"]), 0.0, 2.0)
+
+	var resolved_dist: String = district_id.strip_edges()
+	if resolved_dist.is_empty():
+		resolved_dist = str(est_rec.get("district_id", "")).strip_edges()
+
+	var districts: Dictionary = world_state.get("districts", {})
+	if not resolved_dist.is_empty() and districts.has(resolved_dist) and districts[resolved_dist] is Dictionary:
+		var d_rec: Dictionary = districts[resolved_dist]
+		if d_rec.has("operational_time_modifier"):
+			return clampf(float(d_rec["operational_time_modifier"]), 0.0, 2.0)
+		var borough_id: String = str(d_rec.get("borough_id", "")).strip_edges()
+		var boroughs: Dictionary = world_state.get("boroughs", {})
+		if not borough_id.is_empty() and boroughs.has(borough_id) and boroughs[borough_id] is Dictionary:
+			if boroughs[borough_id].has("operational_time_modifier"):
+				return clampf(float(boroughs[borough_id]["operational_time_modifier"]), 0.0, 2.0)
+
+	return 1.0
+
+## Computes daily 15-minute operational lot capacity and unit throughput for an establishment.
+## Fails noisily ("cannot be done due to lack of information") if shift_lots or lots_per_unit is unconfigured.
+static func compute_establishment_daily_capacity(
+	world_state: Dictionary,
+	establishment_id: Variant,
+	sim_day: int,
+	params: Dictionary = {}
+) -> Dictionary:
+	var est_rec: Dictionary = _lookup_establishment(world_state, establishment_id)
+	if est_rec.is_empty():
+		var missing_est_err := "cannot be done due to lack of information: establishment '%s' not found." % str(establishment_id)
+		push_error("[OrgMandateManager FATAL] %s" % missing_est_err)
+		return {"ok": false, "error": missing_est_err, "effective_lots": 0, "unit_capacity": 0}
+
+	var shift_lots: int = int(params.get("shift_lots", est_rec.get("shift_lots", 0)))
+	if shift_lots <= 0:
+		var worker_ids: Array = est_rec.get("assigned_worker_ids", [])
+		var residents: Dictionary = world_state.get("residents", {})
+		var total_worker_lots: int = 0
+		var valid_workers: int = 0
+		for w_id in worker_ids:
+			var w_key: Variant = int(str(w_id)) if str(w_id).is_valid_int() else w_id
+			var w_rec: Dictionary = residents.get(w_key, residents.get(str(w_id), {}))
+			var week_str: String = str(w_rec.get("available_hours_week", "")).strip_edges()
+			if not week_str.is_empty():
+				total_worker_lots += CalendarHelperScript.get_day_lots_for_day(week_str, sim_day)
+				valid_workers += 1
+		if valid_workers > 0:
+			shift_lots = int(round(float(total_worker_lots) / float(valid_workers)))
+
+	if shift_lots <= 0:
+		var missing_shift_err := "cannot be done due to lack of information: 'shift_lots' unconfigured for establishment '%s'." % str(establishment_id)
+		push_error("[OrgMandateManager FATAL] %s" % missing_shift_err)
+		return {"ok": false, "error": missing_shift_err, "effective_lots": 0, "unit_capacity": 0}
+
+	var lots_per_unit: int = int(params.get("lots_per_unit", est_rec.get("lots_per_unit", 0)))
+	if lots_per_unit <= 0:
+		var recipe_id: String = str(params.get("recipe_id", est_rec.get("active_recipe_id", ""))).strip_edges()
+		var recipes: Dictionary = world_state.get("recipe_registry", {})
+		if not recipe_id.is_empty() and recipes.has(recipe_id) and recipes[recipe_id] is Dictionary:
+			var r_def: Dictionary = recipes[recipe_id]
+			if r_def.has("lots_per_unit") and int(r_def["lots_per_unit"]) > 0:
+				lots_per_unit = int(r_def["lots_per_unit"])
+			elif r_def.has("duration_hours") and float(r_def["duration_hours"]) > 0.0:
+				lots_per_unit = CalendarHelperScript.hours_to_lots(float(r_def["duration_hours"]))
+
+	if lots_per_unit <= 0:
+		var missing_unit_err := "cannot be done due to lack of information: 'lots_per_unit' unconfigured for establishment '%s'." % str(establishment_id)
+		push_error("[OrgMandateManager FATAL] %s" % missing_unit_err)
+		return {"ok": false, "error": missing_unit_err, "effective_lots": 0, "unit_capacity": 0}
+
+	var manned_workers: int = maxi(0, int(params.get("manned_workers", est_rec.get("manned_workers", 0))))
+	var manned_machines: int = maxi(0, int(params.get("manned_machines", est_rec.get("manned_machines", 0))))
+	var manager_mod: float = maxf(0.0, float(params.get("manager_mod", est_rec.get("manager_mod", 1.0))))
+	var day_modifier: float = float(params.get("day_modifier", resolve_day_modifier(world_state, establishment_id)))
+
+	var raw_lots: float = 0.0
+	var drive_mode: String = "LABOR_DRIVEN"
+	if manned_machines > 0:
+		drive_mode = "MACHINE_DRIVEN"
+		var reliability: float = clampf(float(params.get("machine_reliability", est_rec.get("machine_reliability", 1.0))), 0.0, 2.0)
+		var skill_mod: float = maxf(0.0, float(params.get("worker_skill_mod", est_rec.get("worker_skill_mod", 1.0))))
+		raw_lots = float(manned_machines) * float(shift_lots) * reliability * skill_mod * manager_mod * day_modifier
+	else:
+		raw_lots = float(manned_workers) * float(shift_lots) * manager_mod * day_modifier
+
+	var effective_lots: int = maxi(0, floori(raw_lots))
+	var unit_capacity: int = floori(float(effective_lots) / float(lots_per_unit))
+
+	return {
+		"ok": true,
+		"establishment_id": establishment_id,
+		"drive_mode": drive_mode,
+		"shift_lots": shift_lots,
+		"lots_per_unit": lots_per_unit,
+		"day_modifier": day_modifier,
+		"manager_mod": manager_mod,
+		"effective_lots": effective_lots,
+		"unit_capacity": unit_capacity
+	}
+
+## Aggregates daily 15-minute operational lot capacity across all active establishments of an organization
+## matching scope_filter. Fails noisily if any matched establishment lacks required parameters.
+static func compute_organization_daily_capacity(
+	world_state: Dictionary,
+	org_id: String,
+	sim_day: int,
+	scope_filter: Dictionary = {},
+	params: Dictionary = {}
+) -> Dictionary:
+	var clean_org: String = org_id.strip_edges()
+	if clean_org.is_empty():
+		var err_org := "cannot be done due to lack of information: 'org_id' is empty."
+		push_error("[OrgMandateManager FATAL] %s" % err_org)
+		return {"ok": false, "error": err_org, "effective_lots": 0, "unit_capacity": 0, "establishments": []}
+
+	var estabs: Dictionary = world_state.get("establishments", {})
+	var est_keys: Array = estabs.keys()
+	est_keys.sort()
+
+	var total_lots: int = 0
+	var total_units: int = 0
+	var breakdown: Array[Dictionary] = []
+
+	for e_key in est_keys:
+		var est = estabs[e_key]
+		if not (est is Dictionary) or bool(est.get("is_closed", false)):
+			continue
+		if str(est.get("owner_org_id", "")).strip_edges() != clean_org:
+			continue
+		var est_id: Variant = est.get("establishment_id", e_key)
+		if not scope_filter.is_empty():
+			var ctx: Dictionary = {
+				"district_id": str(est.get("district_id", "")),
+				"establishment_id": int(str(est_id)) if str(est_id).is_valid_int() else 0,
+				"sector_code": str(est.get("sector_code", est.get("category_code", "")))
+			}
+			if not matches_scope(scope_filter, ctx):
+				continue
+
+		var cap_res: Dictionary = compute_establishment_daily_capacity(world_state, est_id, sim_day, params)
+		if not bool(cap_res.get("ok", false)):
+			return {
+				"ok": false,
+				"error": str(cap_res.get("error", "cannot be done due to lack of information")),
+				"effective_lots": 0,
+				"unit_capacity": 0,
+				"establishments": breakdown
+			}
+		total_lots += int(cap_res["effective_lots"])
+		total_units += int(cap_res["unit_capacity"])
+		breakdown.append(cap_res)
+
+	return {
+		"ok": true,
+		"org_id": clean_org,
+		"effective_lots": total_lots,
+		"unit_capacity": total_units,
+		"establishments": breakdown
+	}
+
+static func _lookup_establishment(world_state: Dictionary, establishment_id: Variant) -> Dictionary:
+	var estabs: Dictionary = world_state.get("establishments", {})
+	var id_str: String = str(establishment_id).strip_edges()
+	if estabs.has(establishment_id) and estabs[establishment_id] is Dictionary:
+		return estabs[establishment_id]
+	if estabs.has(id_str) and estabs[id_str] is Dictionary:
+		return estabs[id_str]
+	if id_str.is_valid_int() and estabs.has(int(id_str)) and estabs[int(id_str)] is Dictionary:
+		return estabs[int(id_str)]
+	return {}
+
 ## Resolves macro aggregate performance for an ARMS_LENGTH subsidiary organization on its reporting cadence
 static func resolve_arms_length_macro_cycle(world_state: Dictionary, mandate: Dictionary, current_sim_day: int) -> Dictionary:
 	var target_org_id: String = str(mandate.get("target_org_id", "")).strip_edges()
@@ -297,11 +473,27 @@ static func resolve_arms_length_macro_cycle(world_state: Dictionary, mandate: Di
 	var current_heat: float = float(org_state.get("police_heat", 0.15))
 	var org_loyalty: float = float(org_state.get("loyalty", 0.75))
 
+	var capacity_report: Dictionary = {}
+	var committed_lots: int = int(target_metrics.get("committed_lots", 0))
+	if committed_lots > 0 and not target_org_id.is_empty():
+		capacity_report = compute_organization_daily_capacity(
+			world_state,
+			target_org_id,
+			current_sim_day,
+			mandate.get("scope_filter", {}),
+			target_metrics
+		)
+		if ImpactRouterScript.has_sink("OPERATIONAL_TIME"):
+			ImpactRouterScript.dispatch_delta(world_state, target_org_id, "OPERATIONAL_TIME", float(committed_lots))
+
 	# Skimming & variance driven by subsidiary loyalty and heat
 	var skim_ratio: float = clampf((0.85 - org_loyalty) * 0.35, 0.0, 0.30)
 	var actual_remittance: float = roundf(expected_remittance * (1.0 - skim_ratio) * 100.0) / 100.0
 	var heat_breached: bool = current_heat > heat_ceiling
 	var target_missed: bool = expected_remittance > 0.0 and actual_remittance < (expected_remittance * 0.85)
+	var capacity_shortfall: bool = not capacity_report.is_empty() and (
+		not bool(capacity_report.get("ok", true)) or committed_lots > int(capacity_report.get("effective_lots", 0))
+	)
 
 	var remit_obl_id: int = int(mandate.get("remittance_obligation_id", 0))
 	if remit_obl_id > 0 and actual_remittance > 0.0 and DBManagerScript.is_database_open():
@@ -327,7 +519,9 @@ static func resolve_arms_length_macro_cycle(world_state: Dictionary, mandate: Di
 		"current_heat": current_heat,
 		"heat_breached": heat_breached,
 		"target_missed": target_missed,
-		"requires_exception_alert": heat_breached or target_missed
+		"capacity_shortfall": capacity_shortfall,
+		"capacity_report": capacity_report,
+		"requires_exception_alert": heat_breached or target_missed or capacity_shortfall
 	}
 
 static func _default_lock_days_for_horizon(horizon: String) -> int:

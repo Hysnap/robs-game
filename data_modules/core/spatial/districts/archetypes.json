@@ -98,8 +98,8 @@
     "avg_disposable_income_range": [85.0, 110.0],
     "zone_health_index_range": [70.0, 80.0],
     "consumer_desperation_index": 0.3,
-    "actual_police_heat": 0.45,
-    "corruption_tolerance": 0.35,
+    "actual_police_heat": 45.0,
+    "corruption_tolerance": 35.0,
     "ocean_nudges": {
       "openness": 0.04,
       "conscientiousness": 0.02,
@@ -131,7 +131,7 @@
     "unemployment_rate_range": [0.0, 0.0],
     "avg_disposable_income_range": [0.0, 0.0],
     "zone_health_index_range": [70.0, 85.0],
-    "actual_police_heat": 0.05
+    "actual_police_heat": 5.0
   },
   "demolition_cleared_site": {
     "display_name": "Cleared Site & Open Parking",
@@ -156,7 +156,7 @@
     "unemployment_rate_range": [0.0, 0.0],
     "avg_disposable_income_range": [0.0, 0.0],
     "zone_health_index_range": [30.0, 45.0],
-    "actual_police_heat": 0.25
+    "actual_police_heat": 25.0
   },
   "railway_sidings_and_scrap": {
     "display_name": "Disused Sidings & Scrap Yard",
@@ -181,7 +181,7 @@
     "unemployment_rate_range": [0.0, 0.0],
     "avg_disposable_income_range": [0.0, 0.0],
     "zone_health_index_range": [25.0, 40.0],
-    "actual_police_heat": 0.15
+    "actual_police_heat": 15.0
   },
   "high_density_low_rise": {
     "display_name": "Victorian Residential Terraces",
@@ -218,8 +218,8 @@
     "avg_disposable_income_range": [55.0, 75.0],
     "zone_health_index_range": [50.0, 60.0],
     "consumer_desperation_index": 0.6,
-    "actual_police_heat": 0.25,
-    "corruption_tolerance": 0.5,
+    "actual_police_heat": 25.0,
+    "corruption_tolerance": 50.0,
     "ocean_nudges": {
       "openness": -0.01,
       "conscientiousness": 0.01,
@@ -263,8 +263,8 @@
     "avg_disposable_income_range": [35.0, 50.0],
     "zone_health_index_range": [38.0, 48.0],
     "consumer_desperation_index": 0.85,
-    "actual_police_heat": 0.15,
-    "corruption_tolerance": 0.65,
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 65.0,
     "ocean_nudges": {
       "openness": -0.02,
       "conscientiousness": -0.02,
@@ -308,8 +308,8 @@
     "avg_disposable_income_range": [140.0, 185.0],
     "zone_health_index_range": [80.0, 92.0],
     "consumer_desperation_index": 0.15,
-    "actual_police_heat": 0.05,
-    "corruption_tolerance": 0.2,
+    "actual_police_heat": 5.0,
+    "corruption_tolerance": 20.0,
     "ocean_nudges": {
       "openness": 0.02,
       "conscientiousness": 0.05,
@@ -353,8 +353,8 @@
     "avg_disposable_income_range": [240.0, 285.0],
     "zone_health_index_range": [80.0, 92.0],
     "consumer_desperation_index": 0.05,
-    "actual_police_heat": 0.05,
-    "corruption_tolerance": 0.4,
+    "actual_police_heat": 5.0,
+    "corruption_tolerance": 40.0,
     "ocean_nudges": {
       "openness": 0.04,
       "conscientiousness": 0.05,
@@ -398,8 +398,8 @@
     "avg_disposable_income_range": [75.0, 105.0],
     "zone_health_index_range": [65.0, 78.0],
     "consumer_desperation_index": 0.35,
-    "actual_police_heat": 0.15,
-    "corruption_tolerance": 0.35,
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 35.0,
     "ocean_nudges": {
       "openness": 0.0,
       "conscientiousness": 0.03,
@@ -443,8 +443,8 @@
     "avg_disposable_income_range": [75.0, 105.0],
     "zone_health_index_range": [65.0, 78.0],
     "consumer_desperation_index": 0.35,
-    "actual_police_heat": 0.15,
-    "corruption_tolerance": 0.35,
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 35.0,
     "ocean_nudges": {
       "openness": 0.02,
       "conscientiousness": 0.04,
@@ -487,8 +487,8 @@
     "avg_disposable_income_range": [95.0, 125.0],
     "zone_health_index_range": [55.0, 65.0],
     "consumer_desperation_index": 0.4,
-    "actual_police_heat": 0.1,
-    "corruption_tolerance": 0.4,
+    "actual_police_heat": 10.0,
+    "corruption_tolerance": 40.0,
     "ocean_nudges": {
       "openness": -0.02,
       "conscientiousness": 0.02,
@@ -543,8 +543,8 @@
     "avg_disposable_income_range": [65.0, 90.0],
     "zone_health_index_range": [80.0, 90.0],
     "consumer_desperation_index": 0.15,
-    "actual_police_heat": 0.1,
-    "corruption_tolerance": 0.15
+    "actual_police_heat": 10.0,
+    "corruption_tolerance": 15.0
   },
   "primary_school": {
     "display_name": "Junior & Infant School",
@@ -583,8 +583,8 @@
     "avg_disposable_income_range": [70.0, 95.0],
     "zone_health_index_range": [75.0, 85.0],
     "consumer_desperation_index": 0.2,
-    "actual_police_heat": 0.15,
-    "corruption_tolerance": 0.2
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 20.0
   },
   "industrial_automotive_works": {
     "display_name": "Rover Works Car Assembly Plant",
@@ -623,8 +623,8 @@
     "avg_disposable_income_range": [70.0, 95.0],
     "zone_health_index_range": [75.0, 85.0],
     "consumer_desperation_index": 0.2,
-    "actual_police_heat": 0.15,
-    "corruption_tolerance": 0.2
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 20.0
   },
   "secondary_school": {
     "display_name": "Comprehensive School",
@@ -663,8 +663,8 @@
     "avg_disposable_income_range": [70.0, 95.0],
     "zone_health_index_range": [70.0, 80.0],
     "consumer_desperation_index": 0.3,
-    "actual_police_heat": 0.25,
-    "corruption_tolerance": 0.25
+    "actual_police_heat": 25.0,
+    "corruption_tolerance": 25.0
   },
   "jobcentre_block": {
     "display_name": "Borough Jobcentre & DHSS Office",
@@ -701,8 +701,8 @@
     "avg_disposable_income_range": [0.0, 0.0],
     "zone_health_index_range": [45.0, 60.0],
     "consumer_desperation_index": 0.8,
-    "actual_police_heat": 0.45,
-    "corruption_tolerance": 0.4
+    "actual_police_heat": 45.0,
+    "corruption_tolerance": 40.0
   },
   "local_government": {
     "display_name": "Municipal Administrative Hub & Town Hall",
@@ -740,8 +740,8 @@
     "avg_disposable_income_range": [120.0, 160.0],
     "zone_health_index_range": [85.0, 95.0],
     "consumer_desperation_index": 0.1,
-    "actual_police_heat": 0.4,
-    "corruption_tolerance": 0.2
+    "actual_police_heat": 40.0,
+    "corruption_tolerance": 20.0
   },
   "hospital_site": {
     "display_name": "Regional Infirmary & Medical Center",
@@ -794,8 +794,8 @@
     "avg_disposable_income_range": [110.0, 140.0],
     "zone_health_index_range": [85.0, 95.0],
     "consumer_desperation_index": 0.1,
-    "actual_police_heat": 0.3,
-    "corruption_tolerance": 0.15
+    "actual_police_heat": 30.0,
+    "corruption_tolerance": 15.0
   },
   "university_campus": {
     "display_name": "Polytechnic & Higher Education Campus",
@@ -838,8 +838,8 @@
     "avg_disposable_income_range": [45.0, 70.0],
     "zone_health_index_range": [80.0, 90.0],
     "consumer_desperation_index": 0.25,
-    "actual_police_heat": 0.2,
-    "corruption_tolerance": 0.3,
+    "actual_police_heat": 20.0,
+    "corruption_tolerance": 30.0,
     "ocean_nudges": {
       "openness": 0.12,
       "conscientiousness": 0.04,
@@ -886,8 +886,8 @@
     "avg_disposable_income_range": [80.0, 110.0],
     "zone_health_index_range": [70.0, 80.0],
     "consumer_desperation_index": 0.3,
-    "actual_police_heat": 0.5,
-    "corruption_tolerance": 0.35
+    "actual_police_heat": 50.0,
+    "corruption_tolerance": 35.0
   },
   "municipal_park": {
     "display_name": "Victorian Public Park & Rec Ground",
@@ -929,8 +929,8 @@
     "avg_disposable_income_range": [90.0, 120.0],
     "zone_health_index_range": [90.0, 98.0],
     "consumer_desperation_index": 0.05,
-    "actual_police_heat": 0.1,
-    "corruption_tolerance": 0.1
+    "actual_police_heat": 10.0,
+    "corruption_tolerance": 10.0
   },
   "civic_penal_block": {
     "display_name": "HM Prison & Remand Gaol",
@@ -969,8 +969,8 @@
     "avg_disposable_income_range": [10.0, 25.0],
     "zone_health_index_range": [60.0, 70.0],
     "consumer_desperation_index": 0.5,
-    "actual_police_heat": 0.7,
-    "corruption_tolerance": 0.4,
+    "actual_police_heat": 70.0,
+    "corruption_tolerance": 40.0,
     "ocean_nudges": {
       "openness": -0.03,
       "conscientiousness": -0.08,
@@ -1016,8 +1016,8 @@
     "avg_disposable_income_range": [120.0, 160.0],
     "zone_health_index_range": [85.0, 95.0],
     "consumer_desperation_index": 0.1,
-    "actual_police_heat": 0.4,
-    "corruption_tolerance": 0.2
+    "actual_police_heat": 40.0,
+    "corruption_tolerance": 20.0
   },
   "police_station": {
     "display_name": "Section Police Station",
@@ -1058,8 +1058,8 @@
     "avg_disposable_income_range": [120.0, 160.0],
     "zone_health_index_range": [85.0, 95.0],
     "consumer_desperation_index": 0.1,
-    "actual_police_heat": 0.4,
-    "corruption_tolerance": 0.2
+    "actual_police_heat": 40.0,
+    "corruption_tolerance": 20.0
   },
   "fire_station_depot": {
     "display_name": "Borough Fire Station Depot",
@@ -1098,8 +1098,8 @@
     "avg_disposable_income_range": [95.0, 130.0],
     "zone_health_index_range": [80.0, 92.0],
     "consumer_desperation_index": 0.15,
-    "actual_police_heat": 0.2,
-    "corruption_tolerance": 0.15
+    "actual_police_heat": 20.0,
+    "corruption_tolerance": 15.0
   },
   "traditional_market_square": {
     "display_name": "Historic Market Square & High Street",
@@ -1135,8 +1135,8 @@
     "avg_disposable_income_range": [85.0, 115.0],
     "zone_health_index_range": [72.0, 84.0],
     "consumer_desperation_index": 0.25,
-    "actual_police_heat": 0.35,
-    "corruption_tolerance": 0.3,
+    "actual_police_heat": 35.0,
+    "corruption_tolerance": 30.0,
     "ocean_nudges": {
       "openness": 0.03,
       "conscientiousness": 0.02,

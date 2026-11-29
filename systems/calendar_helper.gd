@@ -4,6 +4,12 @@ extends RefCounted
 const DB_MGR = preload("res://systems/db_manager.gd")
 const MANIFEST_MGR = preload("res://systems/scenario_manifest_manager.gd")
 
+const LOTS_PER_HOUR: float = 4.0
+const HOURS_PER_LOT: float = 0.25
+const MIN_DAY_LOT: int = 0
+const MAX_DAY_LOT: int = 96
+const SPECIAL_CODE_MIN: int = 97
+
 static var _epoch_date: String = ""
 static var _sim_start_date: String = ""
 static var _days_per_tick: int = 7
@@ -157,6 +163,51 @@ static func day_of_week(day_offset: int) -> int:
 	assert(_initialized, "FATAL: CalendarHelper used before initialization")
 	var jdn := _epoch_jdn + day_offset
 	return posmod(jdn, 7) + 1
+
+# ==============================================================================
+# 15-MINUTE SECTOR / LOT CONVERSION & WEEKLY PATTERN SLICING
+# ==============================================================================
+
+## Converts hours to 15-minute lots (rounding up to nearest lot), clamped to 0..96
+static func hours_to_lots(hours: float) -> int:
+	if hours <= 0.0:
+		return MIN_DAY_LOT
+	return clampi(ceili(hours * LOTS_PER_HOUR), MIN_DAY_LOT, MAX_DAY_LOT)
+
+## Converts 15-minute lots back to hours (0.25h per lot)
+static func lots_to_hours(lots: int) -> float:
+	return float(lots) * HOURS_PER_LOT
+
+## Clamps a 15-minute lot count strictly to 0..96
+static func clamp_lots(lots: int) -> int:
+	return clampi(lots, MIN_DAY_LOT, MAX_DAY_LOT)
+
+## Extracts the 2-digit code for sim_day from a 28-char weekly string ("mo..tu..we..th..fr..sa..su..")
+static func slice_day_code_for_day(weekly_pattern: String, sim_day: int) -> String:
+	var dow: int = day_of_week(sim_day)
+	assert(dow >= 1 and dow <= 7, "FATAL: [CalendarHelper] Invalid ISO day_of_week %d for day %d." % [dow, sim_day])
+	var expected_len: int = 28
+	assert(weekly_pattern.length() == expected_len,
+		"FATAL: [CalendarHelper] Expected 28-char weekly availability string, got length %d ('%s')." % [weekly_pattern.length(), weekly_pattern])
+	var offset: int = ((dow - 1) * 4) + 2
+	return weekly_pattern.substr(offset, 2)
+
+## Parses a 2-digit lot code (00..96), failing noisily on reserved codes 97..99 until defined
+static func parse_day_lot_code(code_str: String) -> int:
+	var trimmed: String = code_str.strip_edges()
+	assert(trimmed.length() == 2 and trimmed.is_valid_int(),
+		"FATAL: [CalendarHelper] Invalid 2-digit sector code '%s'." % code_str)
+	var val: int = int(trimmed)
+	if val >= SPECIAL_CODE_MIN:
+		var msg := "special code %02d recieved - not defined" % val
+		push_error("[CalendarHelper] %s" % msg)
+		assert(false, msg)
+	return clamp_lots(val)
+
+## Resolves available 15-minute lots (0..96) for sim_day from a 28-char weekly pattern
+static func get_day_lots_for_day(weekly_pattern: String, sim_day: int) -> int:
+	var code_str: String = slice_day_code_for_day(weekly_pattern, sim_day)
+	return parse_day_lot_code(code_str)
 
 ## Determines if advancing by days crosses a week boundary
 static func crosses_week_boundary(current_day: int, advance_days: int) -> bool:

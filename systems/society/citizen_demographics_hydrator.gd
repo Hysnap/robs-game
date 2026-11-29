@@ -212,12 +212,12 @@ static func hydrate_households_and_residents(
 					ethnicity_id, religion_id, church_id, local_pub_id,
 					openness, conscientiousness, extraversion, agreeableness, neuroticism,
 					iq_score, mental_agility, machiavellianism, empathy_affective, power_entitlement,
-					is_active_agent, valid_from, valid_to, change_reason_id
+					available_hours_week, is_active_agent, valid_from, valid_to, change_reason_id
 				) VALUES (
 					%d, %d, '%s', '%s', '%s', %d, NULL, NULL, %d, %d, %d, %d, NULL, NULL,
 					%.3f, %.3f, %.3f, %.3f, %.3f,
 					%.1f, %.3f, %.3f, %.3f, %.3f,
-					0, %d, NULL, %d
+					NULL, 0, %d, NULL, %d
 				);
 			""" % [
 				r_id, hh_id, first_name, member_surname, member_surname,
@@ -542,7 +542,6 @@ static func allocate_roles_and_housing(
 								var tied_est_id: int = int(tied_unit["establishment_id"])
 								var tied_res_type_id: int = int(tied_unit["residence_type_id"])
 								h_meta["relocated_to_tied"] = true
-								# Move entire household (or single person if solo) into tied accommodation; old home remains vacant
 								resident_updates.append("UPDATE households SET establishment_id = %d, residence_type_id = %d WHERE household_id = %d;" % [
 									tied_est_id, tied_res_type_id, hh_id
 								])
@@ -619,6 +618,9 @@ static func allocate_roles_and_housing(
 
 			res_record["employer_establishment_id"] = assigned_est_id
 			res_record["role_code"] = occ_title
+
+			var avail_week: String = _compute_available_hours_week(weekly_hours, occ_title, age_years, ocean_traits)
+			resident_updates.append("UPDATE residents SET available_hours_week = '%s' WHERE resident_id = %d;" % [avail_week, r_id])
 
 			# 3. Social-Cohort Pub Anchor
 			var local_pub_id: int = ANCHOR_ALLOCATOR.resolve_individual_pub_id(
@@ -772,6 +774,8 @@ static func allocate_roles_and_housing(
 
 			var church_sql_str: String = "NULL" if church_id <= 0 else str(church_id)
 			var pub_sql_str: String = "NULL" if local_pub_id <= 0 else str(local_pub_id)
+			var slot_hours: float = float(slot["hours"])
+			var avail_week: String = _compute_available_hours_week(slot_hours, role_key, migrant_age, ocean_traits)
 
 			influx_hh_inserts.append("""
 				INSERT INTO households (
@@ -791,12 +795,12 @@ static func allocate_roles_and_housing(
 					ethnicity_id, religion_id, church_id, local_pub_id,
 					openness, conscientiousness, extraversion, agreeableness, neuroticism,
 					iq_score, mental_agility, machiavellianism, empathy_affective, power_entitlement,
-					is_active_agent, valid_from, valid_to, change_reason_id
+					available_hours_week, is_active_agent, valid_from, valid_to, change_reason_id
 				) VALUES (
 					%d, %d, '%s', '%s', '%s', %d, NULL, NULL, %d, %d, %d, %d, %s, %s,
 					%.3f, %.3f, %.3f, %.3f, %.3f,
 					%.1f, %.3f, %.3f, %.3f, %.3f,
-					0, %d, NULL, %d
+					'%s', 0, %d, NULL, %d
 				);
 			""" % [
 				r_id, tied_h_id, first_name, migrant_surname, migrant_surname,
@@ -808,7 +812,7 @@ static func allocate_roles_and_housing(
 				float(ocean_traits["iq_score"]), float(ocean_traits["mental_agility"]),
 				float(ocean_traits["machiavellianism"]), float(ocean_traits["empathy_affective"]),
 				float(ocean_traits["power_entitlement"]),
-				sim_start_day, reason_world_gen_id
+				avail_week, sim_start_day, reason_world_gen_id
 			])
 
 			for tag_entry in ocean_traits.get("behavioral_tags", []):
@@ -834,7 +838,7 @@ static func allocate_roles_and_housing(
 				);
 			""" % [
 				r_id, influx_est_id, influx_est_id, class_id, role_id, contract_std_id, slot_sched_id,
-				float(slot["hours"]), float(slot["rate"]), sim_start_day, reason_world_gen_id
+				slot_hours, float(slot["rate"]), sim_start_day, reason_world_gen_id
 			])
 
 			var slot_tier: String = str(slot.get("social_tier", "STAFF"))
@@ -961,6 +965,8 @@ static func allocate_roles_and_housing(
 
 			var church_sql_str: String = "NULL" if church_id <= 0 else str(church_id)
 			var pub_sql_str: String = "NULL" if local_pub_id <= 0 else str(local_pub_id)
+			var comp_hours: float = float(comp["weekly_hours"])
+			var avail_week: String = _compute_available_hours_week(comp_hours, role_key, migrant_age, ocean_traits)
 
 			influx_hh_inserts.append("""
 				INSERT INTO households (
@@ -980,12 +986,12 @@ static func allocate_roles_and_housing(
 					ethnicity_id, religion_id, church_id, local_pub_id,
 					openness, conscientiousness, extraversion, agreeableness, neuroticism,
 					iq_score, mental_agility, machiavellianism, empathy_affective, power_entitlement,
-					is_active_agent, valid_from, valid_to, change_reason_id
+					available_hours_week, is_active_agent, valid_from, valid_to, change_reason_id
 				) VALUES (
 					%d, %d, '%s', '%s', '%s', %d, NULL, NULL, %d, %d, %d, %d, %s, %s,
 					%.3f, %.3f, %.3f, %.3f, %.3f,
 					%.1f, %.3f, %.3f, %.3f, %.3f,
-					0, %d, NULL, %d
+					'%s', 0, %d, NULL, %d
 				);
 			""" % [
 				r_id, tied_h_id, first_name, migrant_surname, migrant_surname,
@@ -997,7 +1003,7 @@ static func allocate_roles_and_housing(
 				float(ocean_traits["iq_score"]), float(ocean_traits["mental_agility"]),
 				float(ocean_traits["machiavellianism"]), float(ocean_traits["empathy_affective"]),
 				float(ocean_traits["power_entitlement"]),
-				sim_start_day, reason_world_gen_id
+				avail_week, sim_start_day, reason_world_gen_id
 			])
 
 			for tag_entry in ocean_traits.get("behavioral_tags", []):
@@ -1019,7 +1025,7 @@ static func allocate_roles_and_housing(
 				);
 			""" % [
 				r_id, influx_est_id, influx_est_id, class_id, role_id, contract_std_id, slot_sched_id,
-				float(comp["weekly_hours"]), float(comp["hourly_rate"]), sim_start_day, reason_world_gen_id
+				comp_hours, float(comp["hourly_rate"]), sim_start_day, reason_world_gen_id
 			])
 
 			influx_slot_updates.append("UPDATE establishments SET is_vacant = 0 WHERE establishment_id = %d;" % tied_est_id)
@@ -1118,6 +1124,43 @@ static func allocate_roles_and_housing(
 	])
 	GENERATION_AUDITOR.log_tied_housing_audit(available_tied_housing, local_tied_relocated_count, external_tied_influx_count)
 	GENERATION_AUDITOR.audit_generated_jobs_by_education()
+
+## Computes compact 28-char weekly discretionary hours string in 15-minute sector lots (00-96; 97-99 reserved)
+static func _compute_available_hours_week(
+	weekly_hours: float,
+	role_code: String,
+	age_years: int,
+	ocean_traits: Dictionary
+) -> String:
+	var conc: float = float(ocean_traits.get("conscientiousness", 0.5))
+	var neur: float = float(ocean_traits.get("neuroticism", 0.5))
+	# Base awake discretionary budget in 15m sectors (~16h = 64 sectors/day), nudged by OCEAN
+	var ocean_lot_delta: int = int(round(((conc - 0.5) * 4.0) - ((neur - 0.5) * 4.0)))
+	var weekday_lots: int = 64 + ocean_lot_delta
+	var weekend_lots: int = 68 + ocean_lot_delta
+
+	var norm_role: String = role_code.to_upper()
+	if weekly_hours > 0.0:
+		var work_days: float = 5.0
+		var per_day_hours: float = weekly_hours / work_days
+		var work_lots_per_day: int = int(round(per_day_hours * 4.0))
+		weekday_lots -= work_lots_per_day
+	elif norm_role in ["CHILD", "STUDENT", "PRIMARY_PUPIL", "SECONDARY_PUPIL", "HIGHER_ED_STUDENT"]:
+		weekday_lots -= 24 # ~6h schooling/study in 15m lots on weekdays
+
+	if age_years >= 65:
+		weekday_lots += 4
+		weekend_lots += 4
+
+	weekday_lots = clampi(weekday_lots, 0, 96)
+	weekend_lots = clampi(weekend_lots, 0, 96)
+
+	var prefixes: PackedStringArray = ["mo", "tu", "we", "th", "fr", "sa", "su"]
+	var out: String = ""
+	for i in range(7):
+		var lots: int = weekend_lots if i >= 5 else weekday_lots
+		out += "%s%02d" % [prefixes[i], lots]
+	return out
 
 ## Ensures seeded organizations have senior contracted staff registered in organization_members
 static func _backfill_seeded_org_leadership(sim_start_day: int, reason_id: int) -> void:

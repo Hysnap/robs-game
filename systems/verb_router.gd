@@ -117,6 +117,28 @@ static func _scan_and_mount_verbs(verbs_root_dir: String) -> void:
 				elif _registry[token] is Dictionary:
 					_registry[token] = _merge_verb_overlay(_registry[token], parsed, impacts_dir)
 
+	# Attach overlay impacts/ directories for mounted verbs even when no verb_definition.json override exists
+	var root_dir := DirAccess.open(verbs_root_dir)
+	if root_dir != null:
+		root_dir.list_dir_begin()
+		var sub_name := root_dir.get_next()
+		while not sub_name.is_empty():
+			if sub_name != "." and sub_name != ".." and root_dir.current_is_dir():
+				var sub_verb_dir: String = verbs_root_dir.path_join(sub_name)
+				var sub_impacts_dir: String = sub_verb_dir.path_join("impacts")
+				var sub_token: String = sub_name.to_upper().strip_edges()
+				if DirAccess.dir_exists_absolute(sub_impacts_dir) and _registry.has(sub_token) and _registry[sub_token] is Dictionary:
+					var base_entry: Dictionary = _registry[sub_token]
+					var base_meta: Dictionary = base_entry.get("_meta", {}).duplicate(true)
+					var existing_dirs: Array = base_meta.get("impacts_dirs", []).duplicate()
+					if not existing_dirs.has(sub_impacts_dir):
+						existing_dirs.append(sub_impacts_dir)
+						base_meta["impacts_dirs"] = existing_dirs
+						base_entry["_meta"] = base_meta
+						_registry[sub_token] = base_entry
+			sub_name = root_dir.get_next()
+		root_dir.list_dir_end()
+
 ## Deep-merges a flavour pack verb_definition.json overlay onto an existing core verb definition
 static func _merge_verb_overlay(base_def: Dictionary, overlay_def: Dictionary, overlay_impacts_dir: String) -> Dictionary:
 	var merged: Dictionary = base_def.duplicate(true)

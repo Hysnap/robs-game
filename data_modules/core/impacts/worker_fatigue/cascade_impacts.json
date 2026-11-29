@@ -8,20 +8,46 @@
   "cascades": [
     {
       "id": "FATIGUE_HEIGHTENED_SHIFT_DRAG",
-      "scope": "ACTOR",
+      "scope": "RESIDENT",
       "metric_gate": {
         "field": "fatigue",
         "operator": ">=",
         "value": 60.0
       },
       "target_metric": "WORKER_FATIGUE",
-      "target_scope": "ACTOR",
+      "target_scope": "RESIDENT",
       "delta": 5.0,
       "scale_by_horizon": false
     },
     {
+      "id": "FATIGUE_HEIGHTENED_TIME_LOT_DRAG",
+      "scope": "RESIDENT",
+      "metric_gate": {
+        "field": "fatigue",
+        "operator": ">=",
+        "value": 60.0
+      },
+      "target_metric": "OPERATIONAL_TIME",
+      "target_scope": "OPERATIONAL_TIME",
+      "delta": 4.0,
+      "scale_by_horizon": true
+    },
+    {
+      "id": "FATIGUE_ACUTE_TIME_LOT_DRAG",
+      "scope": "RESIDENT",
+      "metric_gate": {
+        "field": "fatigue",
+        "operator": ">=",
+        "value": 80.0
+      },
+      "target_metric": "OPERATIONAL_TIME",
+      "target_scope": "OPERATIONAL_TIME",
+      "delta": 6.0,
+      "scale_by_horizon": true
+    },
+    {
       "id": "FATIGUE_ACUTE_GP_ATTEMPT",
-      "scope": "ACTOR",
+      "scope": "RESIDENT",
       "metric_gate": {
         "field": "fatigue",
         "operator": ">=",
@@ -36,7 +62,7 @@
     },
     {
       "id": "FATIGUE_CRITICAL_FORCED_BEDREST",
-      "scope": "ACTOR",
+      "scope": "RESIDENT",
       "metric_gate": {
         "field": "fatigue",
         "operator": ">=",
@@ -49,7 +75,7 @@
     },
     {
       "id": "FATIGUE_EXTREME_ATTEND_HOSPITAL",
-      "scope": "ACTOR",
+      "scope": "RESIDENT",
       "metric_gate": {
         "field": "fatigue",
         "operator": ">=",

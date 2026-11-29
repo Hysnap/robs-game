@@ -25,7 +25,15 @@ static func register_sink(metric_key: String, sink: Variant) -> void:
 static func has_sink(metric_key: String) -> bool:
 	return _sinks.has(metric_key)
 
-## Returns the declared target scope ("SPATIAL", "ACTOR", "GLOBAL")
+## Returns the registered sink instance for metric_key (or null if unmounted)
+static func get_sink(metric_key: String) -> Variant:
+	return _sinks.get(metric_key, null)
+
+## Returns a shallow copy of all registered metric_key -> sink entries
+static func get_all_sinks() -> Dictionary:
+	return _sinks.duplicate()
+
+## Returns the declared target scope ("SPATIAL", "RESIDENT", "GLOBAL")
 static func get_metric_scope(metric_key: String) -> String:
 	return str(_metric_scopes.get(metric_key, "SPATIAL"))
 

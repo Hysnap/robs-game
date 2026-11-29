@@ -189,10 +189,13 @@ static func _configure_operative(
 	if not world_state.has("residents"):
 		world_state["residents"] = {}
 	var existing: Dictionary = world_state["residents"].get(res_id, {})
+	var day_lots: int = CalendarHelperScript.hours_to_lots(shift_limit)
 	existing["resident_id"] = res_id
 	existing["name"] = display_name
 	existing["current_district_id"] = district_id
-	existing["daily_operational_limit_hours"] = shift_limit
+	existing["available_hours_week"] = "mo%02dtu%02dwe%02dth%02dfr%02dsa%02dsu%02d" % [
+		day_lots, day_lots, day_lots, day_lots, day_lots, day_lots, day_lots
+	]
 	existing["loyalty"] = loyalty
 	existing["ocean_traits"] = ocean
 	existing["behavioral_tags"] = tags

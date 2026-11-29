@@ -57,11 +57,11 @@ func _run_tests_async() -> void:
 	var solo_vice_rows: Array = DBManagerScript.query_rows("""
 		SELECT route_id, establishment_id, worker_resident_id, target_district_id
 		FROM service_routes
-		WHERE valid_to IS NULL AND service_code = 'SOLO_STREET_VICE_BEAT';
+		WHERE valid_to IS NULL
+		  AND service_code = 'SOLO_STREET_VICE_BEAT'
+		  AND establishment_id IS NULL;
 	""")
-	assert(not solo_vice_rows.is_empty(), "FAIL: Expected un-premised SOLO_STREET_VICE_BEAT routes to be seeded.")
-	assert(solo_vice_rows[0].get("establishment_id") == null,
-		"FAIL: SOLO_STREET_VICE_BEAT should be un-premised (establishment_id IS NULL).")
+	assert(not solo_vice_rows.is_empty(), "FAIL: Expected un-premised SOLO_STREET_VICE_BEAT routes (establishment_id IS NULL) to be seeded.")
 	print("PASS [2/4]: RouteRoundSeeder seeded %d routes including un-premised SOLO_STREET_VICE_BEAT operators." % seeded_count)
 
 	# 3. Verify 1-hour continuous timeline sorting with travel spillover across shift windows

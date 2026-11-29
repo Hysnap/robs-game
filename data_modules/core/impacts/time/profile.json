@@ -1,21 +1,21 @@
 {
   "_meta": {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "scope": "IMPACT_METRIC_PROFILE",
-    "description": "Operational labor time logged by staff operatives or the central player enterprise per cycle."
+    "description": "Operational labor and capacity time in 15-minute lots logged by residents, establishments, or organizations per cycle."
   },
   "metric_id": "OPERATIONAL_TIME",
   "metric_class": "FACTUAL_COUNTER",
   "label_token": "UI_METRIC_OPERATIONAL_TIME",
-  "target_scope": "ACTOR",
-  "routing_mode": "ACTOR_FALLBACK",
+  "target_scope": "OPERATIONAL_TIME",
+  "routing_mode": "OPERATIONAL_TIME",
   "state_container": "residents",
   "state_field": "shift_time_spent",
-  "format": "FLOAT",
-  "decimals": 2,
+  "format": "INTEGER",
+  "decimals": 0,
   "min_value": 0.0,
-  "max_value": 168.0,
-  "suffix": "h",
+  "max_value": 672.0,
+  "suffix": " lots",
   "telemetry_source": {
     "type": "WORLD_STATE",
     "state_path": "residents.{id}.shift_time_spent"
@@ -24,7 +24,7 @@
     "default_baseline": 0.0,
     "reset_on_cycle": true,
     "minimum_floor": 0.0,
-    "maximum_ceiling": 168.0
+    "maximum_ceiling": 672.0
   },
   "perception": {
     "id": "time_spent_bucket",

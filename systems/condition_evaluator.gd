@@ -302,6 +302,69 @@ static func evaluate_n_bucket(val: float, buckets: Array, fallback_token: String
 
 	return fallback_token
 
+static func calculate_inverse_ratio(value: float) -> float:
+	return clampf(1.0 - value, 0.0, 1.0)
+
+static func ratio_to_scale(ratio: float, scale: float) -> float:
+	if scale < 0.0:
+		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Ratio scale must be non-negative.")
+		return 0.0
+	return clampf(ratio, 0.0, 1.0) * scale
+
+static func scale_to_ratio(value: float, scale: float) -> float:
+	if scale <= 0.0 or value < 0.0:
+		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Invalid scaled ratio inputs.")
+		return 0.0
+	return clampf(value / scale, 0.0, 1.0)
+
+static func calculate_log_threshold_fraction(
+	value: float,
+	threshold: float,
+	max_fraction: float,
+	curve_scale: float
+) -> float:
+	if threshold <= 0.0 or max_fraction < 0.0 or curve_scale <= 0.0:
+		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Invalid logarithmic threshold curve parameters.")
+		return 0.0
+
+	var normalized_distance: float = clampf((threshold - value) / threshold, 0.0, 1.0)
+	var denominator: float = log(1.0 + curve_scale)
+	return clampf(
+		max_fraction * log(1.0 + normalized_distance * curve_scale) / denominator,
+		0.0,
+		max_fraction
+	)
+
+static func calculate_ratio_amount(volume: float, ratio: float, available: float = INF) -> float:
+	if volume < 0.0 or ratio < 0.0 or available < 0.0:
+		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Ratio amount inputs must be non-negative.")
+		return 0.0
+	return minf(volume * ratio, available)
+
+static func multiply_non_negative_values(values: Array) -> float:
+	var product: float = 1.0
+	for value in values:
+		var number: float = float(value)
+		if number < 0.0:
+			push_error("[CONDITION EVALUATOR] FAIL_LOUD: Product inputs must be non-negative.")
+			return 0.0
+		product *= number
+	return product
+
+static func calculate_remainder(total: float, removed: float) -> float:
+	if total < 0.0 or removed < 0.0:
+		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Remainder inputs must be non-negative.")
+		return 0.0
+	return maxf(0.0, total - removed)
+
+static func roll_probability(probability: float) -> bool:
+	var bounded_probability: float = clampf(probability, 0.0, 1.0)
+	if bounded_probability >= 1.0:
+		return true
+	if bounded_probability <= 0.0:
+		return false
+	return randf() < bounded_probability
+
 static func calculate_fuzzed_ratio(
 	base_val: float, 
 	is_home_turf: bool, 
@@ -317,7 +380,7 @@ static func calculate_fuzzed_ratio(
 		span_half = maxf(min_floor, span_half)
 
 	var noise: float = randf_range(-span_half, span_half)
-	return maxf(0.0, base_val * (1.0 + noise))
+	return base_val * (1.0 + noise)
 
 static func round_adaptive(raw_count: int, tiers: Array = [], default_step: int = 1) -> int:
 	if raw_count <= 0:

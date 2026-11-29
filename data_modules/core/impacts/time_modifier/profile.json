@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "scope": "IMPACT_METRIC_PROFILE",
+    "description": "Operational capacity multiplier scaling effective 15-minute output lots for establishments, districts, and boroughs during strikes, brownouts, extreme weather, or surge conditions."
+  },
+  "metric_id": "OPERATIONAL_TIME_MODIFIER",
+  "metric_class": "BIPOLAR_IMPACT",
+  "label_token": "UI_METRIC_OPERATIONAL_TIME_MODIFIER",
+  "target_scope": "TIME_MODIFIER",
+  "routing_mode": "TIME_MODIFIER",
+  "state_container": "establishments",
+  "state_field": "operational_time_modifier",
+  "format": "FLOAT",
+  "decimals": 2,
+  "min_value": 0.0,
+  "max_value": 2.0,
+  "suffix": "x",
+  "telemetry_source": {
+    "type": "WORLD_STATE",
+    "state_path": "establishments.{id}.operational_time_modifier"
+  },
+  "tuning": {
+    "default_baseline": 1.0,
+    "passive_drift_per_tick": 0.1,
+    "minimum_floor": 0.0,
+    "maximum_ceiling": 2.0
+  }
+}

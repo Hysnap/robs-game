@@ -357,7 +357,6 @@ static func _evaluate_service_leg(
 	var total_minutes: float = move_minutes + wait_minutes
 
 	var fare_cost: float = float(service_def.get("base_fare_drop", 0.0)) if distance_m > 0.0 else 0.0
-	var op_time_delta: float = 0.0
 	var fatigue_delta: float = 0.0
 
 	var travel_impacts: Array = service_def.get("impact_activations", {}).get("TRAVEL", [])
@@ -372,13 +371,10 @@ static func _evaluate_service_leg(
 		if metric == "CASH":
 			# fare_cost.json uses negative factor (-0.30, -0.015) for cash outflow
 			fare_cost += absf(delta)
-		elif metric == "OPERATIONAL_TIME":
-			op_time_delta += absf(delta)
 		elif metric == "WORKER_FATIGUE":
 			fatigue_delta += absf(delta)
 
-	# Include waiting time into operational time ticks (1.0 operational time unit = 60 minutes)
-	op_time_delta += (wait_minutes / 60.0)
+	var op_time_lots: int = ceili(total_minutes / 15.0)
 
 	return {
 		"service_id": str(service_def.get("id", "SERVICE_WALK")),
@@ -389,7 +385,7 @@ static func _evaluate_service_leg(
 		"distance_units": dist_units,
 		"wait_minutes": wait_minutes,
 		"duration_minutes": total_minutes,
-		"operational_time": op_time_delta,
+		"operational_time": op_time_lots,
 		"fare": fare_cost,
 		"fatigue": fatigue_delta,
 		"path_nodes": path_nodes
@@ -406,7 +402,6 @@ static func _finalize_plan_totals(
 	var tot_m: float = 0.0
 	var tot_units: float = 0.0
 	var tot_min: float = 0.0
-	var tot_op_time: float = 0.0
 	var tot_fare: float = 0.0
 	var tot_fatigue: float = 0.0
 
@@ -414,9 +409,11 @@ static func _finalize_plan_totals(
 		tot_m += float(leg.get("distance_m", 0.0))
 		tot_units += float(leg.get("distance_units", 0.0))
 		tot_min += float(leg.get("duration_minutes", 0.0))
-		tot_op_time += float(leg.get("operational_time", 0.0))
 		tot_fare += float(leg.get("fare", 0.0))
 		tot_fatigue += float(leg.get("fatigue", 0.0))
+
+	# Round once across the route so short legs do not each add a full lot.
+	var tot_op_time: int = ceili(tot_min / 15.0)
 
 	return {
 		"reachable": true,
