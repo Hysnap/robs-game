@@ -72,6 +72,7 @@ func _test_standings_routes_and_inheritance() -> bool:
 func _test_intoxication_resident_route_zero_staff_fallback() -> bool:
 	ImpactRouterScript.reset()
 	ImpactRouterScript.autoload_sinks("res://data_modules/core/impacts/")
+	ImpactRouterScript.autoload_sinks("res://data_modules/crime/impacts/")
 
 	if not ImpactRouterScript.has_sink("INTOXICATION"):
 		printerr("FAIL [Intoxication]: INTOXICATION sink not mounted.")
@@ -104,16 +105,27 @@ func _test_intoxication_resident_route_zero_staff_fallback() -> bool:
 func _test_profile_scale_bounds_and_cycle_reset() -> bool:
 	ImpactRouterScript.reset()
 	ImpactRouterScript.autoload_sinks("res://data_modules/core/impacts/")
+	ImpactRouterScript.autoload_sinks("res://data_modules/crime/impacts/")
 
 	var ws: Dictionary = {
+		"commodity_registry": {
+			"FRESH_MILK": {
+				"decay_properties": {
+					"impact": {"model": "LINEAR_PER_UNIT", "factor": -0.25, "params": {}},
+					"degrades_to": "SPOILED_MILK"
+				}
+			}
+		},
 		"districts": {"D1": {"zone_health_index": 80.0, "actual_police_heat": 0.0}},
 		"residents": {
-			"101": {"shift_time_spent": 667.0, "fatigue": 95.0, "skim_willingness": 90.0}
+			'101': {"shift_time_spent": 667.0, "fatigue": 95.0, "skim_willingness": 90.0}
+		},
+		"establishments": {
+			501: {"inventory": {"FRESH_MILK": 4.0}}
 		},
 		"staff": {
-			"101": {"shift_time_spent": 10.0, "fatigue": 10.0, "skim_willingness": 10.0}
-		},
-		"inventory": {"ITEM_A": {"STOCK": 3.0}}
+			'101': {"shift_time_spent": 10.0, "fatigue": 10.0, "skim_willingness": 10.0}
+		}
 	}
 
 	ImpactRouterScript.dispatch_delta(ws, "D1", "ZONE_HEALTH", -10.0)
@@ -158,20 +170,9 @@ func _test_profile_scale_bounds_and_cycle_reset() -> bool:
 		printerr("FAIL [Profile Ambient]: STAFF_SKIM willingness must not grow through ambient ticks.")
 		return false
 
-	ImpactRouterScript.dispatch_delta(ws, "ITEM_A", "INVENTORY", -10.0)
-	if not is_equal_approx(float(ws["inventory"]["ITEM_A"]["STOCK"]), 0.0):
-		printerr("FAIL [Profile Scales]: INVENTORY must route to STOCK and clamp at zero.")
-		return false
-
-	var baseline_sink = UniversalMetricSinkScript.new({
-		"metric_id": "TEST_BASELINE",
-		"metric_class": "FACTUAL_COUNTER",
-		"target_scope": "INVENTORY",
-		"tuning": {"default_baseline_test": 10.0}
-	})
-	baseline_sink.apply_delta(ws, "ITEM_BASELINE", 1.0)
-	if not is_equal_approx(float(ws["inventory"]["ITEM_BASELINE"]["STOCK"]), 11.0):
-		printerr("FAIL [Profile Scales]: Profile-specific default baselines must initialize new routed values.")
+	var est_inv: Dictionary = ws["establishments"][501]["inventory"]
+	if not is_equal_approx(float(est_inv.get("FRESH_MILK", 0.0)), 3.0) or not is_equal_approx(float(est_inv.get("SPOILED_MILK", 0.0)), 1.0):
+		printerr("FAIL [Entity Inventory Decay]: Expected FRESH_MILK=3.0 and SPOILED_MILK=1.0 on establishment 501, got %s." % str(est_inv))
 		return false
 
 	ImpactRouterScript.dispatch_cycle_start(ws)
@@ -179,7 +180,7 @@ func _test_profile_scale_bounds_and_cycle_reset() -> bool:
 		printerr("FAIL [Profile Scales]: OPERATIONAL_TIME must reset at cycle start.")
 		return false
 
-	print("  PASS [3/4]: Profile bounds, baseline, inventory route and cycle reset verified.")
+	print("  PASS [3/4]: Profile bounds, entity inventory decay and cycle reset verified.")
 	return true
 
 func _test_route_operational_time_lots() -> bool:

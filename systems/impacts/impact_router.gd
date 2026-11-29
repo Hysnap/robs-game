@@ -3,6 +3,7 @@ class_name ImpactRouter
 extends RefCounted
 
 const UNIVERSAL_SINK = preload("res://systems/impacts/universal_metric_sink.gd")
+const AMBIENT_DECAY_PROCESSOR = preload("res://systems/impacts/ambient_decay_processor.gd")
 
 ## Registry maps: metric_id -> UniversalMetricSink instance
 static var _sinks: Dictionary = {}
@@ -45,12 +46,13 @@ static func dispatch_delta(world_state: Dictionary, target_id: String, metric_ke
 	if sink.has_method("apply_delta"):
 		sink.apply_delta(world_state, target_id, delta)
 
-## Ambient turn-boundary heartbeat: ticks all registered sinks
+## Ambient turn-boundary heartbeat: ticks all registered sinks and entity inventory decay
 static func dispatch_ambient_tick(world_state: Dictionary) -> void:
 	for metric_key in _sinks.keys():
 		var sink = _sinks[metric_key]
 		if sink.has_method("process_ambient"):
 			sink.process_ambient(world_state)
+	AMBIENT_DECAY_PROCESSOR.process_inventory_decay(world_state)
 
 ## Resets profile metrics marked reset_on_cycle before turn-cycle work begins
 static func dispatch_cycle_start(world_state: Dictionary) -> void:

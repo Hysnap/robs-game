@@ -37,10 +37,6 @@
       "path": "events.{target_id}.{state_field}",
       "create_missing": false
     },
-    "INVENTORY": {
-      "path": "inventory.{item_id}.{lane}",
-      "create_missing": true
-    },
     "CACHE": {
       "path": "caches.{target_id}.{state_field}",
       "create_missing": true

@@ -109,7 +109,6 @@ func initialize_fresh_state(custom_flavours: Array = []) -> void:
 		},
 		"knowledge_pools": {},
 		"staff": scenario.get("starting_staff", {}).duplicate(true),
-		"inventory": {},
 		"commodity_registry": {},
 		"recipe_registry": {},
 		"transport_registry": {},
