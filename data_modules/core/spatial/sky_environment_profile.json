@@ -1,0 +1,84 @@
+{
+  "_meta": {
+    "entity_type": "SKY_ENVIRONMENT_PROFILE",
+    "schema_version": "1.0.0",
+    "description": "Config-driven solar cycle, horizon pull, and time-of-day lighting keyframes for WorldEnvironment (ProceduralSkyMaterial) and DirectionalLight3D snapped per chronological hour slice."
+  },
+  "location": {
+    "location_id": "NEW_YORK_CORE",
+    "timezone": "America/New_York",
+    "latitude_deg": 40.7128,
+    "longitude_deg": -74.006,
+    "utc_offset_hours": -5.0,
+    "dst_enabled": false,
+    "default_hour_of_day": 9.0
+  },
+  "horizon_pull": {
+    "horizon_pitch_offset_deg": -14.0,
+    "sun_azimuth_deg": 135.0,
+    "sun_pitch_min_deg": -28.0,
+    "sun_pitch_max_deg": 68.0,
+    "sky_curve": 0.14,
+    "ground_curve": 0.06,
+    "ground_horizon_pull_ratio": 0.65
+  },
+  "night_floor": {
+    "min_ambient_energy": 0.24,
+    "min_light_energy": 0.12,
+    "moon_light_color": "#6b85b8",
+    "moon_azimuth_deg": 225.0,
+    "moon_elevation_deg": 24.0
+  },
+  "phases": {
+    "NIGHT": {
+      "sky_top_color": "#091021",
+      "sky_horizon_color": "#182642",
+      "ground_horizon_color": "#151f33",
+      "ground_bottom_color": "#070b14",
+      "ambient_light_color": "#4f658d",
+      "ambient_light_energy": 0.24,
+      "sun_color": "#6b85b8",
+      "sun_energy": 0.12
+    },
+    "DAWN": {
+      "sky_top_color": "#263d69",
+      "sky_horizon_color": "#d9825b",
+      "ground_horizon_color": "#8c5846",
+      "ground_bottom_color": "#171c26",
+      "ambient_light_color": "#9b8488",
+      "ambient_light_energy": 0.45,
+      "sun_color": "#f4a261",
+      "sun_energy": 0.65
+    },
+    "DAY": {
+      "sky_top_color": "#2f659e",
+      "sky_horizon_color": "#9dc2de",
+      "ground_horizon_color": "#7b8c94",
+      "ground_bottom_color": "#262d33",
+      "ambient_light_color": "#8ca0b8",
+      "ambient_light_energy": 0.72,
+      "sun_color": "#fff2d6",
+      "sun_energy": 1.25
+    },
+    "DUSK": {
+      "sky_top_color": "#25345c",
+      "sky_horizon_color": "#cf6d4a",
+      "ground_horizon_color": "#78463b",
+      "ground_bottom_color": "#141620",
+      "ambient_light_color": "#886f7c",
+      "ambient_light_energy": 0.42,
+      "sun_color": "#e76f51",
+      "sun_energy": 0.58
+    },
+    "TWILIGHT": {
+      "sky_top_color": "#101b36",
+      "sky_horizon_color": "#38466e",
+      "ground_horizon_color": "#242c42",
+      "ground_bottom_color": "#0b0f1a",
+      "ambient_light_color": "#637294",
+      "ambient_light_energy": 0.3,
+      "sun_color": "#7b92c4",
+      "sun_energy": 0.22
+    }
+  }
+}

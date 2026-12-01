@@ -238,7 +238,11 @@ static func _apply_calendar_event_impacts(
 
 ## Processes complete operational cycle across adaptive horizons (day/shift/week/month/quarter)
 ## with 1-hour continuous timeline scheduling and witness/ownership feedback slip filtering.
-static func process_turn_cycle(world_state: Dictionary, staged_directives: Array) -> Dictionary:
+static func process_turn_cycle(
+	world_state: Dictionary,
+	staged_directives: Array,
+	progress_callback: Callable = Callable()
+) -> Dictionary:
 	SystemLogger.log_info("[SimController] Processing turn cycle with %d staged directives." % staged_directives.size())
 	_ImpactRouter.dispatch_cycle_start(world_state)
 	var meta: Dictionary = world_state.get("metadata", {})
@@ -248,6 +252,7 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 	var horizon: String = str(meta.get("time_horizon", "day")).to_lower().strip_edges()
 	var executed_events: Array = []
 	var diary_memos: Array[String] = []
+	var residents_dict: Dictionary = world_state.get("residents", {})
 
 	var strict_halt := false
 	if FileAccess.file_exists(BUSINESS_RULES_PATH):
@@ -267,6 +272,8 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 
 	var day_queue: Array[Dictionary] = _build_day_execution_queue(world_state, staged_directives, start_day, diary_memos)
 	var halted_agents: Dictionary = {}
+	var total_steps: int = maxi(1, day_queue.size() + int(horizon_preview.get("days", 1)))
+	var emitted_steps: int = 0
 
 	if not day_queue.is_empty():
 		for i in range(day_queue.size()):
@@ -274,6 +281,10 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			var author_str: String = _resolve_directive_author(world_state, directive)
 			var agent_key: String = str(directive.get("assigned_to", directive.get("assigned_agent", directive.get("initiator_id", "PLAYER"))))
 			var sched_hour: float = float(directive.get("scheduled_hour", 9.0))
+			var actor_rec: Dictionary = _lookup_resident_record(residents_dict, agent_key)
+			var from_dist: String = str(actor_rec.get("current_district_id", "")).strip_edges()
+			var to_dist: String = str(directive.get("destination_district_id", directive.get("target_node_id", from_dist))).strip_edges()
+			var verb_tok: String = str(directive.get("verb", TranslationServer.translate("DEFAULT_VERB_TOKEN"))).to_upper().strip_edges()
 
 			if strict_halt and halted_agents.has(agent_key):
 				executed_events.append({
@@ -293,10 +304,13 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 					"directive_snapshot": directive.duplicate(true)
 				})
 				diary_memos.append(TranslationServer.translate("DIARY_TASK_ABORTED_PIPELINE_HALTED"))
+				emitted_steps += 1
+				_emit_slice_progress(progress_callback, current_day, sched_hour, "ACTION_ABORTED", agent_key, author_str, verb_tok, from_dist, to_dist, emitted_steps, total_steps)
 				continue
 
 			var res: Dictionary = execute_directive(world_state, directive)
 			var success: bool = res.get("success", false)
+			var after_loc: String = str(_lookup_resident_record(residents_dict, agent_key).get("current_district_id", to_dist)).strip_edges()
 
 			var event_record := {
 				"trigger_type": "ACTION_RESOLUTION",
@@ -316,6 +330,8 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			}
 			executed_events.append(event_record)
 			diary_memos.append(res.get("message", TranslationServer.translate("DIARY_TASK_GENERIC_SUCCESS_MESSAGE")))
+			emitted_steps += 1
+			_emit_slice_progress(progress_callback, current_day, sched_hour, "TIMELINE_SLICE", agent_key, author_str, verb_tok, from_dist, after_loc, emitted_steps, total_steps)
 
 			if not success and strict_halt:
 				halted_agents[agent_key] = true
@@ -333,10 +349,11 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			"success": true
 		})
 		diary_memos.append(TranslationServer.translate("FEEDBACK_CYCLE_IDLE"))
+		emitted_steps += 1
+		_emit_slice_progress(progress_callback, current_day, 9.0, "IDLE", "PLAYER", "Station Log", "IDLE", "", "", emitted_steps, total_steps)
 
 	# 1b. Per-Operative Auto Return-to-Base (runs regardless of shift directive failures/halts)
 	var default_base_id: String = str(world_state.get("operations", {}).get("home_district_id", "")).strip_edges()
-	var residents_dict: Dictionary = world_state.get("residents", {})
 	var seen_return_ids: Dictionary = {}
 
 	for res_key in residents_dict.keys():
@@ -393,6 +410,7 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			"directive_snapshot": return_directive.duplicate(true)
 		})
 		diary_memos.append(ret_res.get("message", TranslationServer.translate("FEEDBACK_TASK_GENERIC_SUCCESS")))
+		_emit_slice_progress(progress_callback, current_day, 18.0, "AUTO_RETURN", agent_str, author_str, "TRAVEL", current_loc, target_base_id, emitted_steps, total_steps)
 
 	# 2. Resolve Adaptive Horizon Span (with 4-week staggered checkpoints for 'month') & Partition Districts
 	var horizon_step: Dictionary = _resolve_horizon_step(meta, horizon)
@@ -439,7 +457,7 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			life_cycle_rollover["scheduled_outbreaks"] += int(sched_res.get("scheduled_outbreaks", 0))
 			meta["lifecycle_last_scheduled_month"] = tick_month_key
 		if step > 1:
-			_execute_standing_orders_for_rollover_day(world_state, day_tick, executed_events, diary_memos)
+			_execute_standing_orders_for_rollover_day(world_state, day_tick, executed_events, diary_memos, progress_callback)
 		var daily_res: Dictionary = _ObligationLedger.process_daily_tick(day_tick)
 		var lc_daily: Dictionary = _LifeCycleProcessor.process_daily_resolution(
 			world_state,
@@ -466,6 +484,8 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 					_apply_calendar_event_impacts(world_state, parsed_imp, str(ev.get("location_id", "")))
 		if step == days_to_advance:
 			obligation_rollover["overdue_obligations"] = daily_res.get("overdue_obligations", [])
+		emitted_steps += 1
+		_emit_slice_progress(progress_callback, day_tick, 23.0, "DAILY_ROLLOVER", "", "", "ROLLOVER", "", "", emitted_steps, total_steps)
 
 	current_day = start_day + days_to_advance
 
@@ -478,6 +498,7 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			is_month_close
 		)
 		_evaluate_active_mandates_and_collisions(world_state, current_day, horizon, is_month_close, executed_events, diary_memos)
+		_emit_slice_progress(progress_callback, current_day, 23.0, "BOUNDARY_ROLLOVER", "", "", "BOUNDARY_ROLLOVER", "", "", total_steps, total_steps)
 
 	_append_ledger_rollover_events(obligation_rollover, current_day, executed_events, diary_memos)
 
@@ -650,7 +671,8 @@ static func _execute_standing_orders_for_rollover_day(
 	world_state: Dictionary,
 	day_tick: int,
 	executed_events: Array,
-	diary_memos: Array[String]
+	diary_memos: Array[String],
+	progress_callback: Callable = Callable()
 ) -> void:
 	var due_tasks: Array[Dictionary] = _StandingOrderProcessor.hydrate_for_day(
 		world_state,
@@ -705,6 +727,9 @@ static func _execute_standing_orders_for_rollover_day(
 			"directive_snapshot": task.duplicate(true)
 		})
 		diary_memos.append(msg)
+		var st_actor: String = str(task.get("assigned_to", "PLAYER"))
+		var st_loc: String = str(task.get("target_node_id", ""))
+		_emit_slice_progress(progress_callback, day_tick, float(task.get("scheduled_hour", 9.0)), "STANDING_ORDER", st_actor, _resolve_directive_author(world_state, task), str(task.get("verb", "STANDING_ORDER")).to_upper(), st_loc, st_loc, 1, 1)
 
 ## Resolves step length and staggered 4-week checkpoint state for 'month' horizons
 static func _resolve_horizon_step(meta: Dictionary, horizon: String) -> Dictionary:
@@ -1480,3 +1505,38 @@ static func _lookup_resident_record(residents_dict: Dictionary, entity_id: Strin
 	if residents_dict.has(entity_id) and residents_dict[entity_id] is Dictionary:
 		return residents_dict[entity_id]
 	return {}
+
+static func _emit_slice_progress(
+	progress_callback: Callable,
+	sim_day: int,
+	hour_of_day: float,
+	phase: String,
+	actor_id: String,
+	actor_name: String,
+	verb: String,
+	from_district_id: String,
+	to_district_id: String,
+	step_index: int,
+	total_steps: int
+) -> void:
+	if not progress_callback.is_valid():
+		return
+	var wrapped_hour: float = fposmod(hour_of_day, 24.0)
+	var ratio: float = clampf(float(step_index) / float(maxi(1, total_steps)), 0.0, 1.0)
+	progress_callback.call({
+		"sim_day": sim_day,
+		"calendar_date": _CalendarHelper.day_to_calendar_date(sim_day),
+		"week": _CalendarHelper.day_to_week(sim_day),
+		"day_of_week": _CalendarHelper.day_of_week(sim_day),
+		"hour_of_day": wrapped_hour,
+		"hour_bucket": int(floor(wrapped_hour)),
+		"phase": phase,
+		"actor_id": actor_id,
+		"actor_name": actor_name,
+		"verb": verb,
+		"from_district_id": from_district_id,
+		"to_district_id": to_district_id,
+		"step_index": step_index,
+		"total_steps": total_steps,
+		"progress_ratio": ratio
+	})

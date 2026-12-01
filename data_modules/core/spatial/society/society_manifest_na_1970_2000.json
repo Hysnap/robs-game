@@ -60,6 +60,7 @@
     "route_rounds": "res://data_modules/core/spatial/society/route_rounds.json",
     "settlement_rails": "res://data_modules/core/economy/settlement_rails.json",
     "spatial_lexicon": "res://data_modules/core/spatial/districts/names/en_us.json",
+    "sky_environment": "res://data_modules/core/spatial/sky_environment_profile.json",
     "startpoint": "res://data_modules/core/startpoints/baseline_1975.json",
     "transport_modes": "res://data_modules/core/spatial/transport/transport_modes.json"
   }

@@ -13,13 +13,13 @@
       "display_name": "White British",
       "religion_distribution": {
         "PROTESTANT_COFE": 0.58,
-        "PROTESTANT_OTHER": 0.10,
+        "PROTESTANT_OTHER": 0.1,
         "PENTECOSTAL_PROTESTANT": 0.02,
         "CATHOLIC": 0.08,
         "JEWISH_PROGRESSIVE": 0.01,
-        "BUDDIST": 0.01,
+        "BUDDHIST": 0.01,
         "MUSLIM": 0.01,
-        "SECULAR_NONE": 0.20
+        "SECULAR_NONE": 0.2
       },
       "surnames_pool": "surnames"
     },
@@ -37,7 +37,7 @@
       "religion_distribution": {
         "PENTECOSTAL_PROTESTANT": 0.45,
         "PROTESTANT_OTHER": 0.25,
-        "PROTESTANT_COFE": 0.10,
+        "PROTESTANT_COFE": 0.1,
         "RASTAFARI": 0.08,
         "SECULAR_NONE": 0.12
       },
@@ -67,35 +67,35 @@
     "EUROPEAN_POLISH_CZECH": {
       "display_name": "Polish / Central European",
       "religion_distribution": {
-        "CATHOLIC": 0.70,
+        "CATHOLIC": 0.7,
         "EASTERN_ORTHODOX": 0.12,
         "JEWISH_PROGRESSIVE": 0.03,
         "JEWISH_CONSERVATIVE": 0.02,
         "PROTESTANT_OTHER": 0.03,
-        "SECULAR_NONE": 0.10
+        "SECULAR_NONE": 0.1
       },
       "surnames_pool": "surnames_polish_czech"
     },
     "EUROPEAN_UKRAINIAN_EASTERN": {
       "display_name": "Ukrainian / Eastern European",
       "religion_distribution": {
-        "EASTERN_ORTHODOX": 0.60,
+        "EASTERN_ORTHODOX": 0.6,
         "PROTESTANT_OTHER": 0.05,
         "CATHOLIC": 0.25,
         "JEWISH_PROGRESSIVE": 0.03,
         "JEWISH_CONSERVATIVE": 0.02,
-        "SECULAR_NONE": 0.10
+        "SECULAR_NONE": 0.1
       },
       "surnames_pool": "surnames_eastern_european"
     },
     "EUROPEAN_ITALIAN_MEDITERRANEAN": {
       "display_name": "Italian / Mediterranean",
       "religion_distribution": {
-        "CATHOLIC": 0.60,
+        "CATHOLIC": 0.6,
         "PROTESTANT_OTHER": 0.05,
         "EASTERN_ORTHODOX": 0.23,
         "JEWISH_PROGRESSIVE": 0.02,
-        "SECULAR_NONE": 0.10
+        "SECULAR_NONE": 0.1
       },
       "surnames_pool": "surnames_mediterranean"
     },
@@ -112,10 +112,10 @@
     "EUROPEAN_WESTERN_OTHER": {
       "display_name": "Western European (French / German / Other)",
       "religion_distribution": {
-        "CATHOLIC": 0.30,
+        "CATHOLIC": 0.3,
         "PROTESTANT_OTHER": 0.34,
         "EASTERN_ORTHODOX": 0.04,
-        "BUDDIST": 0.01,
+        "BUDDHIST": 0.01,
         "MUSLIM": 0.02,
         "JEWISH_PROGRESSIVE": 0.01,
         "SECULAR_NONE": 0.28

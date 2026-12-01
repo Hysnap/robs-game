@@ -20,6 +20,7 @@ const _SUB_DOCKET_FALLBACKS: Dictionary = {
 static var _command_scripts: Dictionary = {} # "open_roster" -> Script
 static var _commands_initialized: bool = false
 static var _domain_route_cache: Dictionary = {} # "ESTABLISHMENT_DOCKET" -> { "filter_key": 42, ... }
+static var _turn_slice_listener: Callable = Callable()
 
 ## Crawls res://systems/ui_commands/ for cmd_*.gd handlers and caches them in memory
 static func initialize_commands(force_reload: bool = false) -> void:
@@ -90,8 +91,21 @@ static func execute_staged_cycle(staged_orders: Array, view_host: ViewHost = nul
 	if staged_orders.is_empty():
 		SystemLogger.log_info("[OperationsController] No directives staged: executing idle turn cycle.")
 
-	# 1. Run pure simulation cycle
-	var report: Dictionary = SimControllerScript.process_turn_cycle(gs.world_state, staged_orders)
+	# 1. Run pure simulation cycle with chronological slice progress (bucket-change pulse tracking)
+	var last_bucket: int = -1
+	var slice_cb := func(slice_info: Dictionary) -> void:
+		if not (slice_info is Dictionary):
+			return
+		var bucket: int = int(slice_info.get("hour_bucket", -1))
+		var bucket_changed: bool = (bucket != last_bucket)
+		if bucket_changed:
+			last_bucket = bucket
+		var enriched: Dictionary = slice_info.duplicate(true)
+		enriched["bucket_changed"] = bucket_changed
+		if _turn_slice_listener.is_valid():
+			_turn_slice_listener.call(enriched)
+
+	var report: Dictionary = SimControllerScript.process_turn_cycle(gs.world_state, staged_orders, slice_cb)
 
 	var current_day_tick: int = int(report["current_sim_day"]) if (report.has("current_sim_day") and report["current_sim_day"] != null) else CalendarHelperScript.get_current_sim_day(gs.world_state)
 	var ops: Dictionary = gs.world_state.get("operations", {})
@@ -159,3 +173,9 @@ static func hydrate_pending_slips(view_host: ViewHost) -> void:
 	var pending_cards: Array[Dictionary] = OrgRecordLedgerScript.get_pending_slips(org_id)
 	if not pending_cards.is_empty():
 		view_host.push_feedback_slips(pending_cards)
+
+static func set_turn_slice_listener(listener: Callable) -> void:
+	_turn_slice_listener = listener
+
+static func clear_turn_slice_listener() -> void:
+	_turn_slice_listener = Callable()

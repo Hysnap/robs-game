@@ -1,6 +1,8 @@
 # res://scenes/3d_scenes/city_view.gd
 extends Node3D
 
+@onready var world_environment: WorldEnvironment = get_node_or_null("WorldEnvironment")
+@onready var sun_light: DirectionalLight3D = get_node_or_null("DirectionalLight3D")
 @onready var city_crafter: Node3D = $CityCrafter
 @onready var rts_camera: RTSCamera3D = $RTSCamera3D
 @onready var game_hud: GameHUD = $GameHUD
@@ -15,11 +17,13 @@ const DesktopSlipStackScene = preload("res://scenes/ui/feedback/desktop_slip_sta
 const IndicatorScene: PackedScene = preload("res://scenes/3d_scenes/indicators/district_indicator.tscn")
 const DistrictOverlayRendererScript = preload("res://scripts/world/district_overlay_renderer.gd")
 const MapOverlayProjectorScript = preload("res://systems/multilayer_info_loop/map_overlay_projector.gd")
+const SkyEnvironmentControllerScript = preload("res://scripts/world/sky_environment_controller.gd")
 
 var view_host: ViewHost = null
 var shell_customizer: Control = null
 var feedback_inbox: Control = null
 var directive_modal: Control = null
+var _sky_controller: SkyEnvironmentController = null
 
 # Spatial indicators & map overlay state
 var _district_ground_nodes: Dictionary = {} # block_id -> MeshInstance3D
@@ -31,6 +35,10 @@ func _ready() -> void:
 	SystemLogger.log_info("[CityView] Initializing city view.")
 	_validate_spatial_indicator_rules()
 	OperationsControllerScript.initialize_commands()
+
+	# 0. Initialize Config-Driven Sky & Solar Environment Controller
+	_sky_controller = SkyEnvironmentControllerScript.new()
+	_sky_controller.bind_nodes(world_environment, sun_light)
 
 	# 1. Mount Presenter Host inside OuterShell
 	if outer_shell != null:
@@ -70,11 +78,19 @@ func _ready() -> void:
 		if ui_state.has("active_map_overlay"):
 			_active_map_overlay_id = str(ui_state["active_map_overlay"]).strip_edges().to_upper()
 
+		var initial_day: int = int(gs.world_state.get("metadata", {}).get("current_sim_day", 0))
+		var initial_hour: float = float(gs.world_state.get("metadata", {}).get("current_hour_of_day", _sky_controller.get_default_hour()))
+		apply_turn_slice_time(initial_day, initial_hour)
+
 		if gs.has_signal("turn_advanced"):
-			gs.turn_advanced.connect(func(_current_tick: int):
+			gs.turn_advanced.connect(func(current_tick: int):
+				var end_hour: float = float(gs.world_state.get("metadata", {}).get("current_hour_of_day", _sky_controller.get_default_hour()))
+				apply_turn_slice_time(current_tick, end_hour)
 				refresh_all_district_indicators()
 				SystemLogger.log_info("[CityView] Mounted %d district ground indicators." % _district_ground_nodes.size())
 			)
+	elif _sky_controller != null:
+		apply_turn_slice_time(0, _sky_controller.get_default_hour())
 
 	if "seed_id" in city_crafter:
 		city_crafter.seed_id = active_seed
@@ -96,6 +112,10 @@ func _exit_tree() -> void:
 		_overlay_renderer.queue_free()
 	_overlay_renderer = null
 	_district_ground_nodes.clear()
+
+func apply_turn_slice_time(sim_day: int, hour_of_day: float) -> void:
+	if _sky_controller != null:
+		_sky_controller.apply_sim_time(sim_day, hour_of_day)
 
 func _validate_spatial_indicator_rules() -> void:
 	assert(ScenarioManifestManager.has_module("fog_of_war"),

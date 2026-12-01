@@ -247,6 +247,69 @@
         "openness": 0.0,
         "neuroticism": -0.3
       }
+    },
+    "LEADER": {
+      "display_name": "Principal Coordinator",
+      "contract_class": "INFORMAL_GREY",
+      "contract_type": "INFORMAL",
+      "education_required": "NO_FORMAL",
+      "max_commute": 10000,
+      "work_schedule": "ILLICIT_NIGHT_BEAT_24",
+      "wage_bracket": "BRACKET_SYNDICATE_ENFORCER",
+      "age_min": 16,
+      "age_max": 99,
+      "is_field_worker": true,
+      "intel_clearance": 1.0,
+      "social_tier": "MANAGEMENT",
+      "ocean_affinities": {
+        "openness": 0.25,
+        "extraversion": 0.25,
+        "conscientiousness": -0.25,
+        "agreeableness": -0.2,
+        "neuroticism": 0.1
+      }
+    },
+    "RUNNER": {
+      "display_name": "Generic Senior Operator",
+      "contract_class": "INFORMAL_GREY",
+      "contract_type": "INFORMAL",
+      "education_required": "NO_FORMAL",
+      "max_commute": 10000,
+      "work_schedule": "ILLICIT_NIGHT_BEAT_24",
+      "wage_bracket": "BRACKET_SYNDICATE_ENFORCER",
+      "age_min": 16,
+      "age_max": 99,
+      "is_field_worker": true,
+      "intel_clearance": 1.0,
+      "social_tier": "STAFF",
+      "ocean_affinities": {
+        "openness": 0.25,
+        "extraversion": 0.25,
+        "conscientiousness": -0.25,
+        "agreeableness": -0.2,
+        "neuroticism": 0.1
+      }
+    },
+    "HANDLER": {
+      "display_name": "Generic 2nd in Command",
+      "contract_class": "INFORMAL_GREY",
+      "contract_type": "INFORMAL",
+      "education_required": "NO_FORMAL",
+      "max_commute": 10000,
+      "work_schedule": "ILLICIT_NIGHT_BEAT_24",
+      "wage_bracket": "BRACKET_SYNDICATE_ENFORCER",
+      "age_min": 16,
+      "age_max": 99,
+      "is_field_worker": true,
+      "intel_clearance": 1.0,
+      "social_tier": "CLERICAL",
+      "ocean_affinities": {
+        "openness": 0.25,
+        "extraversion": 0.25,
+        "conscientiousness": -0.25,
+        "agreeableness": -0.2,
+        "neuroticism": 0.1
+      }
     }
   }
 }

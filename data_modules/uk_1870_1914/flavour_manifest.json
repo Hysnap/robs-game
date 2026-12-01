@@ -31,6 +31,7 @@
     "life_cycle_rules": "res://data_modules/uk_1870_1914/spatial/society/life_cycle_rules_uk_1870_1914.json",
     "route_rounds": "res://data_modules/uk_1870_1914/spatial/society/route_rounds.json",
     "spatial_lexicon": "res://data_modules/uk_1870_1914/spatial/districts/names/en_gb_1870_1914.json",
+    "sky_environment": "res://data_modules/uk_1870_1914/spatial/sky_environment_profile.json",
     "startpoint": "res://data_modules/uk_1870_1914/startpoints/baseline_1885.json"
   }
 }

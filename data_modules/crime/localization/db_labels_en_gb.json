@@ -96,6 +96,11 @@
       "title": "Enforcer"
     },
     {
+      "code": "HANDLER",
+      "domain": "ROLE_TITLE",
+      "title": "Generic 2nd in Command"
+    },
+    {
       "code": "ILLEGAL_BOOKIE_RUNNER",
       "domain": "ROLE_TITLE",
       "title": "Street Bookmaker's Slip Runner"
@@ -109,6 +114,11 @@
       "code": "PROTECTION_ENFORCER",
       "domain": "ROLE_TITLE",
       "title": "Patch Enforcer & Heavy"
+    },
+    {
+      "code": "RUNNER",
+      "domain": "ROLE_TITLE",
+      "title": "Generic Senior Operator"
     },
     {
       "code": "SHEBEEN_BARKEEPER",
@@ -151,9 +161,19 @@
       "title": "Illicit Route"
     },
     {
+      "code": "BOOKIE_RUNNER_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Bookie Runner Round"
+    },
+    {
       "code": "ILLEGAL_BOOKIE_RUNNER_ROUND",
       "domain": "SERVICE_CODE",
       "title": "Bookie Runner Round"
+    },
+    {
+      "code": "LOAN_COLLECTION_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Loan Collection Round"
     },
     {
       "code": "LOAN_SHARK_COLLECTION_ROUND",
@@ -171,6 +191,11 @@
       "title": "Protection Patch"
     },
     {
+      "code": "PROTECTION_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Protection Round"
+    },
+    {
       "code": "SOLO_STREET_VICE_BEAT",
       "domain": "SERVICE_CODE",
       "title": "Solo Street Beat"
@@ -179,6 +204,16 @@
       "code": "STREET_DEALER_LINE",
       "domain": "SERVICE_CODE",
       "title": "Dealer Line"
+    },
+    {
+      "code": "STREET_DRUG_BEAT",
+      "domain": "SERVICE_CODE",
+      "title": "Street Drug Beat"
+    },
+    {
+      "code": "STREET_VICE_BEAT",
+      "domain": "SERVICE_CODE",
+      "title": "Street Vice Beat"
     },
     {
       "code": "CONTESTED",

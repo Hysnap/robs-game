@@ -1,0 +1,86 @@
+{
+  "_meta": {
+    "entity_type": "SKY_ENVIRONMENT_PROFILE",
+    "schema_version": "1.0.0",
+    "era": "1970-2000",
+    "region": "West Midlands, UK",
+    "description": "West Midlands (52.49N, -1.89W, Europe/London fixed 0.0 offset) solar cycle, horizon pull, and time-of-day lighting keyframes for WorldEnvironment (ProceduralSkyMaterial) and DirectionalLight3D."
+  },
+  "location": {
+    "location_id": "WEST_MIDLANDS_UK_1970_2000",
+    "timezone": "Europe/London",
+    "latitude_deg": 52.4862,
+    "longitude_deg": -1.8904,
+    "utc_offset_hours": 0.0,
+    "dst_enabled": false,
+    "default_hour_of_day": 9.0
+  },
+  "horizon_pull": {
+    "horizon_pitch_offset_deg": -14.0,
+    "sun_azimuth_deg": 140.0,
+    "sun_pitch_min_deg": -28.0,
+    "sun_pitch_max_deg": 62.0,
+    "sky_curve": 0.14,
+    "ground_curve": 0.06,
+    "ground_horizon_pull_ratio": 0.65
+  },
+  "night_floor": {
+    "min_ambient_energy": 0.25,
+    "min_light_energy": 0.12,
+    "moon_light_color": "#6b85b8",
+    "moon_azimuth_deg": 220.0,
+    "moon_elevation_deg": 22.0
+  },
+  "phases": {
+    "NIGHT": {
+      "sky_top_color": "#091021",
+      "sky_horizon_color": "#182642",
+      "ground_horizon_color": "#151f33",
+      "ground_bottom_color": "#070b14",
+      "ambient_light_color": "#4f658d",
+      "ambient_light_energy": 0.25,
+      "sun_color": "#6b85b8",
+      "sun_energy": 0.12
+    },
+    "DAWN": {
+      "sky_top_color": "#263d69",
+      "sky_horizon_color": "#d9825b",
+      "ground_horizon_color": "#8c5846",
+      "ground_bottom_color": "#171c26",
+      "ambient_light_color": "#9b8488",
+      "ambient_light_energy": 0.45,
+      "sun_color": "#f4a261",
+      "sun_energy": 0.65
+    },
+    "DAY": {
+      "sky_top_color": "#386896",
+      "sky_horizon_color": "#a8c5db",
+      "ground_horizon_color": "#839299",
+      "ground_bottom_color": "#282e33",
+      "ambient_light_color": "#90a4ba",
+      "ambient_light_energy": 0.72,
+      "sun_color": "#fff2d6",
+      "sun_energy": 1.2
+    },
+    "DUSK": {
+      "sky_top_color": "#25345c",
+      "sky_horizon_color": "#cf6d4a",
+      "ground_horizon_color": "#78463b",
+      "ground_bottom_color": "#141620",
+      "ambient_light_color": "#886f7c",
+      "ambient_light_energy": 0.42,
+      "sun_color": "#e76f51",
+      "sun_energy": 0.58
+    },
+    "TWILIGHT": {
+      "sky_top_color": "#101b36",
+      "sky_horizon_color": "#38466e",
+      "ground_horizon_color": "#242c42",
+      "ground_bottom_color": "#0b0f1a",
+      "ambient_light_color": "#637294",
+      "ambient_light_energy": 0.3,
+      "sun_color": "#7b92c4",
+      "sun_energy": 0.22
+    }
+  }
+}
