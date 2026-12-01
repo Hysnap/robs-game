@@ -1,0 +1,2228 @@
+{
+  "_meta": {
+    "description": "Core engine taxonomy baseline for system-level constants, change reasons, contracts, and relationship edge types not defined in scenario modules.",
+    "locale": "en_GB"
+  },
+  "labels": [
+    {
+      "code": "ADDICTION_ALCOHOL",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Alcohol Dependence Profile"
+    },
+    {
+      "code": "ADDICTION_GAMBLING",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Compulsive Gambling Profile"
+    },
+    {
+      "code": "ADDICTION_OPIATES",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Opiate Dependence Profile"
+    },
+    {
+      "code": "CLINICAL_ASPD",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Antisocial Personality Profile"
+    },
+    {
+      "code": "CLINICAL_BPD",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Borderline Personality Profile"
+    },
+    {
+      "code": "CLINICAL_HISTRIONIC",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Histrionic Personality Profile"
+    },
+    {
+      "code": "CLINICAL_NPD",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Narcissistic Personality Profile"
+    },
+    {
+      "code": "CORRUPT_OFFICIAL",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Corrupt Official Profile"
+    },
+    {
+      "code": "DARK_SADISM",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Everyday Sadism Trait Profile"
+    },
+    {
+      "code": "HIDDEN_SEXUALITY_GAY",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Hidden Same-Sex Relationship Profile"
+    },
+    {
+      "code": "HIDDEN_SEXUALITY_ILLEGAL",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Hidden Illegal Sexuality Profile"
+    },
+    {
+      "code": "ND_ADHD",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Attention-Deficit / Hyperactivity Trait Profile"
+    },
+    {
+      "code": "ND_AUTISM_SPECTRUM",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Autism Spectrum Trait Profile"
+    },
+    {
+      "code": "ND_DYSLEXIA",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Dyslexic Cognitive Processing Profile"
+    },
+    {
+      "code": "SECRET_AFFAIR_MISTRESS",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Secret Affair / Mistress Profile"
+    },
+    {
+      "code": "YOUTH_CONDUCT_ODD",
+      "domain": "BEHAVIORAL_TAG",
+      "title": "Youth Conduct / Oppositional Profile"
+    },
+    {
+      "code": "BIRTH",
+      "domain": "CHANGE_REASON",
+      "title": "Live Birth"
+    },
+    {
+      "code": "DEATH",
+      "domain": "CHANGE_REASON",
+      "title": "Deceased"
+    },
+    {
+      "code": "EVICTION",
+      "domain": "CHANGE_REASON",
+      "title": "Tenancy Eviction"
+    },
+    {
+      "code": "ILLNESS_ONSET",
+      "domain": "CHANGE_REASON",
+      "title": "Illness Onset"
+    },
+    {
+      "code": "ILLNESS_RECOVERY",
+      "domain": "CHANGE_REASON",
+      "title": "Illness Recovery"
+    },
+    {
+      "code": "MIGRATION",
+      "domain": "CHANGE_REASON",
+      "title": "Inter-District Relocation"
+    },
+    {
+      "code": "WORLD_GENERATION",
+      "domain": "CHANGE_REASON",
+      "title": "Initial World Generation"
+    },
+    {
+      "code": "COVERT_INFORMANT",
+      "domain": "CONTRACT_CLASS",
+      "title": "Special Branch / CID Retainer"
+    },
+    {
+      "code": "CUSTODIAL_INMATE",
+      "domain": "CONTRACT_CLASS",
+      "title": "HM Prison Custodial Work"
+    },
+    {
+      "code": "ENCLAVE_STUDENT",
+      "domain": "CONTRACT_CLASS",
+      "title": "Enclave Education / Grant"
+    },
+    {
+      "code": "FORMAL_LEGAL",
+      "domain": "CONTRACT_CLASS",
+      "title": "Formal Taxed Employment"
+    },
+    {
+      "code": "ILLICIT_SYNDICATE",
+      "domain": "CONTRACT_CLASS",
+      "title": "Syndicate Retainer"
+    },
+    {
+      "code": "INFORMAL_GREY",
+      "domain": "CONTRACT_CLASS",
+      "title": "Informal / Off-the-Books"
+    },
+    {
+      "code": "APPRENTICESHIP",
+      "domain": "CONTRACT_TYPE",
+      "title": "Indenture / Apprenticeship"
+    },
+    {
+      "code": "CASUAL_ON_CALL",
+      "domain": "CONTRACT_TYPE",
+      "title": "Casual / Day Labor"
+    },
+    {
+      "code": "INFORMAL",
+      "domain": "CONTRACT_TYPE",
+      "title": "Informal Agreement"
+    },
+    {
+      "code": "PART_TIME",
+      "domain": "CONTRACT_TYPE",
+      "title": "Part-Time Agreement"
+    },
+    {
+      "code": "RETAINER",
+      "domain": "CONTRACT_TYPE",
+      "title": "Professional Retainer"
+    },
+    {
+      "code": "SECONDARY",
+      "domain": "CONTRACT_TYPE",
+      "title": "Secondary Role"
+    },
+    {
+      "code": "STANDARD",
+      "domain": "CONTRACT_TYPE",
+      "title": "Standard Full-Time Agreement"
+    },
+    {
+      "code": "CARDIOVASCULAR",
+      "domain": "DEATH_REASON",
+      "title": "Ischaemic Heart / Cardiovascular Disease"
+    },
+    {
+      "code": "CEREBROVASCULAR_STROKE",
+      "domain": "DEATH_REASON",
+      "title": "Cerebrovascular Disease / Stroke"
+    },
+    {
+      "code": "CHRONIC_ILLNESS",
+      "domain": "DEATH_REASON",
+      "title": "Chronic Illness"
+    },
+    {
+      "code": "INFECTIOUS_DISEASE",
+      "domain": "DEATH_REASON",
+      "title": "Infectious Disease"
+    },
+    {
+      "code": "NATURAL_CAUSES",
+      "domain": "DEATH_REASON",
+      "title": "Natural Causes / Old Age"
+    },
+    {
+      "code": "NEOPLASM_CANCER",
+      "domain": "DEATH_REASON",
+      "title": "Malignant Neoplasm / Cancer"
+    },
+    {
+      "code": "PERINATAL_INFANT",
+      "domain": "DEATH_REASON",
+      "title": "Perinatal / Infant Condition"
+    },
+    {
+      "code": "RESPIRATORY_ACUTE",
+      "domain": "DEATH_REASON",
+      "title": "Pneumonia / Acute Respiratory Failure"
+    },
+    {
+      "code": "ROAD_TRAFFIC_ACCIDENT",
+      "domain": "DEATH_REASON",
+      "title": "Road Traffic Accident"
+    },
+    {
+      "code": "STREET_VIOLENCE",
+      "domain": "DEATH_REASON",
+      "title": "Criminal Violence"
+    },
+    {
+      "code": "WORKPLACE_ACCIDENT",
+      "domain": "DEATH_REASON",
+      "title": "Industrial Accident"
+    },
+    {
+      "code": "ARCHITECT_AND_SURVEYOR",
+      "domain": "DEMOLITION_CLEARED_SITE",
+      "title": "Demolition Cleared Site"
+    },
+    {
+      "code": "A_LEVELS",
+      "domain": "EDUCATION_LEVEL",
+      "title": "A-Levels Qualifications"
+    },
+    {
+      "code": "BASIC_SECONDARY",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Basic Secondary Qualifications"
+    },
+    {
+      "code": "DEGREE_OR_HIGHER",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Degree Level Qualifications"
+    },
+    {
+      "code": "ENHANCED_SECONDARY",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Higher Secondary Qualifications"
+    },
+    {
+      "code": "NO_FORMAL",
+      "domain": "EDUCATION_LEVEL",
+      "title": "No Formal Qualifications"
+    },
+    {
+      "code": "O_LEVELS_CSE",
+      "domain": "EDUCATION_LEVEL",
+      "title": "O Levels and CSE Qualifications"
+    },
+    {
+      "code": "POLYTECHNIC_DIPLOMA",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Higher National Diploma / Poly"
+    },
+    {
+      "code": "PRE_UNI_SECONDARY",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Pre-University Secondary Qualifications"
+    },
+    {
+      "code": "UNIVERSITY_DEGREE",
+      "domain": "EDUCATION_LEVEL",
+      "title": "University Honours Degree"
+    },
+    {
+      "code": "ACCOUNTANTS_PRACTICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Chartered Accountants & Auditors"
+    },
+    {
+      "code": "ARCHITECT_AND_SURVEYOR",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Architects & Chartered Surveyors"
+    },
+    {
+      "code": "AUTO_REPAIR_DEPOT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Motor Repair Works & Body Shop"
+    },
+    {
+      "code": "BAKERY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Family Bakery"
+    },
+    {
+      "code": "BAKERY_OR_BUTCHER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Family Butcher & Bakery"
+    },
+    {
+      "code": "BARBERS_OR_HAIRDRESSERS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Hairdressers & Barbers"
+    },
+    {
+      "code": "BESPOKE_TAILOR_OUTFITTER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Bespoke Tailor & Gentlemen's Outfitter"
+    },
+    {
+      "code": "BETTING_SHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Turf Accountant & Bookmakers"
+    },
+    {
+      "code": "BREWERY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Brewery"
+    },
+    {
+      "code": "BUILDING_CONTRACTORS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Builders Merchants & Contracting Yard"
+    },
+    {
+      "code": "BUTCHER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Family Butcher"
+    },
+    {
+      "code": "CAFE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Greasy Spoon Cafe"
+    },
+    {
+      "code": "CHEMIST_PHARMACY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Dispensing Chemist & Pharmacy"
+    },
+    {
+      "code": "CHINESE_RESTAURANT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Chinese Restaurant"
+    },
+    {
+      "code": "CHINESE_TAKEAWAY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Chinese Take Away"
+    },
+    {
+      "code": "CHIROPODIST",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Chiropodist Surgery"
+    },
+    {
+      "code": "CIVIC_PENAL_BLOCK",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "HM Prison & Remand Gaol"
+    },
+    {
+      "code": "CLEANING_CONTRACTOR",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Contract Cleaning Services"
+    },
+    {
+      "code": "CLOTHS_MANUFACTURER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Clothes Manufacturers"
+    },
+    {
+      "code": "CLUB_CHECK_CREDIT_OFFICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Provident & Weekly Check Credit Office"
+    },
+    {
+      "code": "COACH_AND_HAULAGE_DEPOT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Coach Haulage & Freight Depot"
+    },
+    {
+      "code": "COAL_MERCHANT_YARD",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Coal & Solid Fuel Merchant Yard"
+    },
+    {
+      "code": "COMMERCIAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Commercial Core & Retail Precinct"
+    },
+    {
+      "code": "COMMERCIAL_BAKERY_PLANT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Wholesale Plant Bakery"
+    },
+    {
+      "code": "CORNER_SHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Corner Shop & Newsagent"
+    },
+    {
+      "code": "COUNCIL_CLEANSING_DEPOT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Council Direct Labour & Cleansing Depot"
+    },
+    {
+      "code": "DAIRY_DEPOT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Retail Dairy & Milk Rounds Depot"
+    },
+    {
+      "code": "DENTAL_PRACTICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Dental Surgery"
+    },
+    {
+      "code": "DINER_LUNCHEONETTE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Neighborhood Diner & Luncheonette"
+    },
+    {
+      "code": "DRIVING_SCHOOL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Motor School & Driving Tuition"
+    },
+    {
+      "code": "ESTATE_AGENT_AND_VALUER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Estate Agents & Surveyors Office"
+    },
+    {
+      "code": "FILLING_STATION_GARAGE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Petrol Filling Station & Forecourt"
+    },
+    {
+      "code": "FIRE_STATION",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Borough Fire Station"
+    },
+    {
+      "code": "FIRE_STATION_DEPOT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Fire Station"
+    },
+    {
+      "code": "FISH_AND_CHIP_SHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Fish and Chip Shop"
+    },
+    {
+      "code": "FOUNDRY_CASTINGS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Metal Foundry & Heavy Engineering"
+    },
+    {
+      "code": "FURNITURE_MANUFACTURER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Furniture Manufacturer"
+    },
+    {
+      "code": "GP_PRACTICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Health Centre & Surgery"
+    },
+    {
+      "code": "GP_SURGERY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Medical Practice & Surgery"
+    },
+    {
+      "code": "GROCER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Green Grocers"
+    },
+    {
+      "code": "GROCERS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Family Green Grocers"
+    },
+    {
+      "code": "HAIRDRESSER_BARBER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Hairdressing Salon & Barbers"
+    },
+    {
+      "code": "HARDWARE_STORE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Ironmonger & DIY Supplies"
+    },
+    {
+      "code": "HIGH_DENSITY_HIGH_RISE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Municipal Housing Estate & High-Rise"
+    },
+    {
+      "code": "HIGH_DENSITY_LOW_RISE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Victorian Residential Terraces"
+    },
+    {
+      "code": "HM_PRISON",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "HM Prison & Remand Gaol"
+    },
+    {
+      "code": "HOME_MAKER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Home Maker"
+    },
+    {
+      "code": "HOSPITAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "District General Hospital"
+    },
+    {
+      "code": "HOSPITAL_SITE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Regional Infirmary & Medical Center"
+    },
+    {
+      "code": "HYPERMARKET",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Large Supermarket"
+    },
+    {
+      "code": "INDIAN_RESTAURANT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Indian Restaurant"
+    },
+    {
+      "code": "INDIAN_TAKEAWAY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Indian Take Away"
+    },
+    {
+      "code": "INDURSTRIAL_PRINTERS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Printers"
+    },
+    {
+      "code": "INDUSTRIAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Industrial Canal Yard & Rail Depots"
+    },
+    {
+      "code": "INDUSTRIAL_AUTOMOTIVE_WORKS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "industrial automotive works"
+    },
+    {
+      "code": "INSURANCE_BROKERAGE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Insurance Brokers & Assurance Office"
+    },
+    {
+      "code": "INSURANCE_DISTRICT_OFFICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "District Assurance & Home-Service Office"
+    },
+    {
+      "code": "JEWELLER_AND_WATCHMAKER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Jeweller & Horologist"
+    },
+    {
+      "code": "JOBCENTRE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Borough Jobcentre & Dole Office"
+    },
+    {
+      "code": "JOBCENTRE_BLOCK",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Borough Jobcentre & DHSS Office"
+    },
+    {
+      "code": "JOINERY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Joinery Works & Timber Yard"
+    },
+    {
+      "code": "LAUNDERETTE_DRY_CLEANERS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Coin-Op Launderette & Dry Cleaners"
+    },
+    {
+      "code": "LOCAL_GOVERNMENT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Municipal Administrative Hub & Town Hall"
+    },
+    {
+      "code": "LOCAL_NEWSPAPER_OFFICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Borough Gazette & Editorial Office"
+    },
+    {
+      "code": "LOCAL_POLICE_POST",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Section Police Station"
+    },
+    {
+      "code": "LOCAL_PUB",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Public House & Taproom"
+    },
+    {
+      "code": "MAGISTRATES_COURT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Magistrates' Court & Petty Sessions"
+    },
+    {
+      "code": "MAILHOUSE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Mail house"
+    },
+    {
+      "code": "MEDIUM_DENSITY_RESIDENTIAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Interwar Semi-Detached & Maisonettes"
+    },
+    {
+      "code": "MEDIUM_DENSITY_VICTORIAN_RESIDENTIAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Victorian Semi-Detached"
+    },
+    {
+      "code": "MINICAB_FIRM",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Private Hire & Minicab Office"
+    },
+    {
+      "code": "MUNICIPAL_ALLOTMENTS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Council Managed Allotments"
+    },
+    {
+      "code": "MUNICIPAL_PARK",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Victorian Public Park & Rec Ground"
+    },
+    {
+      "code": "OFF_LICENCE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Off-Licence & Wine Merchant"
+    },
+    {
+      "code": "OPHTHALMIC_OPTICIANS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Ophthalmic Opticians"
+    },
+    {
+      "code": "PET_SHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Pet Shop"
+    },
+    {
+      "code": "PLACE_OF_WORSHIP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Parish Church & Grounds"
+    },
+    {
+      "code": "PLASTICS_AND_MOULDING_WORKS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Plastics Injection & Moulding Works"
+    },
+    {
+      "code": "POLICE_HEADQUARTERS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Regional Police HQ"
+    },
+    {
+      "code": "POLICE_HQ",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Police Headquarters"
+    },
+    {
+      "code": "POLICE_STATION",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Police Station"
+    },
+    {
+      "code": "POSTAL_SORTING_OFFICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Royal Mail Sorting & Delivery Office"
+    },
+    {
+      "code": "POST_OFFICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Sub-Post Office"
+    },
+    {
+      "code": "PRIMARY_SCHOOL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Junior & Infant School"
+    },
+    {
+      "code": "PRISON",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "HM Prison & Remand Gaol"
+    },
+    {
+      "code": "PRIVATE_LANDLORDS_OFFICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Private Landlord & Rent Collection Office"
+    },
+    {
+      "code": "PUBLIC_LIBRARY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Borough Public Library"
+    },
+    {
+      "code": "RAILWAY_SIDINGS_AND_SCRAP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Abandoned Railway sidlings and scrap"
+    },
+    {
+      "code": "RAILWAY_SIDLINGS_AND_SCRAP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Abandoned Railway sidlings and scrap"
+    },
+    {
+      "code": "RESIDENTIAL_UNIT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Residential Tenancy / Living Unit"
+    },
+    {
+      "code": "RESTAURANT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Family Restaurant"
+    },
+    {
+      "code": "RETAIL_BANK",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "High Street Bank Branch"
+    },
+    {
+      "code": "SCRAP_MERCHANT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Scrap & Metal Reclamation"
+    },
+    {
+      "code": "SECONDARY_SCHOOL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Comprehensive School"
+    },
+    {
+      "code": "SHEET_METAL_FABRICATION",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Sheet Metal Works & Light Engineering"
+    },
+    {
+      "code": "SOFT_DRINKS_DEPOT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Mineral Water & Pop Delivery Depot"
+    },
+    {
+      "code": "SOLICITORS_PRACTICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Solicitors & Legal Practice"
+    },
+    {
+      "code": "SPORTS_ARENA",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Borough Football Ground"
+    },
+    {
+      "code": "SUBURBAN_LOW_DENSITY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Suburban Commuter Belt"
+    },
+    {
+      "code": "SUB_POST_OFFICE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Sub-Post Office & Newsagent"
+    },
+    {
+      "code": "SUPERMARKET",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Supermarket"
+    },
+    {
+      "code": "TEXTILES",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Textiles and Cloth"
+    },
+    {
+      "code": "TEXTILE_OR_JOINERY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Joinery Works & Timber Yard"
+    },
+    {
+      "code": "TOY SHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Toy Shop"
+    },
+    {
+      "code": "TOY_SHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Toy Shop"
+    },
+    {
+      "code": "TRAVEL_AGENCY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "High Street Travel Bureau"
+    },
+    {
+      "code": "TV_AND_WIRELESS_REPAIR",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Television & Wireless Rental & Repair"
+    },
+    {
+      "code": "UNIVERSITY_CAMPUS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Polytechnic & Higher Education Campus"
+    },
+    {
+      "code": "UNIVERSITY_OR_POLYTECHNIC",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Higher Education Campus"
+    },
+    {
+      "code": "VICTORIAN_LOW_DENSITY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Large Victorian Houses"
+    },
+    {
+      "code": "WAREHOUSING_AND_STORAGE_DEPOT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Freight Warehousing & Distribution Depot"
+    },
+    {
+      "code": "WHOLESALE_CASH_AND_CARRY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Wholesale Cash & Carry Warehouse"
+    },
+    {
+      "code": "AFRICAN_AMERICAN",
+      "domain": "ETHNICITY",
+      "title": "African American"
+    },
+    {
+      "code": "AFRO_CARIBBEAN",
+      "domain": "ETHNICITY",
+      "title": "Afro-Caribbean"
+    },
+    {
+      "code": "CHINESE",
+      "domain": "ETHNICITY",
+      "title": "Far Eastern"
+    },
+    {
+      "code": "CHINESE_EAST_ASIAN",
+      "domain": "ETHNICITY",
+      "title": "Chinese / East Asian American"
+    },
+    {
+      "code": "EASTERN_EUROPEAN",
+      "domain": "ETHNICITY",
+      "title": "Eastern European American"
+    },
+    {
+      "code": "EUROPEAN_ITALIAN_MEDITERRANEAN",
+      "domain": "ETHNICITY",
+      "title": "Italian/Greek/Spanish/Mediterranean"
+    },
+    {
+      "code": "EUROPEAN_JEWISH",
+      "domain": "ETHNICITY",
+      "title": "European Jewish"
+    },
+    {
+      "code": "EUROPEAN_POLISH_CZECH",
+      "domain": "ETHNICITY",
+      "title": "Polish/Czech/Central European"
+    },
+    {
+      "code": "EUROPEAN_UKRAINIAN_EASTERN",
+      "domain": "ETHNICITY",
+      "title": "Ukrainian/Eastern European"
+    },
+    {
+      "code": "EUROPEAN_WESTERN_OTHER",
+      "domain": "ETHNICITY",
+      "title": "Western Other"
+    },
+    {
+      "code": "HISPANIC_LATINO",
+      "domain": "ETHNICITY",
+      "title": "Hispanic / Latino"
+    },
+    {
+      "code": "ITALIAN_MEDITERRANEAN",
+      "domain": "ETHNICITY",
+      "title": "Italian / Mediterranean American"
+    },
+    {
+      "code": "JEWISH_AMERICAN",
+      "domain": "ETHNICITY",
+      "title": "Jewish American"
+    },
+    {
+      "code": "OTHER",
+      "domain": "ETHNICITY",
+      "title": "Other"
+    },
+    {
+      "code": "POLISH_CENTRAL_EUROPEAN",
+      "domain": "ETHNICITY",
+      "title": "Polish / Central European American"
+    },
+    {
+      "code": "SOUTH_ASIAN",
+      "domain": "ETHNICITY",
+      "title": "South Asian"
+    },
+    {
+      "code": "WHITE_AMERICAN",
+      "domain": "ETHNICITY",
+      "title": "White American"
+    },
+    {
+      "code": "WHITE_BRITISH",
+      "domain": "ETHNICITY",
+      "title": "White British"
+    },
+    {
+      "code": "WHITE_IRISH",
+      "domain": "ETHNICITY",
+      "title": "White Irish"
+    },
+    {
+      "code": "F",
+      "domain": "GENDER",
+      "title": "Female"
+    },
+    {
+      "code": "M",
+      "domain": "GENDER",
+      "title": "Male"
+    },
+    {
+      "code": "ACUTE_BRONCHITIS",
+      "domain": "HEALTH_CONDITION",
+      "title": "Acute Bronchitis / Chest Infection"
+    },
+    {
+      "code": "CHRONIC_CARDIOVASCULAR",
+      "domain": "HEALTH_CONDITION",
+      "title": "Chronic Cardiovascular Disease"
+    },
+    {
+      "code": "CHRONIC_RESPIRATORY_COPD",
+      "domain": "HEALTH_CONDITION",
+      "title": "Chronic Bronchitis / Emphysema"
+    },
+    {
+      "code": "FOOD_POISONING",
+      "domain": "HEALTH_CONDITION",
+      "title": "Bacterial Food Poisoning"
+    },
+    {
+      "code": "HEPATITIS_B_C",
+      "domain": "HEALTH_CONDITION",
+      "title": "Viral Hepatitis (Blood-Borne)"
+    },
+    {
+      "code": "HIV_AIDS",
+      "domain": "HEALTH_CONDITION",
+      "title": "HIV / AIDS"
+    },
+    {
+      "code": "LEGIONNAIRES_DISEASE",
+      "domain": "HEALTH_CONDITION",
+      "title": "Legionnaires' Disease"
+    },
+    {
+      "code": "MEASLES",
+      "domain": "HEALTH_CONDITION",
+      "title": "Measles"
+    },
+    {
+      "code": "SEASONAL_INFLUENZA",
+      "domain": "HEALTH_CONDITION",
+      "title": "Seasonal Influenza"
+    },
+    {
+      "code": "VIRAL_GASTROENTERITIS",
+      "domain": "HEALTH_CONDITION",
+      "title": "Viral Gastroenteritis"
+    },
+    {
+      "code": "WHOOPING_COUGH",
+      "domain": "HEALTH_CONDITION",
+      "title": "Whooping Cough (Pertussis)"
+    },
+    {
+      "code": "BIPOLAR_IMPACT",
+      "domain": "METRIC_CLASS",
+      "title": "Bipolar Impact (-100 to +100, 0 Neutral)"
+    },
+    {
+      "code": "CONTROL_FLAG",
+      "domain": "METRIC_CLASS",
+      "title": "Control Flag (Day-Stamped Active Window)"
+    },
+    {
+      "code": "FACTUAL_COUNTER",
+      "domain": "METRIC_CLASS",
+      "title": "Factual Counter (0 to Unbounded)"
+    },
+    {
+      "code": "PERC_MEASURE",
+      "domain": "METRIC_CLASS",
+      "title": "Percentage Measure (0% to 100% Display Rate)"
+    },
+    {
+      "code": "SEVERITY_IMPACT",
+      "domain": "METRIC_CLASS",
+      "title": "Severity Impact (0 to 100, 0 Normal)"
+    },
+    {
+      "code": "AUNT",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Aunt"
+    },
+    {
+      "code": "BROTHER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Brother"
+    },
+    {
+      "code": "CELLMATE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Inmate Associate"
+    },
+    {
+      "code": "CIVIC_PEER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Workplace Colleague"
+    },
+    {
+      "code": "COLLEAGUE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Professioanl Colleague"
+    },
+    {
+      "code": "CONGREGATIONAL",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Congregational Parishioner"
+    },
+    {
+      "code": "COUSIN",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Cousin"
+    },
+    {
+      "code": "CRIMINAL_ACCOMPLICE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Criminal Accomplice"
+    },
+    {
+      "code": "CUSTOMER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Workplace Customer"
+    },
+    {
+      "code": "DAUGHTER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Daughter"
+    },
+    {
+      "code": "DRINKING_MATE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Drinking Companion"
+    },
+    {
+      "code": "EXTENDED_FAMILY",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Extended Kinship"
+    },
+    {
+      "code": "FAMILY",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Immediate Family"
+    },
+    {
+      "code": "FATHER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Father"
+    },
+    {
+      "code": "FRIEND",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Friend"
+    },
+    {
+      "code": "GRANDDAUGHTER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Granddaughter"
+    },
+    {
+      "code": "GRANDFATHER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Grand Father"
+    },
+    {
+      "code": "GRANDMOTHER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Grand Mother"
+    },
+    {
+      "code": "GRANDSON",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Grandson"
+    },
+    {
+      "code": "HOUSEHOLD_PEER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Household Peer"
+    },
+    {
+      "code": "HUSBAND",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Husband"
+    },
+    {
+      "code": "IN_LAW",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Spouses Relatives"
+    },
+    {
+      "code": "LINE_MANAGER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Workplace Line Manager"
+    },
+    {
+      "code": "MOTHER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Mother"
+    },
+    {
+      "code": "NEIGHBOUR",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Street Neighbour"
+    },
+    {
+      "code": "NEPHEW",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Nephew"
+    },
+    {
+      "code": "NIECE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Niece"
+    },
+    {
+      "code": "OWNER_MANAGER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Workplace Owner Manager"
+    },
+    {
+      "code": "PARTNER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Unmarried Partner"
+    },
+    {
+      "code": "RESIDENCE_SHARE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Residetial Associate"
+    },
+    {
+      "code": "SCHOOL",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "School Class Mate"
+    },
+    {
+      "code": "SENIOR_MANAGER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Workplace Senior Manager"
+    },
+    {
+      "code": "SISTER",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Sister"
+    },
+    {
+      "code": "SON",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Son"
+    },
+    {
+      "code": "SPOUSE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Spouse / Legal Partner"
+    },
+    {
+      "code": "STEPCHILD",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Step Child"
+    },
+    {
+      "code": "STEPPARENT",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Step Mother/Father"
+    },
+    {
+      "code": "STEPSIBLING",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Step Brother/Sister"
+    },
+    {
+      "code": "UNCLE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Uncle"
+    },
+    {
+      "code": "WIFE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Wife"
+    },
+    {
+      "code": "WORK_MATE",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Workplace Friend"
+    },
+    {
+      "code": "BUDDHIST",
+      "domain": "RELIGION",
+      "title": "Buddhist"
+    },
+    {
+      "code": "BUDDIST",
+      "domain": "RELIGION",
+      "title": "Buddist"
+    },
+    {
+      "code": "CATHOLIC",
+      "domain": "RELIGION",
+      "title": "Roman Catholic"
+    },
+    {
+      "code": "EASTERN_ORTHODOX",
+      "domain": "RELIGION",
+      "title": "Eastern Orthodox"
+    },
+    {
+      "code": "HINDU",
+      "domain": "RELIGION",
+      "title": "Hindu"
+    },
+    {
+      "code": "JEWISH_CONSERVATIVE",
+      "domain": "RELIGION",
+      "title": "Jewish Conservative"
+    },
+    {
+      "code": "JEWISH_ORTHODOX",
+      "domain": "RELIGION",
+      "title": "Jewish Orthodox"
+    },
+    {
+      "code": "JEWISH_PROGRESSIVE",
+      "domain": "RELIGION",
+      "title": "Jewish Progressive"
+    },
+    {
+      "code": "MUSLIM",
+      "domain": "RELIGION",
+      "title": "Muslim / Islam"
+    },
+    {
+      "code": "MUSLIM_IBADI",
+      "domain": "RELIGION",
+      "title": "Muslim / Ibadi Islam"
+    },
+    {
+      "code": "MUSLIM_SALAFISM",
+      "domain": "RELIGION",
+      "title": "Muslim / Salafism / Wahhabism Islam"
+    },
+    {
+      "code": "MUSLIM_SHIA",
+      "domain": "RELIGION",
+      "title": "Muslim / Shia Islam"
+    },
+    {
+      "code": "MUSLIM_SUNNI",
+      "domain": "RELIGION",
+      "title": "Muslim / Sunni Islam"
+    },
+    {
+      "code": "PENTECOSTAL_PROTESTANT",
+      "domain": "RELIGION",
+      "title": "Pentecostal Protestant"
+    },
+    {
+      "code": "PROTESTANT_COFE",
+      "domain": "RELIGION",
+      "title": "Church of England (Anglican)"
+    },
+    {
+      "code": "PROTESTANT_OTHER",
+      "domain": "RELIGION",
+      "title": "Other Protestant / Nonconformist"
+    },
+    {
+      "code": "RASTAFARI",
+      "domain": "RELIGION",
+      "title": "Rastafari"
+    },
+    {
+      "code": "SECULAR_NONE",
+      "domain": "RELIGION",
+      "title": "Secular / None"
+    },
+    {
+      "code": "SIKH",
+      "domain": "RELIGION",
+      "title": "Sikh"
+    },
+    {
+      "code": "CARETAKERS_LOFT",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Caretakers Flat"
+    },
+    {
+      "code": "CARETAKER_LODGE",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Caretaker Lodge"
+    },
+    {
+      "code": "CELL_BLOCK",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Cell Block"
+    },
+    {
+      "code": "CHURCH_CARETAKER_LODGE",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Lodge - Place of Worship"
+    },
+    {
+      "code": "COUNCIL_FLAT",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Post War Council Flat"
+    },
+    {
+      "code": "CUSTODIAL",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Prison Cell"
+    },
+    {
+      "code": "DETACHED",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Detached House"
+    },
+    {
+      "code": "DOCTORS_QUARTERS",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Doctors Quarters"
+    },
+    {
+      "code": "FLAT_ABOVE_SHOP",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Residential Over Shop"
+    },
+    {
+      "code": "LARGE_DETACHED",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Large Detached"
+    },
+    {
+      "code": "MAISONETTE",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Maisonette"
+    },
+    {
+      "code": "NONE",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Non-Residential / Pure Civic"
+    },
+    {
+      "code": "NURSES_QUARTERS",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Nurses Quarters"
+    },
+    {
+      "code": "RECTORY",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Rectory"
+    },
+    {
+      "code": "SEMI_DETACHED",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Semi-Detached House"
+    },
+    {
+      "code": "STAFF_QUARTERS",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Staff Quarters"
+    },
+    {
+      "code": "STATION_HOUSE",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Station House"
+    },
+    {
+      "code": "STUDENT_HALLS",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Halls of Residence"
+    },
+    {
+      "code": "TERRACE",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Victorian Terraces"
+    },
+    {
+      "code": "AMBULANCE_CREW",
+      "domain": "ROLE_TITLE",
+      "title": "Ambulance Driver / Attendant"
+    },
+    {
+      "code": "APPRENTICE",
+      "domain": "ROLE_TITLE",
+      "title": "Trade Apprentice"
+    },
+    {
+      "code": "APPRENTICE_BAKER",
+      "domain": "ROLE_TITLE",
+      "title": "Apprentice Baker"
+    },
+    {
+      "code": "APPRENTICE_BUTCHER",
+      "domain": "ROLE_TITLE",
+      "title": "Apprentice Butcher"
+    },
+    {
+      "code": "APPRENTICE_HAIRDRESSER",
+      "domain": "ROLE_TITLE",
+      "title": "Apprentice Hairdresser"
+    },
+    {
+      "code": "ARCHITECT_SURVEYOR",
+      "domain": "ROLE_TITLE",
+      "title": "Architect / Chartered Surveyor"
+    },
+    {
+      "code": "BAKER",
+      "domain": "ROLE_TITLE",
+      "title": "Baker / Master Confectioner"
+    },
+    {
+      "code": "BANK_MANAGER",
+      "domain": "ROLE_TITLE",
+      "title": "Bank Branch Manager"
+    },
+    {
+      "code": "BANK_TELLER",
+      "domain": "ROLE_TITLE",
+      "title": "Bank Cashier / Teller"
+    },
+    {
+      "code": "BOOKMAKER",
+      "domain": "ROLE_TITLE",
+      "title": "Bookmaker / Turf Accountant Manager"
+    },
+    {
+      "code": "BUILDING_TRADESMAN",
+      "domain": "ROLE_TITLE",
+      "title": "Building Contractor / Brickie / Joiner"
+    },
+    {
+      "code": "BUSINESS_ADVISOR",
+      "domain": "ROLE_TITLE",
+      "title": "Commercial Business Advisor"
+    },
+    {
+      "code": "BUTCHER",
+      "domain": "ROLE_TITLE",
+      "title": "Master Butcher"
+    },
+    {
+      "code": "CAB_DRIVER",
+      "domain": "ROLE_TITLE",
+      "title": "Private Hire Cab Driver"
+    },
+    {
+      "code": "CANTEEN_STAFF",
+      "domain": "ROLE_TITLE",
+      "title": "Canteen Staff"
+    },
+    {
+      "code": "CARETAKER",
+      "domain": "ROLE_TITLE",
+      "title": "Caretaker"
+    },
+    {
+      "code": "CHARTERED_ACCOUNTANT",
+      "domain": "ROLE_TITLE",
+      "title": "Chartered Accountant & Auditor"
+    },
+    {
+      "code": "CHILD",
+      "domain": "ROLE_TITLE",
+      "title": "Child / Dependent"
+    },
+    {
+      "code": "CIVIC_CLERK_OR_OFFICIAL",
+      "domain": "ROLE_TITLE",
+      "title": "Civic Clerk / Municipal Official"
+    },
+    {
+      "code": "CIVIC_HEALTH",
+      "domain": "ROLE_TITLE",
+      "title": "Civic Health Role"
+    },
+    {
+      "code": "CIVIC_OFFICIAL",
+      "domain": "ROLE_TITLE",
+      "title": "Senior Civic Official"
+    },
+    {
+      "code": "CLERGY",
+      "domain": "ROLE_TITLE",
+      "title": "Clergy"
+    },
+    {
+      "code": "CLERGY_OR_CARETAKER",
+      "domain": "ROLE_TITLE",
+      "title": "Clergy / Church Caretaker"
+    },
+    {
+      "code": "CLERK",
+      "domain": "ROLE_TITLE",
+      "title": "Clerical Officer"
+    },
+    {
+      "code": "COACH_OR_LORRY_DRIVER",
+      "domain": "ROLE_TITLE",
+      "title": "Coach / HGV Lorry Driver"
+    },
+    {
+      "code": "COMMERCIAL_CLEANER",
+      "domain": "ROLE_TITLE",
+      "title": "Commercial Cleaner"
+    },
+    {
+      "code": "COMMERCIAL_SERVICE",
+      "domain": "ROLE_TITLE",
+      "title": "Commercial Service Worker"
+    },
+    {
+      "code": "COMMERCIAL_SUPERVISOR",
+      "domain": "ROLE_TITLE",
+      "title": "Shop Supervisor"
+    },
+    {
+      "code": "COMMUNITY_PARISH",
+      "domain": "ROLE_TITLE",
+      "title": "Parish Community Member"
+    },
+    {
+      "code": "COMMUNITY_RECREATION",
+      "domain": "ROLE_TITLE",
+      "title": "Civic Recreationalist"
+    },
+    {
+      "code": "COMMUNITY_SAFETY",
+      "domain": "ROLE_TITLE",
+      "title": "Community Safety Participant"
+    },
+    {
+      "code": "CONSULTANT",
+      "domain": "ROLE_TITLE",
+      "title": "Hospital Consultant"
+    },
+    {
+      "code": "COUNCIL_MANUAL_LABOUR",
+      "domain": "ROLE_TITLE",
+      "title": "Council Direct Labour Worker"
+    },
+    {
+      "code": "COURT_CLERK_LEGAL",
+      "domain": "ROLE_TITLE",
+      "title": "Clerk to the Justices / Legal Advisor"
+    },
+    {
+      "code": "DEPOT_MANAGER",
+      "domain": "ROLE_TITLE",
+      "title": "Transport Depot Manager"
+    },
+    {
+      "code": "DETECTIVE",
+      "domain": "ROLE_TITLE",
+      "title": "Detective Officer"
+    },
+    {
+      "code": "DHSS_OFFICER",
+      "domain": "ROLE_TITLE",
+      "title": "Jobcentre / DHSS Officer"
+    },
+    {
+      "code": "DISPATCHER_OR_CONTROLLER",
+      "domain": "ROLE_TITLE",
+      "title": "Minicab Radio Controller"
+    },
+    {
+      "code": "ELECTRONICS_ENGINEER",
+      "domain": "ROLE_TITLE",
+      "title": "TV & Wireless Service Engineer"
+    },
+    {
+      "code": "EMERGENCY_HEALTH",
+      "domain": "ROLE_TITLE",
+      "title": "Emergency Health Patient Role"
+    },
+    {
+      "code": "ESTATE_AGENT",
+      "domain": "ROLE_TITLE",
+      "title": "Estate Agent / Property Valuer"
+    },
+    {
+      "code": "FIREFIGHTER",
+      "domain": "ROLE_TITLE",
+      "title": "Firefighter (Leading Fireman / Fireman)"
+    },
+    {
+      "code": "FIRE_OFFICER",
+      "domain": "ROLE_TITLE",
+      "title": "Station Officer / Sub-Officer"
+    },
+    {
+      "code": "FORKLIFT_DRIVER",
+      "domain": "ROLE_TITLE",
+      "title": "Forklift Truck Driver / Yard Operator"
+    },
+    {
+      "code": "GROUNDSMAN_OR_STEWARD",
+      "domain": "ROLE_TITLE",
+      "title": "Groundsman / Match Steward"
+    },
+    {
+      "code": "HAIRDRESSER_OR_BARBER",
+      "domain": "ROLE_TITLE",
+      "title": "Stylist / Barber"
+    },
+    {
+      "code": "HANDLER",
+      "domain": "ROLE_TITLE",
+      "title": "Handler"
+    },
+    {
+      "code": "HIGHER_ED_STUDENT",
+      "domain": "ROLE_TITLE",
+      "title": "Higher Education Student"
+    },
+    {
+      "code": "HOME_MAKER",
+      "domain": "ROLE_TITLE",
+      "title": "Home Maker"
+    },
+    {
+      "code": "HOSPITAL_DOCTOR",
+      "domain": "ROLE_TITLE",
+      "title": "Hospital Medical Doctor"
+    },
+    {
+      "code": "HOSPITAL_MEDICAL_OR_NURSE",
+      "domain": "ROLE_TITLE",
+      "title": "Hospital Medical Staff / Nurse"
+    },
+    {
+      "code": "HOSPITAL_NURSE",
+      "domain": "ROLE_TITLE",
+      "title": "State Registered Nurse"
+    },
+    {
+      "code": "HOSPITAL_RESIDENT_DOCTOR",
+      "domain": "ROLE_TITLE",
+      "title": "Hospital Resident"
+    },
+    {
+      "code": "HOSPITAL_SUPPORT_STAFF",
+      "domain": "ROLE_TITLE",
+      "title": "Hospital Porter / Orderly / Cleaner"
+    },
+    {
+      "code": "INSURANCE_AGENT_COLLECTOR",
+      "domain": "ROLE_TITLE",
+      "title": "Home-Service Insurance Agent & Collector"
+    },
+    {
+      "code": "INSURANCE_BROKER",
+      "domain": "ROLE_TITLE",
+      "title": "Insurance Broker & Underwriter"
+    },
+    {
+      "code": "INVESTMENT_ADVISOR",
+      "domain": "ROLE_TITLE",
+      "title": "Investment / Securities Advisor"
+    },
+    {
+      "code": "JOURNALIST_EDITOR",
+      "domain": "ROLE_TITLE",
+      "title": "Local Reporter & Sub-Editor"
+    },
+    {
+      "code": "KITCHEN_STAFF",
+      "domain": "ROLE_TITLE",
+      "title": "Cook / Kitchen Porter"
+    },
+    {
+      "code": "LAUNDRY_WORKER",
+      "domain": "ROLE_TITLE",
+      "title": "Launderette / Dry Cleaning Attendant"
+    },
+    {
+      "code": "LEADER",
+      "domain": "ROLE_TITLE",
+      "title": "Leader"
+    },
+    {
+      "code": "LECTURER",
+      "domain": "ROLE_TITLE",
+      "title": "Higher Education Lecturer"
+    },
+    {
+      "code": "LECTURER_OR_ADMIN",
+      "domain": "ROLE_TITLE",
+      "title": "Higher Education Lecturer / Admin"
+    },
+    {
+      "code": "LEGAL_EXECUTIVE",
+      "domain": "ROLE_TITLE",
+      "title": "Managing Clerk / Legal Executive"
+    },
+    {
+      "code": "LIBRARIAN",
+      "domain": "ROLE_TITLE",
+      "title": "Chartered Borough Librarian"
+    },
+    {
+      "code": "LIBRARY_ASSISTANT",
+      "domain": "ROLE_TITLE",
+      "title": "Library Assistant"
+    },
+    {
+      "code": "LOANS_OFFICER",
+      "domain": "ROLE_TITLE",
+      "title": "Bank Advances & Loans Officer"
+    },
+    {
+      "code": "MANUAL_WORKS",
+      "domain": "ROLE_TITLE",
+      "title": "Manual Laborer / Tradesman"
+    },
+    {
+      "code": "MUNICIPAL_BUS_DRIVER",
+      "domain": "ROLE_TITLE",
+      "title": "Municipal Bus Driver"
+    },
+    {
+      "code": "OFFICE_MANAGER",
+      "domain": "ROLE_TITLE",
+      "title": "Office / Operations Manager"
+    },
+    {
+      "code": "OPHTHALMIC_OPTICIAN",
+      "domain": "ROLE_TITLE",
+      "title": "Ophthalmic Optician"
+    },
+    {
+      "code": "PARCELFORCE_DRIVER",
+      "domain": "ROLE_TITLE",
+      "title": "Royal Mail Parcels / Parcelforce Driver"
+    },
+    {
+      "code": "PARK_KEEPER",
+      "domain": "ROLE_TITLE",
+      "title": "Municipal Park Keeper"
+    },
+    {
+      "code": "PENSIONER",
+      "domain": "ROLE_TITLE",
+      "title": "State Pensioner"
+    },
+    {
+      "code": "PETROL_PUMP_ATTENDANT",
+      "domain": "ROLE_TITLE",
+      "title": "Forecourt Petrol Pump Attendant"
+    },
+    {
+      "code": "PHARMACIST",
+      "domain": "ROLE_TITLE",
+      "title": "Dispensing Chemist / MPS Pharmacist"
+    },
+    {
+      "code": "POLICE_CONSTABLE",
+      "domain": "ROLE_TITLE",
+      "title": "Police Constable"
+    },
+    {
+      "code": "POLICE_OFFICER",
+      "domain": "ROLE_TITLE",
+      "title": "Uniformed Police Officer"
+    },
+    {
+      "code": "POSTAL_CLERK",
+      "domain": "ROLE_TITLE",
+      "title": "Postal Clerk"
+    },
+    {
+      "code": "POSTAL_COLLECTION_DRIVER",
+      "domain": "ROLE_TITLE",
+      "title": "Royal Mail Collection Van Driver"
+    },
+    {
+      "code": "POSTAL_DELIVERY_WORKER",
+      "domain": "ROLE_TITLE",
+      "title": "Postman / Postwoman"
+    },
+    {
+      "code": "PRACTICE_STAFF",
+      "domain": "ROLE_TITLE",
+      "title": "Practice Staff / Nurse"
+    },
+    {
+      "code": "PRIMARY_TEACHER",
+      "domain": "ROLE_TITLE",
+      "title": "Primary School Teacher"
+    },
+    {
+      "code": "PRISON_INMATE",
+      "domain": "ROLE_TITLE",
+      "title": "Custodial Inmate"
+    },
+    {
+      "code": "PRISON_OFFICER",
+      "domain": "ROLE_TITLE",
+      "title": "HM Prison Officer"
+    },
+    {
+      "code": "PUPIL",
+      "domain": "ROLE_TITLE",
+      "title": "Primary School Pupil"
+    },
+    {
+      "code": "RENT_COLLECTOR_AGENT",
+      "domain": "ROLE_TITLE",
+      "title": "Rent & Weekly Check Collector"
+    },
+    {
+      "code": "RESTAURANT_MANAGER",
+      "domain": "ROLE_TITLE",
+      "title": "Restaurant / Takeaway Manager"
+    },
+    {
+      "code": "RETAIL_COUNTER_STAFF",
+      "domain": "ROLE_TITLE",
+      "title": "Counter Assistant / Shop Assistant"
+    },
+    {
+      "code": "ROUNDSMAN_DELIVERY",
+      "domain": "ROLE_TITLE",
+      "title": "Door-to-Door Roundsman (Milk / Pop / Coal)"
+    },
+    {
+      "code": "RUNNER",
+      "domain": "ROLE_TITLE",
+      "title": "Runner"
+    },
+    {
+      "code": "SATURDAY_SHOP_HELPER",
+      "domain": "ROLE_TITLE",
+      "title": "Saturday Shop Helper"
+    },
+    {
+      "code": "SCHOOL_CARETAKER",
+      "domain": "ROLE_TITLE",
+      "title": "School Caretaker & Facilities"
+    },
+    {
+      "code": "SCHOOL_MEALS_STAFF",
+      "domain": "ROLE_TITLE",
+      "title": "School Meals Staff / Dinner Lady"
+    },
+    {
+      "code": "SERVING_STAFF",
+      "domain": "ROLE_TITLE",
+      "title": "Waiter / Waitress / Table Service"
+    },
+    {
+      "code": "SHOP_MANAGER",
+      "domain": "ROLE_TITLE",
+      "title": "Retail Shop Manager"
+    },
+    {
+      "code": "SOLICITOR",
+      "domain": "ROLE_TITLE",
+      "title": "Practising Solicitor"
+    },
+    {
+      "code": "SPORTSMAN",
+      "domain": "ROLE_TITLE",
+      "title": "Sports Ground Staff / Athlete"
+    },
+    {
+      "code": "STUDENT",
+      "domain": "ROLE_TITLE",
+      "title": "Secondary School Student"
+    },
+    {
+      "code": "STUDENT_NURSE",
+      "domain": "ROLE_TITLE",
+      "title": "Student Nurse"
+    },
+    {
+      "code": "TAILOR_DRESSMAKER",
+      "domain": "ROLE_TITLE",
+      "title": "Bespoke Tailor & Dressmaker"
+    },
+    {
+      "code": "TEACHER_OR_STAFF",
+      "domain": "ROLE_TITLE",
+      "title": "Comprehensive Teacher / Staff"
+    },
+    {
+      "code": "TOOLMAKER_FITTER",
+      "domain": "ROLE_TITLE",
+      "title": "Precision Toolmaker / Fitter"
+    },
+    {
+      "code": "TRAVEL_CLERK",
+      "domain": "ROLE_TITLE",
+      "title": "Travel Agent & Booking Clerk"
+    },
+    {
+      "code": "UNEMPLOYED",
+      "domain": "ROLE_TITLE",
+      "title": "Registered Jobseeker / Claimant"
+    },
+    {
+      "code": "VEHICLE_MECHANIC",
+      "domain": "ROLE_TITLE",
+      "title": "Commercial Vehicle Mechanic"
+    },
+    {
+      "code": "WAREHOUSE_OPERATIVE",
+      "domain": "ROLE_TITLE",
+      "title": "Warehouseman / Picker & Packer"
+    },
+    {
+      "code": "WELDER_FABRICATOR",
+      "domain": "ROLE_TITLE",
+      "title": "Plater / Welder / Fabricator"
+    },
+    {
+      "code": "WORKS_CONVENOR",
+      "domain": "ROLE_TITLE",
+      "title": "Works Convenor"
+    },
+    {
+      "code": "AFTERNOON",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Afternoon Shift (14:00 – 22:00)"
+    },
+    {
+      "code": "DAYTIME",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Daytime Standard (08:00 – 17:00)"
+    },
+    {
+      "code": "DAYTIME_OFFICE",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Daytime Office Standard (09:00 – 17:00)"
+    },
+    {
+      "code": "DAYTIME_SCHOOL",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Daytime School Standard (09:00 – 15:30)"
+    },
+    {
+      "code": "EVENING",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Evening Shift (17:00 – 23:30)"
+    },
+    {
+      "code": "FLEXIBLE",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Flexible Schedule"
+    },
+    {
+      "code": "FLEXIBLE_DAYTIME",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Flexible Daytime"
+    },
+    {
+      "code": "FLEXIBLE_ON_CALL",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Flexible / On-Call"
+    },
+    {
+      "code": "MORNING",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Morning Shift (06:00 – 14:00)"
+    },
+    {
+      "code": "NIGHT",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Night Shift (22:00 – 06:00)"
+    },
+    {
+      "code": "REGULATED_FULL_TIME",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Regulated Full-Time"
+    },
+    {
+      "code": "SHIFTS_ROTATING",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Rotating Shifts"
+    },
+    {
+      "code": "SPLIT_SHIFT",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Split Shift"
+    },
+    {
+      "code": "WEEKEND",
+      "domain": "SCHEDULE_WINDOW",
+      "title": "Weekend Only"
+    },
+    {
+      "code": "CIVIC",
+      "domain": "SECTOR_CATEGORY",
+      "title": "Civic Sector"
+    },
+    {
+      "code": "CIVIC_SERVICE",
+      "domain": "SECTOR_CATEGORY",
+      "title": "Civic Service"
+    },
+    {
+      "code": "CIVIL_SERVICE",
+      "domain": "SECTOR_CATEGORY",
+      "title": "Civil Service"
+    },
+    {
+      "code": "COMMERCIAL",
+      "domain": "SECTOR_CATEGORY",
+      "title": "Commercial Sector"
+    },
+    {
+      "code": "CRIMINAL",
+      "domain": "SECTOR_CATEGORY",
+      "title": "CRIMINAL Sector"
+    },
+    {
+      "code": "INDUSTRIAL",
+      "domain": "SECTOR_CATEGORY",
+      "title": "Industrial Sector"
+    },
+    {
+      "code": "INFORMAL",
+      "domain": "SECTOR_CATEGORY",
+      "title": "Informal Sector"
+    },
+    {
+      "code": "SERVICE",
+      "domain": "SECTOR_CATEGORY",
+      "title": "Service Sector"
+    },
+    {
+      "code": "AVON_REP_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Door-to-Door Cosmetics Sales Round"
+    },
+    {
+      "code": "CATALOGUE_REP_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Catalogue Sales Round"
+    },
+    {
+      "code": "COAL_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Coal Delivery Round"
+    },
+    {
+      "code": "INSURANCE_COLLECTION_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Insurance Collection Round"
+    },
+    {
+      "code": "MILK_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Milk Delivery Round"
+    },
+    {
+      "code": "PAPER_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Newspaper Delivery Round"
+    },
+    {
+      "code": "PARCELFORCE_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Parcelforce Delivery Round"
+    },
+    {
+      "code": "PARCEL_DELIVERY_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Parcel Delivery Round"
+    },
+    {
+      "code": "POOLS_REP_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Football Pools Collection Round"
+    },
+    {
+      "code": "POP_DELIVERY_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Soft Drinks Delivery Round"
+    },
+    {
+      "code": "POSTAL_COLLECTION_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Postal Collection Round"
+    },
+    {
+      "code": "POSTAL_DELIVERY_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Postal Delivery Round"
+    },
+    {
+      "code": "RENT_AND_CHECK_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Rent and Tenancy Check Round"
+    },
+    {
+      "code": "COUNCIL_TENANT",
+      "domain": "TENURE_TYPE",
+      "title": "Rented From Council"
+    },
+    {
+      "code": "CUSTODIAL",
+      "domain": "TENURE_TYPE",
+      "title": "Tied To Sentence"
+    },
+    {
+      "code": "EMPLOYMENT_TIED",
+      "domain": "TENURE_TYPE",
+      "title": "Tied To Employment"
+    },
+    {
+      "code": "MIXED_RENT_AND_RIGHT_TO_BUY",
+      "domain": "TENURE_TYPE",
+      "title": "Rented and ex rented"
+    },
+    {
+      "code": "OWNER_OCCUPIER_MORTGAGE",
+      "domain": "TENURE_TYPE",
+      "title": "Owner Occupied"
+    },
+    {
+      "code": "PRIVATE_COMMERCIAL_LEASE",
+      "domain": "TENURE_TYPE",
+      "title": "Commercial Lease Contract"
+    },
+    {
+      "code": "PRIVATE_LANDLORD",
+      "domain": "TENURE_TYPE",
+      "title": "Private Rented"
+    },
+    {
+      "code": "PRIVATE_RENT",
+      "domain": "TENURE_TYPE",
+      "title": "Private Tenancy"
+    },
+    {
+      "code": "STUDENT",
+      "domain": "TENURE_TYPE",
+      "title": "Tied To Study"
+    },
+    {
+      "code": "COOPERATIVE",
+      "domain": "TERRITORY_MODE",
+      "title": "Cooperative Territory"
+    },
+    {
+      "code": "AFFLUENT",
+      "domain": "WEALTH_BRACKET",
+      "title": "Affluent / Upper Tier"
+    },
+    {
+      "code": "COMFORTABLE",
+      "domain": "WEALTH_BRACKET",
+      "title": "Comfortable Lower-Middle"
+    },
+    {
+      "code": "DESTITUTE",
+      "domain": "WEALTH_BRACKET",
+      "title": "Subsistence / Indigent"
+    },
+    {
+      "code": "PROSPEROUS",
+      "domain": "WEALTH_BRACKET",
+      "title": "Prosperous Middle Class"
+    },
+    {
+      "code": "WORKING_CLASS",
+      "domain": "WEALTH_BRACKET",
+      "title": "Working Class"
+    }
+  ]
+}

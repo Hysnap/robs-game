@@ -1,58 +1,57 @@
 {
   "_meta": {
-	"scenario_id": "uk_midlands_1980s",
-	"era": "1980s",
-	"region": "West Midlands, UK",
-	"description": "Master society manifest linking all demographic, cultural, civic, housing, and lexical modules."
+    "scenario_id": "na_generic_1970_2000",
+    "era": "1970-2000",
+    "region": "North America",
+    "description": "Generic North America 1970-2000 baseline society manifest linking demographic, cultural, civic, housing, fiscal, and lexical modules."
   },
-  "jurisdiction": "UK_ENG_WALES",
+  "jurisdiction": "NA_GENERIC",
   "inbox_rules": {
-	"presentation_order": "ISSUED_ORDER",
-	"max_visible_stack": 4,
-	"max_rotation_degrees": 45.0
+    "presentation_order": "ISSUED_ORDER",
+    "max_visible_stack": 4,
+    "max_rotation_degrees": 45.0
   },
   "market_rules": {
-	"supplier_stock_mode": "INFINITE_SUPPLY",
-	"third_party_funds_mode": "FINITE_LIQUIDITY"
+    "supplier_stock_mode": "INFINITE_SUPPLY",
+    "third_party_funds_mode": "FINITE_LIQUIDITY"
   },
   "ui_shells": {
-	"default_shell": "pocketbooks",
-	"available_shells": [
-		{
-			"shell_id": "pocketbooks",
-			"earliest_year": 1970,
-			"view_variant": "core/pocketbooks"
-		},
-		{
-			"shell_id": "filofax",
-			"earliest_year": 1980,
-			"view_variant": "core"
-		},
-		{
-			"shell_id": "apple2",
-			"earliest_year": 1982,
-			"view_variant": "core"
-		}
-	]
+    "default_shell": "pocketbooks",
+    "available_shells": [
+      {
+        "shell_id": "pocketbooks",
+        "earliest_year": 1970,
+        "view_variant": "core/pocketbooks"
+      },
+      {
+        "shell_id": "filofax",
+        "earliest_year": 1980,
+        "view_variant": "core"
+      },
+      {
+        "shell_id": "apple2",
+        "earliest_year": 1982,
+        "view_variant": "core"
+      }
+    ]
   },
   "modules": {
     "archetypes": "res://data_modules/core/spatial/districts/archetypes.json",
     "building_classes": "res://data_modules/core/spatial/society/building_classes.json",
     "city_configuration": "res://resources/city/default_european_city.tres",
-    "civic_hierarchy": "res://data_modules/core/spatial/society/civic_hierarchy_1980s_uk.json",
-    "cultural_demographics": "res://data_modules/core/spatial/society/cultural_demographics_1980s_midlands.json",
+    "civic_hierarchy": "res://data_modules/core/spatial/society/civic_hierarchy_na_1970_2000.json",
+    "cultural_demographics": "res://data_modules/core/spatial/society/cultural_demographics_na_1970_2000.json",
     "db_labels": "res://data_modules/core/localization/db_labels_en_gb.json",
     "db_schema": "res://data_modules/core/schema/",
     "demand_rules": "res://data_modules/core/economy/demand_rules.json",
-    "demographics": "res://data_modules/core/spatial/society/demographics_1980s_uk.json",
-    "extra_schema_dir": "res://data_modules/crime/schema/",
-    "fiscal_regimes": "res://data_modules/core/economy/fiscal_regimes_uk.json",
+    "demographics": "res://data_modules/core/spatial/society/demographics_na_1970_2000.json",
+    "fiscal_regimes": "res://data_modules/core/economy/fiscal_regimes_na.json",
     "fog_of_war": "res://data_modules/core/spatial/districts/fog_of_war_rules.json",
     "impact_routing": "res://data_modules/core/impacts/routing_manifest.json",
     "intel_exposure": "res://data_modules/core/spatial/districts/intel_exposure_rules.json",
     "job_definitions": "res://data_modules/core/spatial/society/job_definitions.json",
     "lexicon": "res://data_modules/core/spatial/society/names.json",
-    "life_cycle_rules": "res://data_modules/core/spatial/society/life_cycle_rules_1980s_uk.json",
+    "life_cycle_rules": "res://data_modules/core/spatial/society/life_cycle_rules_na_1970_2000.json",
     "manager_adaptation": "res://data_modules/core/economy/manager_adaptation_rules.json",
     "map_overlays": "res://data_modules/core/spatial/districts/map_overlay_profiles.json",
     "obligation_types": "res://data_modules/core/economy/obligation_types.json",
@@ -60,8 +59,8 @@
     "resident_routines": "res://data_modules/core/spatial/society/resident_routines.json",
     "route_rounds": "res://data_modules/core/spatial/society/route_rounds.json",
     "settlement_rails": "res://data_modules/core/economy/settlement_rails.json",
-    "spatial_lexicon": "res://data_modules/core/spatial/districts/names/en_gb.json",
-    "startpoint": "res://data_modules/crime/startpoints/street_crew_1980.json",
+    "spatial_lexicon": "res://data_modules/core/spatial/districts/names/en_us.json",
+    "startpoint": "res://data_modules/core/startpoints/baseline_1975.json",
     "transport_modes": "res://data_modules/core/spatial/transport/transport_modes.json"
   }
 }

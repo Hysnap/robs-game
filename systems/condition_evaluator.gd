@@ -3,13 +3,56 @@ class_name ConditionEvaluator extends RefCounted
 
 const _Calculator = preload("res://systems/impacts/impact_calculator.gd")
 
+const SUPPORTED_NUMERIC_OPERATORS: Array[String] = [
+	"<",
+	"<=",
+	">",
+	">=",
+	"==",
+	"!="
+]
+
+const SUPPORTED_STRING_OPERATORS: Array[String] = [
+	"==",
+	"!=",
+	"CONTAINS"
+]
+
+const SUPPORTED_OPERATORS: Array[String] = [
+	">=",
+	"<=",
+	"==",
+	"!=",
+	">",
+	"<",
+	"BETWEEN",
+	"NOT_BETWEEN"
+]
+
+const SUPPORTED_LOGIC_GATES: Array[String] = [
+	"AND",
+	"OR",
+	"NAND",
+	"NOR",
+	"XOR"
+]
+
+## Canonical single source of truth for gate/range operators supported by ConditionEvaluator
+static func get_supported_operators() -> Array[String]:
+	return SUPPORTED_OPERATORS.duplicate()
+
+## Canonical single source of truth for compound logic gates supported by ConditionEvaluator
+static func get_supported_logic_gates() -> Array[String]:
+	return SUPPORTED_LOGIC_GATES.duplicate()
+
 # =====================================================================
 # 1. ATOMIC COMPARISON OPERATOR ENGINE
 # =====================================================================
 
 ## Evaluates whether a numeric value breaches a threshold using a string operator
 static func evaluate(current_val: float, threshold_val: float, operator: String = ">=") -> bool:
-	match operator.strip_edges().to_upper():
+	var clean_op: String = operator.strip_edges().to_upper()
+	match clean_op:
 		"<":  return current_val < threshold_val
 		"<=": return current_val <= threshold_val
 		">":  return current_val > threshold_val
@@ -17,7 +60,9 @@ static func evaluate(current_val: float, threshold_val: float, operator: String 
 		"==": return is_equal_approx(current_val, threshold_val)
 		"!=": return not is_equal_approx(current_val, threshold_val)
 		_:
-			push_error("[CONDITION EVALUATOR] FAIL_LOUD: Unknown numeric operator: %s" % operator)
+			var err_msg := "[CONDITION EVALUATOR] FAIL_LOUD: Unknown numeric operator: %s" % operator
+			push_error(err_msg)
+			assert(false, err_msg)
 			return false
 
 ## Evaluates whether a numeric value falls within [lower_bound, upper_bound]
@@ -32,12 +77,15 @@ static func evaluate_between(current_val: float, lower_bound: float, upper_bound
 static func evaluate_string(current_str: String, target_str: String, operator: String = "==") -> bool:
 	var clean_curr: String = current_str.strip_edges()
 	var clean_targ: String = target_str.strip_edges()
-	match operator.strip_edges().to_upper():
+	var clean_op: String = operator.strip_edges().to_upper()
+	match clean_op:
 		"==": return clean_curr == clean_targ
 		"!=": return clean_curr != clean_targ
 		"CONTAINS": return clean_curr.contains(clean_targ)
 		_:
-			push_error("[CONDITION EVALUATOR] FAIL_LOUD: Unknown string operator: %s" % operator)
+			var err_msg := "[CONDITION EVALUATOR] FAIL_LOUD: Unknown string operator: %s" % operator
+			push_error(err_msg)
+			assert(false, err_msg)
 			return false
 
 ## Evaluates a single resolved gate dictionary supporting scalars, ranges (BETWEEN), and strings
@@ -116,7 +164,9 @@ static func evaluate_logic_block(logic_gate: String, resolved_gates: Array) -> b
 		"XOR", "ONE":
 			return has_xor(resolved_gates)
 		_:
-			push_error("[CONDITION EVALUATOR] FAIL_LOUD: Unknown logic gate: %s" % logic_gate)
+			var err_msg := "[CONDITION EVALUATOR] FAIL_LOUD: Unknown logic gate: %s" % logic_gate
+			push_error(err_msg)
+			assert(false, err_msg)
 			return false
 
 ## Standardised call-and-response decision router: evaluates a logic block and returns the branch outcome
@@ -158,11 +208,11 @@ static func evaluate_decision_branch(
 
 ## Transforms a raw numeric value through a curve model and compares it to a threshold
 static func evaluate_curve_gate(
-	raw_input_value: float, 
-	model_type: String, 
-	factor: float, 
-	params: Dictionary, 
-	threshold_val: float, 
+	raw_input_value: float,
+	model_type: String,
+	factor: float,
+	params: Dictionary,
+	threshold_val: float,
 	operator: String = ">="
 ) -> bool:
 	var transformed_val: float = _Calculator.calculate(model_type, raw_input_value, factor, params)
@@ -307,13 +357,17 @@ static func calculate_inverse_ratio(value: float) -> float:
 
 static func ratio_to_scale(ratio: float, scale: float) -> float:
 	if scale < 0.0:
-		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Ratio scale must be non-negative.")
+		var err_msg := "[CONDITION EVALUATOR] FAIL_LOUD: Ratio scale must be non-negative."
+		push_error(err_msg)
+		assert(false, err_msg)
 		return 0.0
 	return clampf(ratio, 0.0, 1.0) * scale
 
 static func scale_to_ratio(value: float, scale: float) -> float:
 	if scale <= 0.0 or value < 0.0:
-		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Invalid scaled ratio inputs.")
+		var err_msg := "[CONDITION EVALUATOR] FAIL_LOUD: Invalid scaled ratio inputs."
+		push_error(err_msg)
+		assert(false, err_msg)
 		return 0.0
 	return clampf(value / scale, 0.0, 1.0)
 
@@ -324,7 +378,9 @@ static func calculate_log_threshold_fraction(
 	curve_scale: float
 ) -> float:
 	if threshold <= 0.0 or max_fraction < 0.0 or curve_scale <= 0.0:
-		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Invalid logarithmic threshold curve parameters.")
+		var err_msg := "[CONDITION EVALUATOR] FAIL_LOUD: Invalid logarithmic threshold curve parameters."
+		push_error(err_msg)
+		assert(false, err_msg)
 		return 0.0
 
 	var normalized_distance: float = clampf((threshold - value) / threshold, 0.0, 1.0)
@@ -337,7 +393,9 @@ static func calculate_log_threshold_fraction(
 
 static func calculate_ratio_amount(volume: float, ratio: float, available: float = INF) -> float:
 	if volume < 0.0 or ratio < 0.0 or available < 0.0:
-		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Ratio amount inputs must be non-negative.")
+		var err_msg := "[CONDITION EVALUATOR] FAIL_LOUD: Ratio amount inputs must be non-negative."
+		push_error(err_msg)
+		assert(false, err_msg)
 		return 0.0
 	return minf(volume * ratio, available)
 
@@ -346,14 +404,18 @@ static func multiply_non_negative_values(values: Array) -> float:
 	for value in values:
 		var number: float = float(value)
 		if number < 0.0:
-			push_error("[CONDITION EVALUATOR] FAIL_LOUD: Product inputs must be non-negative.")
+			var err_msg := "[CONDITION EVALUATOR] FAIL_LOUD: Product inputs must be non-negative."
+			push_error(err_msg)
+			assert(false, err_msg)
 			return 0.0
 		product *= number
 	return product
 
 static func calculate_remainder(total: float, removed: float) -> float:
 	if total < 0.0 or removed < 0.0:
-		push_error("[CONDITION EVALUATOR] FAIL_LOUD: Remainder inputs must be non-negative.")
+		var err_msg := "[CONDITION EVALUATOR] FAIL_LOUD: Remainder inputs must be non-negative."
+		push_error(err_msg)
+		assert(false, err_msg)
 		return 0.0
 	return maxf(0.0, total - removed)
 
@@ -366,11 +428,11 @@ static func roll_probability(probability: float) -> bool:
 	return randf() < bounded_probability
 
 static func calculate_fuzzed_ratio(
-	base_val: float, 
-	is_home_turf: bool, 
-	jitter_min: float = -0.15, 
-	jitter_max: float = 0.15, 
-	home_fuzz_modifier: float = 0.10, 
+	base_val: float,
+	is_home_turf: bool,
+	jitter_min: float = -0.15,
+	jitter_max: float = 0.15,
+	home_fuzz_modifier: float = 0.10,
 	min_floor: float = 0.03
 ) -> float:
 	var span_half: float = (absf(jitter_max) + absf(jitter_min)) * 0.5
@@ -402,8 +464,8 @@ static func round_adaptive(raw_count: int, tiers: Array = [], default_step: int 
 	return int(roundf(float(raw_count) / step_f) * step_f)
 
 static func transform_measure(
-	raw_val: float, 
-	spec: Dictionary, 
+	raw_val: float,
+	spec: Dictionary,
 	is_home_turf: bool = false
 ) -> Variant:
 	if spec.is_empty():
@@ -424,7 +486,7 @@ static func transform_measure(
 			var buckets: Array = spec.get("buckets", [])
 			var fallback: String = str(spec.get("fallback_token", "UI_INTEL_MASKED_BLANK"))
 			return evaluate_n_bucket(evaluated_val, buckets, fallback)
-			
+
 		"STEPPED_ROUNDING":
 			var tiers: Array = spec.get("tiers", [])
 			var default_step: int = int(spec.get("default_step", 1))
@@ -457,9 +519,11 @@ static func transform_measure(
 
 		"DIRECT":
 			return evaluated_val
-			
+
 		_:
-			push_error("[ConditionEvaluator] Unknown transformation mode: %s" % mode)
+			var err_msg := "[ConditionEvaluator] FAIL_LOUD: Unknown transformation mode: %s" % mode
+			push_error(err_msg)
+			assert(false, err_msg)
 			return evaluated_val
 
 static func evaluate_weighted_sum(quantities: Dictionary, weights: Dictionary, default_weight: float = 1.0) -> float:

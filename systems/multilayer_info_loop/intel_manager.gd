@@ -99,7 +99,6 @@ static func get_direct_score(
 	return 0.0
 
 ## Computes effective score (0.0 - 100.0) combining personal score and role-cleared organizational score
-## affiliations: Array of { "org_scope": String, "org_id": String, "role_code": String }
 static func get_effective_score(
 	world_state: Dictionary,
 	observer_scope: String,
@@ -115,7 +114,7 @@ static func get_effective_score(
 	for aff in affiliations:
 		if not (aff is Dictionary):
 			continue
-		var org_scope: String = str(aff.get("org_scope", "ESTABLISHMENT")).to_upper()
+		var org_scope: String = str(aff.get("org_scope", "ORG")).to_upper()
 		var org_id: String = str(aff.get("org_id", ""))
 		if org_id.is_empty():
 			continue
@@ -125,20 +124,13 @@ static func get_effective_score(
 		if clearance <= 0.0:
 			continue
 		var org_raw: float = get_direct_score(world_state, org_scope, org_id, target_scope, target_id, pool_container)
-		if org_raw <= 0.0 and org_scope == "ORG":
-			var alt_org_id: String = org_id.trim_prefix("ORG:") if org_id.begins_with("ORG:") else ("ORG:" + org_id)
-			org_raw = get_direct_score(world_state, org_scope, alt_org_id, target_scope, target_id, pool_container)
 		var inherited: float = org_raw * clampf(clearance, 0.0, 1.0)
 		if inherited > best_score:
 			best_score = inherited
 
 	return clampf(best_score, 0.0, 100.0)
 
-## Resolves a cascading override value (e.g. REPUTATION / STANDING) across:
-##   1. Direct observer entry (e.g. RESIDENT:<id>)
-##   2. Ordered organizational affiliations (e.g. ORG:<id> / ESTABLISHMENT:<id>)
-##   3. Global baseline entry (e.g. GLOBAL:PUBLIC)
-##   4. default_baseline when no explicit score exists at any tier
+## Resolves a cascading override value across personal -> ordered affiliations -> global baseline -> default
 static func get_cascading_value(
 	world_state: Dictionary,
 	observer_scope: String,
@@ -154,13 +146,11 @@ static func get_cascading_value(
 	global_scope: String = "GLOBAL",
 	global_id: String = "PUBLIC"
 ) -> float:
-	# 1. Personal / direct override
 	if not observer_id.is_empty():
 		var direct_entry: Dictionary = get_direct_entry(world_state, observer_scope, observer_id, target_scope, target_id, pool_container)
 		if direct_entry.has(value_field):
 			return clampf(float(direct_entry[value_field]), min_val, max_val)
 
-	# 2. Organizational / institutional inheritance
 	for aff in affiliations:
 		if not (aff is Dictionary):
 			continue
@@ -172,7 +162,6 @@ static func get_cascading_value(
 		if org_entry.has(value_field):
 			return clampf(float(org_entry[value_field]), min_val, max_val)
 
-	# 3. Global public baseline
 	if not global_scope.is_empty() and not global_id.is_empty():
 		var global_entry: Dictionary = get_direct_entry(world_state, global_scope, global_id, target_scope, target_id, pool_container)
 		if global_entry.has(value_field):
@@ -203,7 +192,7 @@ static func get_collective_score(
 			best = s
 	return best
 
-## Computes collective best score AND freshest last_updated_day / age_days across observers & org affiliations
+## Computes collective best score AND freshest last_updated_day / age_days across observers & affiliations
 static func get_collective_intel_status(
 	world_state: Dictionary,
 	observers: Array,
@@ -236,7 +225,7 @@ static func get_collective_intel_status(
 		for aff in affs:
 			if not (aff is Dictionary):
 				continue
-			var org_scope: String = str(aff.get("org_scope", "ESTABLISHMENT")).to_upper()
+			var org_scope: String = str(aff.get("org_scope", "ORG")).to_upper()
 			var org_id: String = str(aff.get("org_id", ""))
 			if org_id.is_empty():
 				continue
@@ -262,7 +251,6 @@ static func get_collective_intel_status(
 	}
 
 ## Applies an effort impulse using spatial distance decay, access permeability, and hyperbolic saturation
-## Returns the resulting updated score (0.0 - 100.0)
 static func apply_effort_impulse(
 	world_state: Dictionary,
 	observer_scope: String,
@@ -282,7 +270,6 @@ static func apply_effort_impulse(
 	var defaults: Dictionary = rules.get("curve_defaults", {})
 	var scope_cfg: Dictionary = rules.get("scopes", {}).get(target_scope.to_upper(), {})
 
-	# 1. Spatial Distance & Ease-of-Access Friction
 	var distance_steps: float = maxf(0.0, float(context.get("distance", 0.0)))
 	var dist_lambda: float = float(defaults.get("distance_decay_factor", 0.35))
 	var dist_multiplier: float = 1.0 / (1.0 + (dist_lambda * distance_steps))
@@ -291,13 +278,11 @@ static func apply_effort_impulse(
 	var access_perm: float = clampf(float(context.get("access_permeability", default_perm)), 0.05, 1.0)
 	var effective_effort: float = base_effort * dist_multiplier * access_perm
 
-	# 2. Organizational Maintenance Friction
 	var base_h: float = float(scope_cfg.get("half_saturation_effort", defaults.get("default_half_saturation_effort", 25.0)))
 	var org_size: float = maxf(0.0, float(context.get("observer_org_size", 0.0)))
 	var org_factor: float = float(defaults.get("org_size_maintenance_factor", 0.05))
 	var effective_h: float = base_h * (1.0 + (org_size * org_factor))
 
-	# 3. Hyperbolic Saturation Mapping delegated to ConditionEvaluator
 	var cur_score: float = get_direct_score(world_state, observer_scope, observer_id, target_scope, target_id, pool_container)
 	var cur_effort: float = ConditionEvaluatorScript.invert_hyperbolic_saturation(minf(cur_score, MAX_ASYMPTOTIC_CAP), effective_h, 100.0)
 	var new_effort: float = maxf(0.0, cur_effort + effective_effort)
@@ -370,8 +355,7 @@ static func resolve_disclosure_tier(disclosure_level: float, rules_module: Strin
 		"label_token": str(last_tier.get("label_token", "UI_INTEL_SHARE_SKELETONS_ALL"))
 	}
 
-## Transfers an actor's personal knowledge about a subject scope (or "SELF" / "ALL") upward to an organization
-## gated by a 0.0-1.0 disclosure_level slider and declarative share_expansions in intel_exposure_rules.json.
+## Transfers an actor's personal knowledge upward to an organization gated by disclosure_level and share_expansions
 static func share_actor_intel_with_org(
 	world_state: Dictionary,
 	actor_id: String,
@@ -474,7 +458,7 @@ static func share_actor_intel_with_org(
 		"targets_shared": shared_count
 	}
 
-## Generic declarative saturating impact executor (completely measure- & scope-agnostic)
+## Generic declarative saturating impact executor (measure- and scope-agnostic)
 static func process_verb_impact(world_state: Dictionary, impact_params: Dictionary, cfg: Dictionary) -> Dictionary:
 	var obs_scope: String = str(cfg.get("observer_scope", impact_params.get("observer_scope", "RESIDENT"))).to_upper().strip_edges()
 	var obs_id: String = str(impact_params.get("observer_id", "")).strip_edges()
@@ -555,15 +539,15 @@ static func process_verb_impact(world_state: Dictionary, impact_params: Dictiona
 
 	return {}
 
-## Returns whether an entity is known either via its 0.0 baseline exposure tier or by breaching existence_threshold
+## Uniform rule-driven existence check for any target_scope
 static func is_entity_known(score: float, target_scope: String, rules_module: String = DEFAULT_RULES_MODULE) -> bool:
-	if not get_exposed_fields(0.0, target_scope, rules_module).is_empty():
-		return true
 	var rules: Dictionary = get_rules(rules_module)
 	var defaults: Dictionary = rules.get("curve_defaults", {})
 	var scope_cfg: Dictionary = rules.get("scopes", {}).get(target_scope.to_upper(), {})
 	var threshold: float = float(scope_cfg.get("existence_threshold", defaults.get("existence_threshold", 1.0)))
-	return score >= threshold
+	if score >= threshold:
+		return true
+	return not get_exposed_fields(score, target_scope, rules_module).is_empty()
 
 ## Returns array of all field/capability tokens unlocked at the given score for target_scope (["*"] at 100.0)
 static func get_exposed_fields(score: float, target_scope: String, rules_module: String = DEFAULT_RULES_MODULE) -> Array[String]:
@@ -739,15 +723,14 @@ static func get_crew_residents(ws: Dictionary) -> Array[Dictionary]:
 	)
 	return crew
 
-## Returns player-known districts and establishments (in active_district_id plus known external venues) filtered by 0-100 perception thresholds
-## Returns player-known districts and establishments (in active_district_id plus known external venues) filtered by 0-100 perception thresholds
+## Simplified single-pass location resolver driven uniformly by intel_exposure_rules and resolved scores
 static func get_known_locations(active_district_id: String, ws: Dictionary) -> Array[Dictionary]:
 	var locations: Array[Dictionary] = []
 	var intel_ctx: Dictionary = build_player_intel_context(ws)
 	var observers: Array = intel_ctx.get("observers", [])
 	var pools: Dictionary = ws.get(DEFAULT_POOL_CONTAINER, {})
+	var districts_map: Dictionary = ws.get("districts", {})
 
-	# Harvest all DISTRICT:<id> and ESTABLISHMENT:<id> keys present across crew & affiliated org dossiers
 	var pool_district_ids: Array[String] = []
 	var pool_estab_ids: Array[int] = []
 	var seen_pool_estabs: Dictionary = {}
@@ -780,27 +763,23 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 				var a_scope := str(aff.get("org_scope", "ORG")).to_upper()
 				var a_id := str(aff.get("org_id", ""))
 				collect_from_dossier.call(pools.get(a_scope, {}).get(a_id, null))
-				if a_scope == "ORG" and not a_id.is_empty():
-					var alt_a_id: String = a_id.trim_prefix("ORG:") if a_id.begins_with("ORG:") else ("ORG:" + a_id)
-					collect_from_dossier.call(pools.get(a_scope, {}).get(alt_a_id, null))
 
-	# A. Known Districts (from world_state["districts"], active_district_id, and knowledge_pools)
-	var districts_map: Dictionary = ws.get("districts", {})
-	var candidate_ids: Array[String] = []
+	# Districts: evaluated uniformly via is_entity_known(score, "DISTRICT")
+	var candidate_district_ids: Array[String] = []
 	for d_key in districts_map.keys():
 		var ds := str(d_key)
-		if not ds.is_empty() and not candidate_ids.has(ds):
-			candidate_ids.append(ds)
+		if not ds.is_empty() and not candidate_district_ids.has(ds):
+			candidate_district_ids.append(ds)
 	for pd_id in pool_district_ids:
-		if not candidate_ids.has(pd_id):
-			candidate_ids.append(pd_id)
-	if not active_district_id.is_empty() and not candidate_ids.has(active_district_id):
-		candidate_ids.append(active_district_id)
+		if not candidate_district_ids.has(pd_id):
+			candidate_district_ids.append(pd_id)
+	if not active_district_id.is_empty() and not candidate_district_ids.has(active_district_id):
+		candidate_district_ids.append(active_district_id)
 
 	var district_names_by_id: Dictionary = {}
-	if DBManager.is_database_open() and not candidate_ids.is_empty():
+	if DBManager.is_database_open() and not candidate_district_ids.is_empty():
 		var escaped_d: Array[String] = []
-		for cid in candidate_ids:
+		for cid in candidate_district_ids:
 			escaped_d.append("'%s'" % cid.replace("'", "''"))
 		var d_rows: Array = DBManager.query_rows(
 			"SELECT district_id, COALESCE(NULLIF(display_name, ''), district_id) AS display_name FROM districts WHERE district_id IN (%s);" % ", ".join(escaped_d)
@@ -808,18 +787,13 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 		for dr in d_rows:
 			district_names_by_id[str(dr.get("district_id", ""))] = str(dr.get("display_name", ""))
 
-	for s_id in candidate_ids:
-		var dist_rec: Dictionary = districts_map.get(s_id, {}) if districts_map.has(s_id) and districts_map[s_id] is Dictionary else {}
-		var is_landmark: bool = bool(dist_rec.get("is_public_landmark", false))
+	for s_id in candidate_district_ids:
 		var score: float = get_collective_score(ws, observers, "DISTRICT", s_id)
-		if is_landmark and score < 20.0:
-			score = 20.0
 		if not is_entity_known(score, "DISTRICT"):
 			continue
 
-		var d_name: String = str(dist_rec.get("display_name", ""))
-		if d_name.is_empty():
-			d_name = str(district_names_by_id.get(s_id, ""))
+		var dist_rec: Dictionary = districts_map.get(s_id, {}) if districts_map.has(s_id) and districts_map[s_id] is Dictionary else {}
+		var d_name: String = str(dist_rec.get("display_name", district_names_by_id.get(s_id, "")))
 		if d_name.is_empty():
 			d_name = s_id.trim_prefix("DISTRICT_").capitalize().replace("_", " ")
 		district_names_by_id[s_id] = d_name
@@ -834,13 +808,12 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 			"intel_score": score
 		})
 
-	# B. Known Establishments (all known in active_district_id + known external commercial/civic venues from knowledge_pools)
+	# Establishments: evaluated uniformly via is_entity_known(e_score, "ESTABLISHMENT")
 	var seen_estab_ids: Dictionary = {}
 	var candidate_estab_rows: Array = []
 
 	if not active_district_id.is_empty():
-		var active_estabs: Array = SocietyQueriesScript.get_district_establishments(active_district_id)
-		for ae in active_estabs:
+		for ae in SocietyQueriesScript.get_district_establishments(active_district_id):
 			var ae_id := int(ae.get("establishment_id", 0))
 			if ae_id > 0 and not seen_estab_ids.has(ae_id):
 				seen_estab_ids[ae_id] = true
@@ -854,7 +827,7 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 			extra_estab_ids.append(str(pe_id))
 
 	if not extra_estab_ids.is_empty() and DBManager.is_database_open():
-		var extra_rows: Array = DBManager.query_rows("""
+		for er in DBManager.query_rows("""
 			SELECT
 				e.establishment_id,
 				e.name,
@@ -868,8 +841,7 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 			LEFT JOIN districts d ON e.district_id = d.district_id
 			LEFT JOIN system_labels l_cat ON e.category_id = l_cat.label_id
 			WHERE e.establishment_id IN (%s);
-		""" % ", ".join(extra_estab_ids))
-		for er in extra_rows:
+		""" % ", ".join(extra_estab_ids)):
 			var er_id := int(er.get("establishment_id", 0))
 			if er_id > 0 and not seen_estab_ids.has(er_id):
 				seen_estab_ids[er_id] = true
@@ -880,8 +852,6 @@ static func get_known_locations(active_district_id: String, ws: Dictionary) -> A
 		if estab_id <= 0:
 			continue
 		var e_score: float = get_collective_score(ws, observers, "ESTABLISHMENT", str(estab_id))
-		if bool(e.get("is_public_landmark", false)) and e_score < 20.0:
-			e_score = 20.0
 		if not is_entity_known(e_score, "ESTABLISHMENT"):
 			continue
 

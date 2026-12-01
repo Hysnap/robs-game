@@ -89,14 +89,14 @@ func _init() -> void:
 
 ## Resolves active whitelists directly from canonical registries & ScenarioManifestManager (DRY)
 func _hydrate_canonical_whitelists() -> void:
-	for p in DevAuthoringValidatorScript.ALLOWED_PRIMITIVES:
+	for p in DevAuthoringValidatorScript.get_supported_primitives():
 		_valid_primitives.append(str(p).strip_edges().to_upper())
 
 	for m in CatalogValidatorScript.get_discovered_models():
 		var m_up: String = str(m).strip_edges().to_upper()
 		if not m_up.is_empty() and not _valid_models.has(m_up):
 			_valid_models.append(m_up)
-	for m in DevAuthoringValidatorScript.ALLOWED_CALC_MODELS:
+	for m in DevAuthoringValidatorScript.get_supported_calc_models():
 		var m_up: String = str(m).strip_edges().to_upper()
 		if not m_up.is_empty() and not _valid_models.has(m_up):
 			_valid_models.append(m_up)

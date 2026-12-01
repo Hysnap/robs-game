@@ -6,78 +6,47 @@ const FileSystemCrawlerScript = preload("res://systems/file_system_crawler.gd")
 const ScenarioManifestManagerScript = preload("res://systems/scenario_manifest_manager.gd")
 const DATA_MODULES_ROOT := "res://data_modules/"
 
-## Discovers and loads all shared feedback dictionaries and core/flavour verb feedback.json files via FileSystemCrawler
+## Discovers and loads shared feedback dictionaries and verb feedback.json files across the active module chain
 static func load_all_feedback(root_dir: String = DATA_MODULES_ROOT) -> Dictionary:
-	var matrix: Dictionary = {"shared": {}, "verbs": {}}
-	var all_json: Array[String] = FileSystemCrawlerScript.find_files_recursive(root_dir, "", ".json")
+	assert(DirAccess.dir_exists_absolute(root_dir),
+		"FATAL: [FeedbackManager] Feedback root directory missing on disk: %s" % root_dir)
 
-	for full_path in all_json:
-		if full_path.contains("/feedback/"):
-			var content: Dictionary = ScenarioManifestManagerScript.load_json_file(full_path)
-			for code in content.keys():
-				if code == "_meta":
-					continue
-				if not matrix["shared"].has(code):
-					matrix["shared"][code] = []
-				if content[code] is Array:
+	var matrix: Dictionary = {"shared": {}, "verbs": {}}
+	var modules_to_scan: Array[String] = []
+
+	if root_dir.rstrip("/") == DATA_MODULES_ROOT.rstrip("/"):
+		for mod_slug in ScenarioManifestManagerScript.get_active_module_chain():
+			var mod_dir: String = root_dir.path_join(mod_slug)
+			assert(DirAccess.dir_exists_absolute(mod_dir),
+				"FATAL: [FeedbackManager] Active module directory missing on disk: %s" % mod_dir)
+			modules_to_scan.append(mod_dir)
+	else:
+		modules_to_scan.append(root_dir)
+
+	for scan_root in modules_to_scan:
+		var all_json: Array[String] = FileSystemCrawlerScript.find_files_recursive(scan_root, "", ".json")
+		for full_path in all_json:
+			if full_path.contains("/feedback/"):
+				var content: Dictionary = ScenarioManifestManagerScript.load_json_file(full_path)
+				for code in content.keys():
+					if code == "_meta":
+						continue
+					if not matrix["shared"].has(code):
+						matrix["shared"][code] = []
+					assert(content[code] is Array,
+						"FATAL: [FeedbackManager] Shared feedback entry '%s' in %s must be an Array." % [str(code), full_path])
 					matrix["shared"][code].append_array(content[code])
-		elif full_path.ends_with("/feedback.json") and full_path.contains("/verbs/"):
-			var verb_content: Dictionary = ScenarioManifestManagerScript.load_json_file(full_path)
-			if not verb_content.is_empty():
+			elif full_path.ends_with("/feedback.json") and full_path.contains("/verbs/"):
+				var verb_content: Dictionary = ScenarioManifestManagerScript.load_json_file(full_path)
+				assert(not verb_content.is_empty(),
+					"FATAL: [FeedbackManager] Empty verb feedback.json at: %s" % full_path)
 				var verb_token: String = ""
 				if verb_content.has("_meta") and verb_content["_meta"] is Dictionary:
 					verb_token = str(verb_content["_meta"].get("verb_token", "")).strip_edges().to_upper()
 				if verb_token.is_empty():
 					verb_token = full_path.get_base_dir().get_file().strip_edges().to_upper()
+				assert(not verb_token.is_empty(),
+					"FATAL: [FeedbackManager] Could not resolve verb token for feedback.json at: %s" % full_path)
 				matrix["verbs"][verb_token] = verb_content
 
 	return matrix
-
-static func _scan_shared(path: String, out_dict: Dictionary) -> void:
-	if not DirAccess.dir_exists_absolute(path):
-		return
-	var dir = DirAccess.open(path)
-	if not dir:
-		return
-	dir.list_dir_begin()
-	var file_name = dir.get_next()
-	while file_name != "":
-		var full_path = path.path_join(file_name)
-		if dir.current_is_dir() and not file_name.begins_with("."):
-			_scan_shared(full_path, out_dict)
-		elif file_name.ends_with(".json"):
-			var content = _load_json(full_path)
-			for code in content.keys():
-				if not out_dict.has(code):
-					out_dict[code] = []
-				out_dict[code].append_array(content[code])
-		file_name = dir.get_next()
-	dir.list_dir_end()
-
-static func _scan_verbs(path: String, out_dict: Dictionary) -> void:
-	if not DirAccess.dir_exists_absolute(path):
-		return
-	var dir = DirAccess.open(path)
-	if not dir:
-		return
-	dir.list_dir_begin()
-	var entry_name = dir.get_next()
-	while entry_name != "":
-		var sub_path = path.path_join(entry_name)
-		if dir.current_is_dir() and not entry_name.begins_with("."):
-			var feedback_file = sub_path.path_join("feedback.json")
-			if FileAccess.file_exists(feedback_file):
-				out_dict[entry_name.to_upper()] = _load_json(feedback_file)
-			# Recurse into nested subfolders (e.g. buy/, sell/, etc.)
-			_scan_verbs(sub_path, out_dict)
-		entry_name = dir.get_next()
-	dir.list_dir_end()
-
-static func _load_json(file_path: String) -> Dictionary:
-	var file = FileAccess.open(file_path, FileAccess.READ)
-	if not file:
-		return {}
-	var json = JSON.new()
-	if json.parse(file.get_as_text()) == OK and json.data is Dictionary:
-		return json.data
-	return {}

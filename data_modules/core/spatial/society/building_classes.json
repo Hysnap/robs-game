@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "era": "1980s",
-    "region": "United Kingdom",
-    "version": "1.7.0",
-    "description": "Establishment classes, tenancy types, catchment thresholds, Dunbar social weaving rules, and job_definition staffing rosters."
+    "era": "1970-2000",
+    "region": "North America",
+    "version": "1.0.0",
+    "description": "Generic North America 1970-2000 establishment classes, tenancy types, catchment thresholds, Dunbar social weaving rules, and job_definition staffing rosters."
   },
   "default_footprint_sqm": 250.0,
   "default_dunbar_weaving": {
@@ -14,9 +14,18 @@
     "max_pairs_per_venue": 80,
     "reciprocal": true
   },
+  "residential_tenants": {
+    "RESIDENTIAL_UNIT": {
+      "display_name": "Residential Unit",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [],
+      "default_capacity": 5
+    }
+  },
   "commercial_tenants": {
     "CORNER_SHOP": {
-      "display_name": "Corner Shop & Newsagent",
+      "display_name": "Convenience Store & Newsstand",
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
@@ -55,7 +64,7 @@
       ]
     },
     "OFF_LICENCE": {
-      "display_name": "Off-Licence & Wine Merchant",
+      "display_name": "Liquor Store & Wine Merchant",
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
@@ -89,7 +98,7 @@
       ]
     },
     "LOCAL_PUB": {
-      "display_name": "Public House & Taproom",
+      "display_name": "Neighborhood Tavern & Bar",
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": false,
@@ -144,7 +153,7 @@
       ]
     },
     "MINICAB_FIRM": {
-      "display_name": "Private Hire & Minicab Office",
+      "display_name": "Taxicab & Dispatch Office",
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": false,
@@ -211,8 +220,8 @@
         }
       ]
     },
-    "FISH_AND_CHIP_SHOP": {
-      "display_name": "Fish and Chip Shop",
+    "DINER_LUNCHEONETTE": {
+      "display_name": "Neighborhood Diner & Luncheonette",
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
@@ -2227,7 +2236,7 @@
       ]
     },
     "SUB_POST_OFFICE": {
-      "display_name": "Sub-Post Office & Newsagent",
+      "display_name": "Post Office Branch & Newsstand",
       "sector": "COMMERCIAL",
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2271,7 +2280,7 @@
       ]
     },
     "POSTAL_SORTING_OFFICE": {
-      "display_name": "Royal Mail Sorting & Delivery Office",
+      "display_name": "Postal Sorting & Delivery Center",
       "sector": "CIVIC_SERVICE",
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2316,7 +2325,7 @@
       ]
     },
     "LOCAL_POLICE_POST": {
-      "display_name": "Section Police Station",
+      "display_name": "Precinct Police Station",
       "sector": "CIVIC_SERVICE",
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2357,7 +2366,7 @@
       ]
     },
     "FIRE_STATION": {
-      "display_name": "Borough Fire Station",
+      "display_name": "Municipal Fire Station",
       "sector": "CIVIC_SERVICE",
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2395,7 +2404,7 @@
       ]
     },
     "PUBLIC_LIBRARY": {
-      "display_name": "Borough Public Library",
+      "display_name": "Public Library",
       "sector": "CIVIC_SERVICE",
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2427,7 +2436,7 @@
       ]
     },
     "COUNCIL_CLEANSING_DEPOT": {
-      "display_name": "Council Direct Labour & Cleansing Depot",
+      "display_name": "Public Works & Sanitation Yard",
       "sector": "CIVIC_SERVICE",
       "is_public_landmark": false,
       "use_proprietor_name": false,
@@ -2457,7 +2466,7 @@
       ]
     },
     "MAGISTRATES_COURT": {
-      "display_name": "Magistrates' Court & Petty Sessions",
+      "display_name": "Municipal Courthouse",
       "sector": "CIVIC_SERVICE",
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2489,7 +2498,7 @@
       ]
     },
     "PLACE_OF_WORSHIP": {
-      "display_name": "Parish Church & Grounds",
+      "display_name": "Neighborhood Church & Grounds",
       "sector": "CIVIC",
       "footprint_sqm": 1600.0,
       "is_public_landmark": true,
@@ -2524,7 +2533,7 @@
       ]
     },
     "PRIMARY_SCHOOL": {
-      "display_name": "Junior & Infant School",
+      "display_name": "Elementary School",
       "sector": "CIVIC",
       "footprint_sqm": 1600.0,
       "is_public_landmark": true,
@@ -2553,7 +2562,7 @@
       ]
     },
     "SECONDARY_SCHOOL": {
-      "display_name": "Comprehensive School",
+      "display_name": "High School",
       "sector": "CIVIC",
       "footprint_sqm": 6400.0,
       "is_public_landmark": true,
@@ -2583,7 +2592,7 @@
       ]
     },
     "JOBCENTRE": {
-      "display_name": "Borough Jobcentre & DHSS Office",
+      "display_name": "Employment & Social Services Office",
       "sector": "CIVIC",
       "footprint_sqm": 1600.0,
       "is_public_landmark": true,
@@ -2597,7 +2606,7 @@
       ]
     },
     "LOCAL_GOVERNMENT": {
-      "display_name": "Municipal Administrative Hub & Town Hall",
+      "display_name": "City Hall & Municipal Building",
       "sector": "CIVIC",
       "footprint_sqm": 40000.0,
       "is_public_landmark": true,
@@ -2615,7 +2624,7 @@
       ]
     },
     "HOSPITAL": {
-      "display_name": "Regional Infirmary & Medical Center",
+      "display_name": "General Hospital & Medical Center",
       "sector": "CIVIC",
       "footprint_sqm": 40000.0,
       "is_public_landmark": true,
@@ -2646,7 +2655,7 @@
       ]
     },
     "UNIVERSITY_OR_POLYTECHNIC": {
-      "display_name": "Polytechnic & Higher Education Campus",
+      "display_name": "University & Community College Campus",
       "sector": "CIVIC",
       "footprint_sqm": 40000.0,
       "is_public_landmark": true,
@@ -2673,7 +2682,7 @@
       ]
     },
     "SPORTS_ARENA": {
-      "display_name": "Borough Football Ground",
+      "display_name": "Municipal Stadium",
       "sector": "CIVIC",
       "footprint_sqm": 27000.0,
       "is_public_landmark": true,
@@ -2690,7 +2699,7 @@
       ]
     },
     "MUNICIPAL_PARK": {
-      "display_name": "Victorian Public Park & Rec Ground",
+      "display_name": "Public Park & Recreation Ground",
       "sector": "CIVIC",
       "footprint_sqm": 40000.0,
       "is_public_landmark": true,
@@ -2701,7 +2710,7 @@
       "staffing_roster": [{ "job_id": "PARK_KEEPER", "target_count": [1, 3] }]
     },
     "PRISON": {
-      "display_name": "HM Prison & Remand Gaol",
+      "display_name": "County Jail & Correctional Facility",
       "sector": "CIVIC",
       "footprint_sqm": 25000.0,
       "is_public_landmark": true,
@@ -2752,7 +2761,7 @@
       ]
     },
     "POLICE_STATION": {
-      "display_name": "Section Police Station",
+      "display_name": "Precinct Police Station",
       "sector": "CIVIC",
       "footprint_sqm": 20000.0,
       "is_public_landmark": true,
@@ -2777,7 +2786,7 @@
       ]
     },
     "INDUSTRIAL_AUTOMOTIVE_WORKS": {
-      "display_name": "Rover Works Car Assembly Plant",
+      "display_name": "Automotive Assembly Plant",
       "sector": "INDUSTRIAL",
       "footprint_sqm": 160000.0,
       "is_public_landmark": true,

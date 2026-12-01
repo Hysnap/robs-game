@@ -268,7 +268,7 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 		assert(archetypes.has(district_type), "FATAL: Archetype '%s' not registered." % district_type)
 
 		var arch: Dictionary = archetypes[district_type]
-		var is_vacant_plot: bool = bool(d.get("is_vacant_plot", arch.get("is_vacant_plot", false)))
+		var is_vacant_plot: bool = bool(d.get("is_vacant_plot", false)) or bool(arch.get("is_vacant_plot", false))
 		var coords: Vector2i = d.get("grid_coords", Vector2i(0, 0))
 		var g_size: Vector2i = d.get("grid_size", Vector2i(1, 1))
 		var building_count: int = 0 if is_vacant_plot else maxi(1, int(d.get("actual_building_count", 1)))
@@ -559,6 +559,8 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 static func build_residential_and_households(state: Dictionary, on_progress: Callable = Callable()) -> void:
 	var districts: Dictionary = state["districts"]
 	var archetypes: Dictionary = state["archetypes"]
+	var building_classes: Dictionary = state["building_classes"]
+	var job_definitions: Dictionary = state["job_definitions"]
 	var cultural: Dictionary = state["cultural"]
 	var rng: RandomNumberGenerator = state["rng"]
 	var sim_start_day: int = int(state["sim_start_day"])
@@ -578,21 +580,28 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 	var fmt_street_unit: String = str(state["fmt_street_unit"])
 	var fmt_street_door: String = str(state["fmt_street_door"])
 
+	var by_cat: Dictionary = state["by_cat"]
 	var generated_households: Array[Dictionary] = state["generated_households"]
+	var available_job_slots: Array[Dictionary] = state["available_job_slots"]
+	var available_tied_housing: Dictionary = state["available_tied_housing"]
+	var employer_wage_biases: Dictionary = state["employer_wage_biases"]
 	var district_naming: Dictionary = state["district_naming"]
 	var district_estab_counts: Dictionary = state["district_estab_counts"]
 
 	var estab_inserts: Array[String] = []
 	var household_inserts: Array[String] = []
+	var job_slot_inserts: Array[String] = []
 	var est_id: int = int(state["est_id"])
 	var current_household_id: int = int(state["current_household_id"])
+	var current_slot_id: int = int(state["current_slot_id"])
+	var total_tied_units_count: int = int(state["total_tied_units_count"])
 	var block_idx: int = 0
 
 	for dist_id in districts.keys():
 		var d: Dictionary = districts[dist_id]
 		var district_type: String = str(d.get("district_type", ""))
 		var arch: Dictionary = archetypes[district_type]
-		if bool(d.get("is_vacant_plot", arch.get("is_vacant_plot", false))):
+		if bool(d.get("is_vacant_plot", false)) or bool(arch.get("is_vacant_plot", false)):
 			block_idx += 1
 			continue
 
@@ -600,6 +609,10 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 		var h_profiles: Array[Dictionary] = _extract_housing_profiles(arch)
 		var housing_prof: Dictionary = h_profiles[0] if not h_profiles.is_empty() else {}
 		var res_type_code: String = str(housing_prof.get("residence_type", "NONE"))
+		if res_type_code == "NONE":
+			block_idx += 1
+			continue
+
 		var wealth_bracket: int = int(housing_prof.get("wealth_bracket", 2))
 		var res_type_id: int = DB_MANAGER.get_label_id("RESIDENCE_TYPE", res_type_code)
 		var tenure_type: String = str(housing_prof.get("tenure_type", "COUNCIL_TENANT"))
@@ -609,7 +622,7 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 		for alloc in allocations:
 			var b_idx: int = int(alloc["building_index"])
 			var num_homes: int = int(alloc["habitable_units"])
-			if num_homes <= 0 or res_type_code == "NONE":
+			if num_homes <= 0:
 				continue
 
 			var building_name := ""
@@ -684,9 +697,77 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 				est_id += 1
 				district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
 
+				# Co-located Household Domestic Service Establishment & Tied Quarters (e.g. Large Victorian Residences)
+				var co_cat_code: String = str(arch.get("establishment_category", "")).strip_edges().to_upper()
+				if is_vacant == 0 and not co_cat_code.is_empty() and not bool(arch.get("is_public_landmark", false)):
+					var co_class_def: Dictionary = _lookup_building_class(building_classes, co_cat_code)
+					assert(not co_class_def.is_empty(),
+						"FATAL: [PremisesWorkplaceBuilder] Co-located establishment_category '%s' on residential archetype '%s' not found in building_classes!" % [co_cat_code, district_type])
+					var co_estab_id: int = est_id
+					var co_cap: int = int(co_class_def.get("default_capacity", 4))
+					var co_cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", co_cat_code)
+					var co_title: String = ("%s — Household Service" % unit_name).replace("'", "''")
+					var co_sector: String = str(co_class_def.get("sector", "COMMERCIAL")).to_upper()
+
+					estab_inserts.append("""
+						INSERT INTO establishments (
+							establishment_id, district_id, building_index, unit_door_number,
+							owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
+						) VALUES (%d, '%s', %d, 'HOUSEHOLD_SERVICE', NULL, '%s', %d, %d, 0, %d, NULL, %d);
+					""" % [co_estab_id, dist_id, b_idx, co_title, co_cat_id, co_cap, sim_start_day, reason_world_gen_id])
+
+					_register_est_cat(by_cat, co_cat_code, co_estab_id, dist_id, co_cap)
+					var co_wage_bias: float = _roll_employer_wage_bias(rng)
+					employer_wage_biases[co_estab_id] = co_wage_bias
+					current_slot_id = expand_staffing_slots(
+						available_job_slots, job_slot_inserts, current_slot_id, co_estab_id, dist_id,
+						co_sector, co_class_def, job_definitions, co_wage_bias, sim_start_day, reason_world_gen_id, rng
+					)
+					est_id += 1
+					district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+
+					for hp_idx in range(1, h_profiles.size()):
+						var tied_prof: Dictionary = h_profiles[hp_idx]
+						var tied_res_type: String = str(tied_prof.get("residence_type", "NONE"))
+						if tied_res_type == "NONE" or str(tied_prof.get("tenure_type", "")) != "EMPLOYMENT_TIED":
+							continue
+						var tied_res_type_id: int = DB_MANAGER.get_label_id("RESIDENCE_TYPE", tied_res_type)
+						var tied_wealth: int = int(tied_prof.get("wealth_bracket", 2))
+						var tied_units: int = maxi(1, int(tied_prof.get("units_per_home", 1)))
+						if not available_tied_housing.has(tied_res_type):
+							available_tied_housing[tied_res_type] = []
+
+						for t_idx in range(tied_units):
+							var q_door: String = "%s Quarters %d" % [unit_door, t_idx + 1]
+							var q_title: String = ("%s (%s %d)" % [unit_name, tied_res_type.replace("_", " ").capitalize(), t_idx + 1]).replace("'", "''")
+							estab_inserts.append("""
+								INSERT INTO establishments (
+									establishment_id, district_id, building_index, unit_door_number,
+									owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
+								) VALUES (%d, '%s', %d, '%s', NULL, '%s', %d, 1, 1, %d, NULL, %d);
+							""" % [est_id, dist_id, b_idx, q_door, q_title, res_unit_cat_id, sim_start_day, reason_world_gen_id])
+
+							available_tied_housing[tied_res_type].append({
+								"establishment_id": est_id,
+								"district_id": dist_id,
+								"residence_type": tied_res_type,
+								"residence_type_id": tied_res_type_id,
+								"wealth_bracket_id": tied_wealth,
+								"tenure_type": "EMPLOYMENT_TIED",
+								"parent_workplace_id": co_estab_id,
+								"require_unmarried": bool(tied_prof.get("require_unmarried", true)),
+								"relocates_family": bool(tied_prof.get("relocates_family", false))
+							})
+							total_tied_units_count += 1
+							est_id += 1
+							district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+
 		if block_idx > 0 and block_idx % batch_size == 0:
 			DB_MANAGER.execute_batch(estab_inserts)
 			DB_MANAGER.execute_batch(household_inserts)
+			if not job_slot_inserts.is_empty():
+				DB_MANAGER.execute_batch(job_slot_inserts)
+				job_slot_inserts.clear()
 			estab_inserts.clear()
 			household_inserts.clear()
 			if on_progress.is_valid():
@@ -701,9 +782,13 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 		DB_MANAGER.execute_batch(estab_inserts)
 	if not household_inserts.is_empty():
 		DB_MANAGER.execute_batch(household_inserts)
+	if not job_slot_inserts.is_empty():
+		DB_MANAGER.execute_batch(job_slot_inserts)
 
 	state["est_id"] = est_id
 	state["current_household_id"] = current_household_id
+	state["current_slot_id"] = current_slot_id
+	state["total_tied_units_count"] = total_tied_units_count
 
 ## Phase C: Allocates commercial & industrial establishments based on population/demand rules and generates job slots
 static func build_commercial_industrial_and_slots(state: Dictionary, on_progress: Callable = Callable()) -> void:
@@ -748,7 +833,7 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 		var d: Dictionary = districts[dist_id]
 		var district_type: String = str(d.get("district_type", ""))
 		var arch: Dictionary = archetypes[district_type]
-		if bool(d.get("is_vacant_plot", arch.get("is_vacant_plot", false))):
+		if bool(d.get("is_vacant_plot", false)) or bool(arch.get("is_vacant_plot", false)):
 			block_idx += 1
 			continue
 

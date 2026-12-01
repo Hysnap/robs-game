@@ -1,0 +1,90 @@
+{
+  "_meta": {
+    "scenario_id": "BASELINE_1870",
+    "theme": "uk_1870_1914",
+    "era": "1870",
+    "description": "Victorian baseline 3-person kin operation starting January 1870 (pre-1914 decimalized GBP)."
+  },
+  "starting_metadata": {
+    "calendar_year": 1870,
+    "calendar_month": 1,
+    "current_week_tick": 1,
+    "current_day_tick": 1
+  },
+  "starting_obligations": {
+    "clean_bank_balance": 0.0,
+    "debt_balance": 0.0
+  },
+  "starting_inventory": {
+    "CASH": 5.0
+  },
+  "starting_operations": {
+    "fatigue": 0.0,
+    "active_device": "TELEGRAPH_OFFICE"
+  },
+  "debug_rules": {
+    "all_items_in_all_stores": false,
+    "infinite_stock": true,
+    "infinite_funds": true,
+    "crew_cognition": false
+  },
+  "crew_generation_criteria": {
+    "target_count": 3,
+    "age_min": 18,
+    "age_max": 28,
+    "pipeline": [
+      {
+        "strategy": "SAME_HOUSEHOLD_KIN"
+      },
+      {
+        "strategy": "HOUSEHOLD_PAIR_DISTRICT"
+      },
+      {
+        "strategy": "AFFINITY_TRIAD"
+      }
+    ],
+    "secondary_contract": {
+      "employer_entity_id": "CREW_ENTERPRISE",
+      "contract_class_code": "INFORMAL_GREY",
+      "schedule_window_code": "EVENING",
+      "fallback_schedule_window_code": "FLEXIBLE",
+      "weekly_hours": 20.0,
+      "compensation_rate": 0.0
+    }
+  },
+  "starting_staff": {
+    "crew_0": {
+      "slot_id": "crew_0",
+      "role": "LEADER",
+      "tier": "TIER_1_COORDINATOR",
+      "stress": 0.0,
+      "fatigue": 0.0,
+      "loyalty": 1.0,
+      "inventory": {
+        "CASH": 1.0
+      }
+    },
+    "crew_1": {
+      "slot_id": "crew_1",
+      "role": "RUNNER",
+      "tier": "TIER_1_STREET",
+      "stress": 0.0,
+      "fatigue": 0.0,
+      "loyalty": 0.85,
+      "inventory": {
+        "CASH": 0.25
+      }
+    },
+    "crew_2": {
+      "slot_id": "crew_2",
+      "role": "HANDLER",
+      "tier": "TIER_2_SENIOR",
+      "stress": 0.0,
+      "fatigue": 0.0,
+      "loyalty": 0.9,
+      "inventory": {
+        "CASH": 0.75
+      }
+    }
+  }
+}

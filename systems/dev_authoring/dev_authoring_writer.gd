@@ -24,8 +24,11 @@ static func write_commodity(spec: Dictionary, request_make_live: bool = false) -
 			"validation": validation
 		}
 
-	var is_live: bool = request_make_live and bool(validation.get("can_make_live", false))
 	var module_slug: String = str(spec.get("module", "core")).strip_edges().to_lower()
+	if not _validate_target_module(module_slug):
+		return _io_error_response("Target module directory does not exist for '%s'." % module_slug, validation)
+
+	var is_live: bool = request_make_live and bool(validation.get("can_make_live", false))
 	var category_slug: String = str(spec.get("category", "consumables")).strip_edges().to_lower()
 	var subcategory_slug: String = str(spec.get("subcategory", "")).strip_edges().to_lower()
 	var item_id: String = str(spec.get("id", "")).strip_edges().to_upper()
@@ -71,14 +74,17 @@ static func write_commodity(spec: Dictionary, request_make_live: bool = false) -
 		if verb_ctx.is_empty() or metric_key.is_empty():
 			continue
 		var impact_dir: String = item_dir.path_join(verb_ctx)
-		if _ensure_dir(impact_dir):
-			var imp_payload: Dictionary = {
-				"metric_key": metric_key,
-				"model": str(imp.get("model", "LINEAR_PER_UNIT")).to_upper(),
-				"factor": float(imp.get("factor", 0.0)),
-				"delta": float(imp.get("delta", imp.get("factor", 0.0)))
-			}
-			_write_json_file(impact_dir.path_join(metric_key.to_lower() + ".json"), imp_payload)
+		if not _ensure_dir(impact_dir):
+			return _io_error_response("Failed to create commodity impact directory: %s" % impact_dir, validation)
+		var imp_path: String = impact_dir.path_join(metric_key.to_lower() + ".json")
+		var imp_payload: Dictionary = {
+			"metric_key": metric_key,
+			"model": str(imp.get("model", "LINEAR_PER_UNIT")).to_upper(),
+			"factor": float(imp.get("factor", 0.0)),
+			"delta": float(imp.get("delta", imp.get("factor", 0.0)))
+		}
+		if not _write_json_file(imp_path, imp_payload):
+			return _io_error_response("Failed to write commodity impact file at: %s" % imp_path, validation)
 
 	return {
 		"success": true,
@@ -105,8 +111,11 @@ static func write_recipe(spec: Dictionary, request_make_live: bool = false) -> D
 			"validation": validation
 		}
 
-	var is_live: bool = request_make_live and bool(validation.get("can_make_live", false))
 	var module_slug: String = str(spec.get("module", "core")).strip_edges().to_lower()
+	if not _validate_target_module(module_slug):
+		return _io_error_response("Target module directory does not exist for '%s'." % module_slug, validation)
+
+	var is_live: bool = request_make_live and bool(validation.get("can_make_live", false))
 	var category_slug: String = str(spec.get("category", "general")).strip_edges().to_lower()
 	var recipe_id: String = str(spec.get("recipe_id", "")).strip_edges().to_lower()
 
@@ -142,17 +151,21 @@ static func write_recipe(spec: Dictionary, request_make_live: bool = false) -> D
 	var impacts: Array = spec.get("impacts", [])
 	if not impacts.is_empty():
 		var imp_dir: String = recipe_dir.path_join("impacts")
-		if _ensure_dir(imp_dir):
-			for imp in impacts:
-				if imp is Dictionary:
-					var metric_key: String = str(imp.get("metric_key", "")).strip_edges().to_upper()
-					if not metric_key.is_empty():
-						_write_json_file(imp_dir.path_join(metric_key.to_lower() + ".json"), {
-							"metric_key": metric_key,
-							"model": str(imp.get("model", "FLAT_DELTA")).to_upper(),
-							"factor": float(imp.get("factor", 0.0)),
-							"delta": float(imp.get("delta", imp.get("factor", 0.0)))
-						})
+		if not _ensure_dir(imp_dir):
+			return _io_error_response("Failed to create recipe impacts directory: %s" % imp_dir, validation)
+		for imp in impacts:
+			if imp is Dictionary:
+				var metric_key: String = str(imp.get("metric_key", "")).strip_edges().to_upper()
+				if not metric_key.is_empty():
+					var rec_imp_path: String = imp_dir.path_join(metric_key.to_lower() + ".json")
+					var ok_write: bool = _write_json_file(rec_imp_path, {
+						"metric_key": metric_key,
+						"model": str(imp.get("model", "FLAT_DELTA")).to_upper(),
+						"factor": float(imp.get("factor", 0.0)),
+						"delta": float(imp.get("delta", imp.get("factor", 0.0)))
+					})
+					if not ok_write:
+						return _io_error_response("Failed to write recipe impact file at: %s" % rec_imp_path, validation)
 
 	return {
 		"success": true,
@@ -171,7 +184,7 @@ static func write_macro_verb(spec: Dictionary, request_make_live: bool = false) 
 	var allowed_impacts: Array[String] = ValidatorScript.get_registered_impacts()
 	var validation: Dictionary = ValidatorScript.validate_macro_verb_spec(
 		spec,
-		ValidatorScript.ALLOWED_PRIMITIVES,
+		ValidatorScript.get_supported_primitives(),
 		allowed_verbs,
 		allowed_impacts
 	)
@@ -184,8 +197,11 @@ static func write_macro_verb(spec: Dictionary, request_make_live: bool = false) 
 			"validation": validation
 		}
 
-	var is_live: bool = request_make_live and bool(validation.get("can_make_live", false))
 	var module_slug: String = str(spec.get("module", "core")).strip_edges().to_lower()
+	if not _validate_target_module(module_slug):
+		return _io_error_response("Target module directory does not exist for '%s'." % module_slug, validation)
+
+	var is_live: bool = request_make_live and bool(validation.get("can_make_live", false))
 	var meta: Dictionary = spec.get("_meta", {}).duplicate(true)
 	var verb_token: String = str(meta.get("verb_token", spec.get("verb_token", ""))).strip_edges().to_upper()
 	var verb_slug: String = verb_token.to_lower()
@@ -238,17 +254,21 @@ static func write_macro_verb(spec: Dictionary, request_make_live: bool = false) 
 	var impacts: Array = spec.get("impacts", [])
 	if not impacts.is_empty():
 		var imp_dir: String = verb_dir.path_join("impacts")
-		if _ensure_dir(imp_dir):
-			for imp in impacts:
-				if imp is Dictionary:
-					var metric_key: String = str(imp.get("metric_key", "")).strip_edges().to_upper()
-					if not metric_key.is_empty():
-						_write_json_file(imp_dir.path_join(metric_key.to_lower() + ".json"), {
-							"metric_key": metric_key,
-							"model": str(imp.get("model", "FLAT_DELTA")).to_upper(),
-							"factor": float(imp.get("factor", 0.0)),
-							"delta": float(imp.get("delta", imp.get("factor", 0.0)))
-						})
+		if not _ensure_dir(imp_dir):
+			return _io_error_response("Failed to create verb impacts directory: %s" % imp_dir, validation)
+		for imp in impacts:
+			if imp is Dictionary:
+				var metric_key: String = str(imp.get("metric_key", "")).strip_edges().to_upper()
+				if not metric_key.is_empty():
+					var verb_imp_path: String = imp_dir.path_join(metric_key.to_lower() + ".json")
+					var ok_verb_imp: bool = _write_json_file(verb_imp_path, {
+						"metric_key": metric_key,
+						"model": str(imp.get("model", "FLAT_DELTA")).to_upper(),
+						"factor": float(imp.get("factor", 0.0)),
+						"delta": float(imp.get("delta", imp.get("factor", 0.0)))
+					})
+					if not ok_verb_imp:
+						return _io_error_response("Failed to write verb impact file at: %s" % verb_imp_path, validation)
 
 	return {
 		"success": true,
@@ -261,6 +281,17 @@ static func write_macro_verb(spec: Dictionary, request_make_live: bool = false) 
 # =====================================================================
 # 4. INTERNAL ATOMIC FILE HELPERS
 # =====================================================================
+
+static func _validate_target_module(module_slug: String) -> bool:
+	if module_slug.is_empty() or not module_slug.is_valid_identifier():
+		push_error("[DevAuthoringWriter] FAIL_LOUD: Invalid module slug '%s'." % module_slug)
+		return false
+	var mod_dir: String = DATA_MODULES_ROOT.path_join(module_slug)
+	var global_mod_dir: String = ProjectSettings.globalize_path(mod_dir)
+	if not DirAccess.dir_exists_absolute(global_mod_dir):
+		push_error("[DevAuthoringWriter] FAIL_LOUD: Module directory '%s' does not exist." % mod_dir)
+		return false
+	return true
 
 static func _ensure_dir(dir_path: String) -> bool:
 	var global_path: String = ProjectSettings.globalize_path(dir_path)

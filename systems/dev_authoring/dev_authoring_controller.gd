@@ -21,11 +21,11 @@ static func get_workbench_catalog_snapshot() -> Dictionary:
 		"commodities": ValidatorScript.get_registered_commodities(),
 		"verbs": ValidatorScript.get_registered_verbs(),
 		"recipes": get_registered_recipes(),
-		"primitives": ValidatorScript.ALLOWED_PRIMITIVES.duplicate(),
-		"logic_gates": ValidatorScript.ALLOWED_LOGIC_GATES.duplicate(),
-		"operators": ValidatorScript.ALLOWED_OPERATORS.duplicate(),
-		"require_domains": ValidatorScript.ALLOWED_REQUIRE_DOMAINS.duplicate(),
-		"calc_models": ValidatorScript.ALLOWED_CALC_MODELS.duplicate()
+		"primitives": ValidatorScript.get_supported_primitives(),
+		"logic_gates": ValidatorScript.get_supported_logic_gates(),
+		"operators": ValidatorScript.get_supported_operators(),
+		"require_domains": ValidatorScript.get_supported_require_domains(),
+		"calc_models": ValidatorScript.get_supported_calc_models()
 	}
 
 ## Discovers all authored recipe IDs (both live and WIP drafts)
@@ -114,7 +114,8 @@ static func load_existing_verb(verb_token: String) -> Dictionary:
 		var file_token: String = str(meta.get("verb_token", path.get_base_dir().get_file())).strip_edges().to_upper()
 		if file_token == target_token:
 			var verb_dir: String = path.get_base_dir()
-			var scope_dict: Dictionary = _read_json_dict(verb_dir.path_join("target_scope.json"))
+			var scope_path: String = verb_dir.path_join("target_scope.json")
+			var scope_dict: Dictionary = _read_json_dict(scope_path) if FileAccess.file_exists(scope_path) else {}
 			return {
 				"module": _extract_module_from_path(path),
 				"verb_token": target_token,
@@ -163,7 +164,7 @@ static func preview_validation(domain: String, spec: Dictionary) -> Dictionary:
 			var allowed_verbs: Array[String] = ValidatorScript.get_registered_verbs()
 			return ValidatorScript.validate_macro_verb_spec(
 				spec,
-				ValidatorScript.ALLOWED_PRIMITIVES,
+				ValidatorScript.get_supported_primitives(),
 				allowed_verbs,
 				allowed_impacts
 			)
@@ -257,10 +258,19 @@ static func _read_json_dict(path: String) -> Dictionary:
 		return {}
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
+		var open_err := "[DevAuthoringController] FAIL_LOUD: Cannot open '%s' for reading." % path
+		push_error(open_err)
+		assert(false, open_err)
 		return {}
-	var parsed = JSON.parse_string(f.get_as_text())
+	var json := JSON.new()
+	var parse_err := json.parse(f.get_as_text())
 	f.close()
-	return parsed if parsed is Dictionary else {}
+	if parse_err != OK or not (json.data is Dictionary):
+		var json_err := "[DevAuthoringController] FAIL_LOUD: Malformed or non-Dictionary JSON in '%s'." % path
+		push_error(json_err)
+		assert(false, json_err)
+		return {}
+	return json.data
 
 static func _extract_module_from_path(path: String) -> String:
 	var rel: String = path.trim_prefix(DATA_MODULES_ROOT)

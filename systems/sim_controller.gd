@@ -80,18 +80,56 @@ static func _matches_impact_conditions(world_state: Dictionary, directive: Dicti
 		var gates: Array = []
 		for cond in impact_cfg["conditions"]:
 			if cond is Dictionary:
-				var metric_expr: String = str(cond.get("metric", ""))
-				var curr: Variant = _ActionPipelineHelpers.resolve_param_value(metric_expr, directive, world_state)
-				var targ: Variant = _ActionPipelineHelpers.resolve_param_value(cond.get("value", ""), directive, world_state)
+				var op: String = str(cond.get("operator", "==")).strip_edges()
+				var curr: Variant = _resolve_condition_operand(cond.get("metric", ""), op, directive, world_state)
+				var targ: Variant = _resolve_condition_operand(cond.get("value", ""), op, directive, world_state)
 				gates.append({
 					"current": curr,
 					"target": targ,
-					"operator": str(cond.get("operator", "=="))
+					"operator": op
 				})
 		if not _ConditionEvaluator.evaluate_logic_block(logic_gate, gates):
 			return false
 
 	return true
+
+static func _resolve_condition_operand(raw_expr: Variant, operator: String, directive: Dictionary, world_state: Dictionary) -> Variant:
+	if raw_expr is int or raw_expr is float:
+		return float(raw_expr)
+	if raw_expr is Array:
+		return raw_expr
+
+	var expr_str: String = str(raw_expr).strip_edges()
+	if expr_str.is_empty():
+		return 0.0
+	if expr_str.is_valid_float():
+		return float(expr_str)
+
+	var is_symbolic: bool = (
+		expr_str.begins_with("PARAM.")
+		or expr_str in ["ORDER_ACTOR", "TARGET_NODE", "CALCULATED_TOTAL_COST"]
+	)
+	if is_symbolic:
+		return _ActionPipelineHelpers.resolve_param_value(expr_str, directive, world_state)
+
+	var numeric_ops := ["<", "<=", ">", ">=", "BETWEEN", "NOT_BETWEEN"]
+	var entity_id: String = str(directive.get("target_resident_id", directive.get("target_node_id", directive.get("assigned_to", "")))).strip_edges()
+	if not entity_id.is_empty() and (operator.to_upper() in numeric_ops or _entity_has_metric(world_state, entity_id, expr_str)):
+		return _read_zero_baseline_metric(world_state, entity_id, expr_str)
+
+	return _ActionPipelineHelpers.resolve_param_value(expr_str, directive, world_state)
+
+static func _entity_has_metric(world_state: Dictionary, entity_id: String, field_name: String) -> bool:
+	var rec: Dictionary = _lookup_resident_record(world_state.get("residents", {}), entity_id)
+	if not rec.is_empty() and rec.has(field_name):
+		return true
+	for pool_key in ["districts", "establishments", "caches"]:
+		var pool: Dictionary = world_state.get(pool_key, {})
+		if pool.has(entity_id) and pool[entity_id] is Dictionary and pool[entity_id].has(field_name):
+			return true
+		if entity_id.is_valid_int() and pool.has(int(entity_id)) and pool[int(entity_id)] is Dictionary and pool[int(entity_id)].has(field_name):
+			return true
+	return false
 
 static func _dispatch_verb_impacts(
 	world_state: Dictionary,
@@ -1401,12 +1439,16 @@ static func _read_zero_baseline_metric(world_state: Dictionary, entity_id: Strin
 	if not rec.is_empty():
 		return float(rec.get(field_name, 0.0))
 
+	var lookup_key: Variant = entity_id
+	if entity_id.is_valid_int():
+		lookup_key = int(entity_id)
+
 	for pool_key in ["districts", "establishments", "caches"]:
 		var pool: Dictionary = world_state.get(pool_key, {})
+		if pool.has(lookup_key) and pool[lookup_key] is Dictionary:
+			return float(pool[lookup_key].get(field_name, 0.0))
 		if pool.has(entity_id) and pool[entity_id] is Dictionary:
 			return float(pool[entity_id].get(field_name, 0.0))
-		if entity_id.is_valid_int() and pool.has(int(entity_id)) and pool[int(entity_id)] is Dictionary:
-			return float(pool[int(entity_id)].get(field_name, 0.0))
 
 	return 0.0
 
@@ -1430,8 +1472,11 @@ static func _should_non_leader_act(
 	return rng.randf() <= clamped_prob
 
 static func _lookup_resident_record(residents_dict: Dictionary, entity_id: String) -> Dictionary:
+	var lookup_key: Variant = entity_id
+	if entity_id.is_valid_int():
+		lookup_key = int(entity_id)
+	if residents_dict.has(lookup_key) and residents_dict[lookup_key] is Dictionary:
+		return residents_dict[lookup_key]
 	if residents_dict.has(entity_id) and residents_dict[entity_id] is Dictionary:
 		return residents_dict[entity_id]
-	if entity_id.is_valid_int() and residents_dict.has(int(entity_id)) and residents_dict[int(entity_id)] is Dictionary:
-		return residents_dict[int(entity_id)]
 	return {}

@@ -1,7 +1,9 @@
 {
   "_meta": {
     "schema_version": "2.6.0",
-    "description": "Unified definitions for map district archetypes: spatial footprints, building densities, leftover area allocation mode, vacant plot flags, establishment_category mappings, visuals, and demographic targets."
+    "era": "1970-2000",
+    "region": "North America",
+    "description": "Generic North America 1970-2000 map district archetypes: spatial footprints, building densities, leftover area allocation mode, vacant plot flags, establishment_category mappings, visuals, and demographic targets."
   },
   "setup": {
     "default_fallback_archetype": "medium_density_residential",
@@ -184,7 +186,7 @@
     "actual_police_heat": 15.0
   },
   "high_density_low_rise": {
-    "display_name": "Victorian Residential Terraces",
+    "display_name": "Urban Rowhouses & Low-Rise Walkups",
     "sector_class": "RESIDENTIAL",
     "density_tier": "HIGH",
     "is_eligible_home": true,
@@ -229,7 +231,7 @@
     }
   },
   "high_density_high_rise": {
-    "display_name": "Municipal Housing Estate & High-Rise",
+    "display_name": "Public Housing Projects & High-Rise",
     "sector_class": "RESIDENTIAL",
     "density_tier": "HIGH",
     "is_eligible_home": true,
@@ -318,53 +320,8 @@
       "neuroticism": -0.04
     }
   },
-  "victorian_low_density": {
-    "display_name": "Large Victorian Houses",
-    "sector_class": "RESIDENTIAL",
-    "density_tier": "LOW",
-    "is_eligible_home": false,
-    "is_public_landmark": false,
-    "footprint_size": 600.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [1, 1],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 0, 0],
-    "typical_population_density": 43,
-    "housing_profile": {
-      "residence_type": "LARGE_DETACHED",
-      "wealth_bracket": 5,
-      "tenure_type": "OWNER_OCCUPIER_MORTGAGE"
-    },
-    "visual_profile": {
-      "color": "#15803D",
-      "roughness": 0.95
-    },
-    "spatial_placement": {
-      "normalized_distance_min": 0.4,
-      "normalized_distance_max": 1.0,
-      "core_weight": 5,
-      "inner_weight": 10,
-      "mid_weight": 10,
-      "outer_weight": 0
-    },
-    "population_range": [3, 3],
-    "unemployment_rate_range": [0.0, 0.01],
-    "avg_disposable_income_range": [240.0, 285.0],
-    "zone_health_index_range": [80.0, 92.0],
-    "consumer_desperation_index": 0.05,
-    "actual_police_heat": 5.0,
-    "corruption_tolerance": 40.0,
-    "ocean_nudges": {
-      "openness": 0.04,
-      "conscientiousness": 0.05,
-      "extraversion": 0.0,
-      "agreeableness": 0.01,
-      "neuroticism": -0.05
-    }
-  },
   "medium_density_residential": {
-    "display_name": "Interwar Semi-Detached & Maisonettes",
+    "display_name": "Suburban Duplexes & Garden Apartments",
     "sector_class": "RESIDENTIAL",
     "density_tier": "MEDIUM",
     "is_eligible_home": false,
@@ -406,51 +363,6 @@
       "extraversion": 0.0,
       "agreeableness": 0.02,
       "neuroticism": -0.01
-    }
-  },
-  "medium_density_victorian_residential": {
-    "display_name": "Victorian Semi-Detached",
-    "sector_class": "RESIDENTIAL",
-    "density_tier": "MEDIUM",
-    "is_eligible_home": false,
-    "is_public_landmark": false,
-    "footprint_size": 400.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [2, 2],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 0, 0],
-    "typical_population_density": 130,
-    "housing_profile": {
-      "residence_type": "MAISONETTE",
-      "wealth_bracket": 4,
-      "tenure_type": "OWNER_OCCUPIER_MORTGAGE"
-    },
-    "visual_profile": {
-      "color": "#EA580C",
-      "roughness": 0.85
-    },
-    "spatial_placement": {
-      "normalized_distance_min": 0.25,
-      "normalized_distance_max": 0.9,
-      "core_weight": 10,
-      "inner_weight": 40,
-      "mid_weight": 40,
-      "outer_weight": 0
-    },
-    "population_range": [5, 5],
-    "unemployment_rate_range": [0.1, 0.16],
-    "avg_disposable_income_range": [75.0, 105.0],
-    "zone_health_index_range": [65.0, 78.0],
-    "consumer_desperation_index": 0.35,
-    "actual_police_heat": 15.0,
-    "corruption_tolerance": 35.0,
-    "ocean_nudges": {
-      "openness": 0.02,
-      "conscientiousness": 0.04,
-      "extraversion": 0.0,
-      "agreeableness": 0.02,
-      "neuroticism": -0.02
     }
   },
   "industrial": {
@@ -498,7 +410,7 @@
     }
   },
   "place_of_worship": {
-    "display_name": "Parish Church & Grounds",
+    "display_name": "Neighborhood Church & Grounds",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_eligible_home": false,
@@ -547,7 +459,7 @@
     "corruption_tolerance": 15.0
   },
   "primary_school": {
-    "display_name": "Junior & Infant School",
+    "display_name": "Elementary School",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_public_landmark": true,
@@ -587,7 +499,7 @@
     "corruption_tolerance": 20.0
   },
   "industrial_automotive_works": {
-    "display_name": "Rover Works Car Assembly Plant",
+    "display_name": "Automotive Assembly Plant",
     "sector_class": "INDUSTRIAL",
     "is_eligible_home": false,
     "is_public_landmark": true,
@@ -627,7 +539,7 @@
     "corruption_tolerance": 20.0
   },
   "secondary_school": {
-    "display_name": "Comprehensive School",
+    "display_name": "High School",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_eligible_home": false,
@@ -667,7 +579,7 @@
     "corruption_tolerance": 25.0
   },
   "jobcentre_block": {
-    "display_name": "Borough Jobcentre & DHSS Office",
+    "display_name": "Employment & Social Services Office",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_eligible_home": false,
@@ -705,7 +617,7 @@
     "corruption_tolerance": 40.0
   },
   "local_government": {
-    "display_name": "Municipal Administrative Hub & Town Hall",
+    "display_name": "City Hall & Municipal Building",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_public_landmark": true,
@@ -744,7 +656,7 @@
     "corruption_tolerance": 20.0
   },
   "hospital_site": {
-    "display_name": "Regional Infirmary & Medical Center",
+    "display_name": "General Hospital & Medical Center",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_eligible_home": false,
@@ -798,7 +710,7 @@
     "corruption_tolerance": 15.0
   },
   "university_campus": {
-    "display_name": "Polytechnic & Higher Education Campus",
+    "display_name": "University & Community College Campus",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_public_landmark": true,
@@ -849,7 +761,7 @@
     }
   },
   "sports_arena": {
-    "display_name": "Borough Football Ground",
+    "display_name": "Municipal Stadium",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_eligible_home": false,
@@ -890,7 +802,7 @@
     "corruption_tolerance": 35.0
   },
   "municipal_park": {
-    "display_name": "Victorian Public Park & Rec Ground",
+    "display_name": "Public Park & Recreation Ground",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_eligible_home": false,
@@ -933,7 +845,7 @@
     "corruption_tolerance": 10.0
   },
   "civic_penal_block": {
-    "display_name": "HM Prison & Remand Gaol",
+    "display_name": "County Jail & Correctional Facility",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_eligible_home": false,
@@ -1020,7 +932,7 @@
     "corruption_tolerance": 20.0
   },
   "police_station": {
-    "display_name": "Section Police Station",
+    "display_name": "Precinct Police Station",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_eligible_home": false,
@@ -1062,7 +974,7 @@
     "corruption_tolerance": 20.0
   },
   "fire_station_depot": {
-    "display_name": "Borough Fire Station Depot",
+    "display_name": "Municipal Fire Station",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
     "is_eligible_home": false,

@@ -1,0 +1,467 @@
+{
+  "_meta": {
+    "era": "1970-2000",
+    "region": "North America",
+    "version": "1.0.0",
+    "description": "Generic North America 1970-2000 municipal clustering, public/banking holiday calendar, civic organizations, wing sub-establishments, disbursement schedules, and postal rules."
+  },
+  "hierarchy_scales": {
+    "blocks_per_borough": 90,
+    "neighbourhood_block_span": 16,
+    "family_size_min": 1,
+    "family_size_max": 4
+  },
+  "borough_clustering": {
+    "allocation_model": "uk_concentric_organic",
+    "target_population_per_ward": 25000.0,
+    "core_radius_ratio": 0.22,
+    "cardinal_sectors": 4,
+    "outer_ring_angle_offset_deg": 45.0,
+    "central_core_borough": {
+      "borough_id": "BOROUGH_CORE",
+      "display_name": "Downtown Municipal Core"
+    }
+  },
+  "holiday_calendar": {
+    "non_working_days_of_week": [7],
+    "banking_non_working_days_of_week": [6, 7],
+    "rules": [
+      {
+        "id": "NEW_YEARS_DAY",
+        "type": "FIXED",
+        "month": 1,
+        "day": 1,
+        "observed": "NEXT_MONDAY",
+        "valid_from_year": 1870
+      },
+      {
+        "id": "MLK_DAY",
+        "type": "NTH_WEEKDAY",
+        "month": 1,
+        "weekday": 1,
+        "nth": 3,
+        "valid_from_year": 1986
+      },
+      {
+        "id": "PRESIDENTS_DAY",
+        "type": "NTH_WEEKDAY",
+        "month": 2,
+        "weekday": 1,
+        "nth": 3,
+        "valid_from_year": 1971
+      },
+      {
+        "id": "MEMORIAL_DAY",
+        "type": "LAST_WEEKDAY",
+        "month": 5,
+        "weekday": 1,
+        "valid_from_year": 1971
+      },
+      {
+        "id": "INDEPENDENCE_DAY",
+        "type": "FIXED",
+        "month": 7,
+        "day": 4,
+        "observed": "NEXT_WEEKDAY",
+        "valid_from_year": 1870
+      },
+      {
+        "id": "LABOR_DAY",
+        "type": "NTH_WEEKDAY",
+        "month": 9,
+        "weekday": 1,
+        "nth": 1,
+        "valid_from_year": 1894
+      },
+      {
+        "id": "THANKSGIVING_DAY",
+        "type": "NTH_WEEKDAY",
+        "month": 11,
+        "weekday": 4,
+        "nth": 4,
+        "valid_from_year": 1941
+      },
+      {
+        "id": "CHRISTMAS_DAY",
+        "type": "FIXED",
+        "month": 12,
+        "day": 25,
+        "observed": "NEXT_WEEKDAY",
+        "valid_from_year": 1870
+      }
+    ],
+    "one_off_dates": []
+  },
+  "institutions": {
+    "default_civic_org_id": "ORG:CIVIC",
+    "seeded_organizations": [
+      {
+        "org_id": "ORG:CIVIC",
+        "parent_org_id": null,
+        "autonomy_mode": "DIRECT",
+        "display_name": "City Hall & Municipal Government",
+        "org_type": "CIVIC",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "PUBLIC_DISBURSER",
+        "owns_civic_anchors": true,
+        "owns_council_housing": true,
+        "matched_categories": ["JOBCENTRE", "LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:CITY_ADMIN",
+        "parent_org_id": "ORG:CIVIC",
+        "autonomy_mode": "DIRECT",
+        "display_name": "City Clerk & Civic Administration",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:CITY_TAX_REVENUE",
+        "parent_org_id": "ORG:CIVIC",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Municipal Tax & Revenue Office",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "PUBLIC_DISBURSER",
+        "host_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:CITY_HOUSING_PLANNING",
+        "parent_org_id": "ORG:CIVIC",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Public Housing & Zoning Authority",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:CITY_SOCIAL_SERVICES",
+        "parent_org_id": "ORG:CIVIC",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Department of Human & Social Services",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:CITY_PUBLIC_WORKS",
+        "parent_org_id": "ORG:CIVIC",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Department of Public Works & Sanitation",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:POLICE_FORCE",
+        "parent_org_id": null,
+        "autonomy_mode": "DIRECT",
+        "display_name": "Metropolitan Police Department",
+        "org_type": "INSTITUTION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "matched_categories": ["POLICE_HQ", "POLICE_STATION"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:POLICE_BOROUGH_DIVISIONS",
+        "parent_org_id": "ORG:POLICE_FORCE",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Police Precincts",
+        "org_type": "DIVISION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "per_borough_template": {
+          "org_id_pattern": "ORG:POLICE_DIV_{borough_slug}",
+          "display_name_pattern": "{borough_name} Police Precinct"
+        },
+        "matched_categories": ["POLICE_STATION"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:POLICE_DETECTIVE_BUREAU",
+        "parent_org_id": "ORG:POLICE_FORCE",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Detective Bureau",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["POLICE_HQ", "POLICE_STATION"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:POLICE_VICE",
+        "parent_org_id": "ORG:POLICE_FORCE",
+        "autonomy_mode": "ARMS_LENGTH",
+        "display_name": "Vice & Narcotics Unit",
+        "org_type": "UNIT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["POLICE_HQ"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:POLICE_FORENSICS",
+        "parent_org_id": "ORG:POLICE_FORCE",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Crime Lab & Forensics",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["POLICE_HQ"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:POLICE_TRAFFIC",
+        "parent_org_id": "ORG:POLICE_FORCE",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Traffic & Dispatch Division",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["POLICE_HQ", "POLICE_STATION"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:CITY_HOSPITAL_SYSTEM",
+        "parent_org_id": null,
+        "autonomy_mode": "ARMS_LENGTH",
+        "display_name": "Metropolitan Hospital Authority",
+        "org_type": "INSTITUTION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "matched_categories": ["HOSPITAL", "CLINIC"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_ER",
+        "parent_org_id": "ORG:CITY_HOSPITAL_SYSTEM",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Emergency Room (ER)",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_GEN_MED",
+        "parent_org_id": "ORG:CITY_HOSPITAL_SYSTEM",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Internal Medicine & Wards",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_GEN_SURG",
+        "parent_org_id": "ORG:CITY_HOSPITAL_SYSTEM",
+        "autonomy_mode": "DIRECT",
+        "display_name": "General Surgery",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_PATHOLOGY",
+        "parent_org_id": "ORG:CITY_HOSPITAL_SYSTEM",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Pathology & Morgue",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_SUPPORT",
+        "parent_org_id": "ORG:CITY_HOSPITAL_SYSTEM",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Hospital Facilities & Support Services",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:POST_OFFICE",
+        "parent_org_id": null,
+        "autonomy_mode": "DIRECT",
+        "display_name": "Postal Service",
+        "org_type": "INSTITUTION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "POSTAL_AGENT",
+        "matched_categories": [
+          "POST_OFFICE",
+          "SUB_POST_OFFICE",
+          "POSTAL_SORTING_OFFICE"
+        ],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:AVON_COSMETICS",
+        "parent_org_id": null,
+        "autonomy_mode": "ARMS_LENGTH",
+        "display_name": "Avon Cosmetics",
+        "org_type": "COMPANY",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      }
+    ],
+    "site_wing_templates": {
+      "HOSPITAL": [
+        {
+          "wing_code": "ER_WING",
+          "name_suffix": "Emergency Room (ER) Wing",
+          "category_code": "HOSPITAL",
+          "owner_org_id": "ORG:HOSP_ER",
+          "capacity_ratio": 0.25
+        },
+        {
+          "wing_code": "MORTUARY_PATHOLOGY",
+          "name_suffix": "Pathology & Morgue Block",
+          "category_code": "HOSPITAL",
+          "owner_org_id": "ORG:HOSP_PATHOLOGY",
+          "capacity_ratio": 0.1
+        },
+        {
+          "wing_code": "SUPPORT_SERVICES",
+          "name_suffix": "Facilities, Laundry & Catering Wing",
+          "category_code": "HOSPITAL",
+          "owner_org_id": "ORG:HOSP_SUPPORT",
+          "capacity_ratio": 0.2
+        }
+      ],
+      "POLICE_HQ": [
+        {
+          "wing_code": "DETECTIVE_FORENSICS",
+          "name_suffix": "Detective Bureau & Crime Lab",
+          "category_code": "POLICE_HQ",
+          "owner_org_id": "ORG:POLICE_DETECTIVE_BUREAU",
+          "capacity_ratio": 0.3
+        },
+        {
+          "wing_code": "VICE_NARCOTICS",
+          "name_suffix": "Vice & Narcotics Unit Wing",
+          "category_code": "POLICE_HQ",
+          "owner_org_id": "ORG:POLICE_VICE",
+          "capacity_ratio": 0.2
+        },
+        {
+          "wing_code": "TRAFFIC_CONTROL",
+          "name_suffix": "Traffic & Dispatch Center",
+          "category_code": "POLICE_HQ",
+          "owner_org_id": "ORG:POLICE_TRAFFIC",
+          "capacity_ratio": 0.2
+        }
+      ],
+      "LOCAL_GOVERNMENT": [
+        {
+          "wing_code": "TAX_HOUSING",
+          "name_suffix": "Tax Revenue & Housing Office",
+          "category_code": "LOCAL_GOVERNMENT",
+          "owner_org_id": "ORG:CITY_TAX_REVENUE",
+          "capacity_ratio": 0.25
+        },
+        {
+          "wing_code": "SOCIAL_SERVICES",
+          "name_suffix": "Human & Social Services Annex",
+          "category_code": "LOCAL_GOVERNMENT",
+          "owner_org_id": "ORG:CITY_SOCIAL_SERVICES",
+          "capacity_ratio": 0.25
+        },
+        {
+          "wing_code": "PUBLIC_WORKS_DEPOT",
+          "name_suffix": "Public Works & Sanitation Yard",
+          "category_code": "LOCAL_GOVERNMENT",
+          "owner_org_id": "ORG:CITY_PUBLIC_WORKS",
+          "capacity_ratio": 0.2
+        }
+      ]
+    }
+  },
+  "civic_schedules": {
+    "authority_org_id": "ORG:CIVIC",
+    "unemployment_sign_on": {
+      "cohort_count": 5,
+      "cohort_weekdays": [1, 2, 3, 4, 5],
+      "recurrence_days": 14,
+      "giro_settlement_working_days": 3,
+      "sign_on_location_category": "JOBCENTRE",
+      "giro_encash_location_category": "RETAIL_BANK"
+    },
+    "state_pension": {
+      "weekday": 1,
+      "recurrence_days": 7,
+      "encash_location_category": "RETAIL_BANK"
+    },
+    "employer_default_paydays": {
+      "WEEKLY": { "weekday": 5, "recurrence_days": 7 },
+      "FORTNIGHTLY": { "weekday": 5, "recurrence_days": 14 },
+      "MONTHLY": { "rule": "LAST_WORKING_DAY", "recurrence_days": 28 }
+    }
+  },
+  "postal_rules": {
+    "classes": {
+      "FIRST_CLASS": {
+        "label_token": "UI_POST_FIRST_CLASS",
+        "is_physical": true,
+        "stamps_commodity_id": "POSTAGE_STAMP_1ST"
+      },
+      "SECOND_CLASS": {
+        "label_token": "UI_POST_SECOND_CLASS",
+        "is_physical": true,
+        "stamps_commodity_id": "POSTAGE_STAMP_2ND"
+      },
+      "ELECTRONIC_NOTICE": {
+        "label_token": "UI_POST_ELECTRONIC_NOTICE",
+        "is_physical": false,
+        "stamps_commodity_id": ""
+      }
+    },
+    "era_schedules": [
+      {
+        "valid_from_year": 1970,
+        "valid_to_year": 2000,
+        "deliveries_per_day": 1,
+        "delivery_windows": ["MORNING_ROUND"],
+        "distance_days_per_hop": 0.0,
+        "postage_paid_by": "SENDER",
+        "transit_days": {
+          "FIRST_CLASS": 2,
+          "SECOND_CLASS": 4
+        }
+      },
+      {
+        "valid_from_year": 2001,
+        "valid_to_year": 2099,
+        "deliveries_per_day": 1,
+        "delivery_windows": ["MORNING_ROUND"],
+        "distance_days_per_hop": 0.0,
+        "postage_paid_by": "SENDER",
+        "transit_days": {
+          "FIRST_CLASS": 2,
+          "SECOND_CLASS": 5,
+          "ELECTRONIC_NOTICE": 0
+        }
+      }
+    ]
+  }
+}

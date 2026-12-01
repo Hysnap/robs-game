@@ -4,23 +4,10 @@ extends SceneTree
 const MANIFEST_MANAGER = preload("res://systems/scenario_manifest_manager.gd")
 const TAXONOMY_HARVESTER = preload("res://systems/taxonomy_harvester.gd")
 
-## Engine-core and runtime-code enum domains that are not declared in scenario config JSONs
-const STATIC_CORE_DOMAINS: Array[String] = [
-	"CHANGE_REASON",
-	"GENDER",
-	"CONTRACT_CLASS",
-	"CONTRACT_TYPE",
-	"SCHEDULE_WINDOW",
-	"DEATH_REASON",
-	"TENURE_TYPE",
-	"WEALTH_BRACKET",
-	"BEHAVIORAL_TAG",
-	"SECTOR_CATEGORY"
-]
-
 func _init() -> void:
 	var flavours: Array[String] = []
 	var target_flavour: String = ""
+	var prune_unharvested: bool = false
 
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--flavours="):
@@ -31,34 +18,38 @@ func _init() -> void:
 					flavours.append(slug)
 		elif arg.begins_with("--target-flavour="):
 			target_flavour = arg.substr("--target-flavour=".length()).strip_edges().to_lower()
+		elif arg == "--prune-unharvested" or arg == "--prune-unharvested=true":
+			prune_unharvested = true
+		elif arg == "--prune-unharvested=false":
+			prune_unharvested = false
 
 	if not target_flavour.is_empty() and target_flavour != "core" and not flavours.has(target_flavour):
 		flavours.append(target_flavour)
 
 	MANIFEST_MANAGER.reset_cache()
 	MANIFEST_MANAGER.set_active_flavours(flavours)
-	MANIFEST_MANAGER.get_manifest()
+	var active_manifest: Dictionary = MANIFEST_MANAGER.get_manifest()
+	assert(not active_manifest.is_empty(), "FATAL: [sync_db_labels] Failed to load active scenario manifest.")
 	assert(MANIFEST_MANAGER.has_module("db_labels"), "FATAL: [sync_db_labels] Scenario manifest missing 'db_labels' module!")
 
 	var core_labels_path: String = MANIFEST_MANAGER.get_module_path("db_labels").strip_edges()
+	assert(not core_labels_path.is_empty(), "FATAL: [sync_db_labels] Resolved 'db_labels' path is empty.")
 	var labels_filename: String = core_labels_path.get_file()
-	var data_modules_root: String = core_labels_path.get_base_dir().get_base_dir().get_base_dir()
+	var data_modules_root: String = MANIFEST_MANAGER.DATA_MODULES_ROOT
 
 	var all_label_files: Array[String] = [core_labels_path]
 	var active_flavours: Array[String] = MANIFEST_MANAGER.get_active_flavours()
-	var manifest_flavours: Variant = MANIFEST_MANAGER.get_manifest().get("active_flavours", [])
-	if manifest_flavours is Array:
-		for raw_f in manifest_flavours:
-			var s: String = str(raw_f).strip_edges().to_lower()
-			if not s.is_empty() and s != "core" and not active_flavours.has(s):
-				active_flavours.append(s)
 
 	for fl in active_flavours:
-		var fl_path: String = data_modules_root.path_join(fl).path_join("localization").path_join(labels_filename)
+		var fl_dir: String = data_modules_root.path_join(fl)
+		var fl_manifest_path: String = fl_dir.path_join("flavour_manifest.json")
+		assert(DirAccess.dir_exists_absolute(fl_dir) and FileAccess.file_exists(fl_manifest_path),
+			"FATAL: [sync_db_labels] Active flavour '%s' missing or invalid at: %s" % [fl, fl_manifest_path])
+		var fl_path: String = fl_dir.path_join("localization").path_join(labels_filename)
 		if FileAccess.file_exists(fl_path) and not all_label_files.has(fl_path):
 			all_label_files.append(fl_path)
 
-	# 1. Load all existing db_labels files and strip 'description' bloat
+	# 1. Load existing db_labels files and normalize entries (domain, code, title)
 	var known_signatures: Dictionary = {} # "DOMAIN:CODE" -> source_path
 	var file_payloads: Dictionary = {} # path -> Dictionary
 
@@ -85,13 +76,18 @@ func _init() -> void:
 		payload["labels"] = cleaned_list
 		file_payloads[f_path] = payload
 
-	# 2. Harvest current scenario taxonomies dynamically from manifest
+	# 2. Harvest current scenario taxonomies dynamically from active manifest modules
 	var harvested: Array[Dictionary] = TAXONOMY_HARVESTER.harvest_all_taxonomies()
+	assert(not harvested.is_empty(), "FATAL: [sync_db_labels] TaxonomyHarvester returned zero entries for active manifest.")
 	var harvested_signatures: Dictionary = {}
 
 	var write_target_path: String = core_labels_path
 	if not target_flavour.is_empty() and target_flavour != "core":
-		write_target_path = data_modules_root.path_join(target_flavour).path_join("localization").path_join(labels_filename)
+		var target_dir: String = data_modules_root.path_join(target_flavour)
+		var target_manifest: String = target_dir.path_join("flavour_manifest.json")
+		assert(DirAccess.dir_exists_absolute(target_dir) and FileAccess.file_exists(target_manifest),
+			"FATAL: [sync_db_labels] Target flavour '%s' missing or invalid at: %s" % [target_flavour, target_manifest])
+		write_target_path = target_dir.path_join("localization").path_join(labels_filename)
 		if not file_payloads.has(write_target_path):
 			file_payloads[write_target_path] = {
 				"_meta": {
@@ -120,20 +116,38 @@ func _init() -> void:
 			added_count += 1
 			print("[sync_db_labels] + Added [%s:%s] ('%s') -> %s" % [dom, code, title, write_target_path])
 
-	# 3. Warn on obsolete labels no longer referenced by active scenario configs
-	var obsolete_count: int = 0
+	# 3. Handle unharvested non-core labels: single count line by default, or prune when explicitly triggered
+	var harvester_rules: Dictionary = TAXONOMY_HARVESTER.load_harvester_rules()
+	var static_core_domains: Array[String] = harvester_rules["static_core_domains"]
+	var unharvested_count: int = 0
+	var pruned_count: int = 0
+
 	for sig in known_signatures.keys():
 		var parts: PackedStringArray = str(sig).split(":")
 		var dom: String = parts[0]
-		if STATIC_CORE_DOMAINS.has(dom):
+		if static_core_domains.has(dom):
 			continue
 		if not harvested_signatures.has(sig):
-			obsolete_count += 1
-			push_warning("[sync_db_labels] OBSOLETE LABEL WARNING: [%s] in %s is no longer referenced in active scenario modules." % [
-				sig, str(known_signatures[sig])
-			])
+			unharvested_count += 1
+
+	if prune_unharvested and unharvested_count > 0:
+		for out_path in file_payloads.keys():
+			var filtered: Array[Dictionary] = []
+			for item in file_payloads[out_path]["labels"]:
+				var dom: String = str(item.get("domain", "")).to_upper()
+				var code: String = str(item.get("code", "")).to_upper()
+				var sig := "%s:%s" % [dom, code]
+				if not static_core_domains.has(dom) and not harvested_signatures.has(sig):
+					pruned_count += 1
+					print("[sync_db_labels] - Pruned [%s] from %s" % [sig, out_path])
+					continue
+				filtered.append(item)
+			file_payloads[out_path]["labels"] = filtered
+	elif unharvested_count > 0:
+		print("[sync_db_labels] Unharvested non-core labels preserved (count=%d; pass --prune-unharvested to remove)." % unharvested_count)
 
 	# 4. Sort deterministically, write cleaned db_labels JSONs, and sync matching ui_strings.csv
+	var core_ui_csv_path: String = core_labels_path.get_base_dir().path_join("ui_strings.csv")
 	var ui_added_total: int = 0
 	for out_path in file_payloads.keys():
 		var payload: Dictionary = file_payloads[out_path]
@@ -147,10 +161,10 @@ func _init() -> void:
 		_write_labels_json(out_path, payload)
 
 		var ui_csv_path: String = out_path.get_base_dir().path_join("ui_strings.csv")
-		ui_added_total += _sync_ui_strings_csv(ui_csv_path, arr)
+		ui_added_total += _sync_ui_strings_csv(ui_csv_path, arr, core_ui_csv_path)
 
-	print("[sync_db_labels] Complete. Added %d new label(s), added %d UI string(s), flagged %d obsolete warning(s) across %d file(s)." % [
-		added_count, ui_added_total, obsolete_count, file_payloads.size()
+	print("[sync_db_labels] Complete. Added %d new label(s), pruned %d label(s), added %d UI string(s), unharvested=%d across %d file(s)." % [
+		added_count, pruned_count, ui_added_total, unharvested_count, file_payloads.size()
 	])
 	quit(0)
 
@@ -166,20 +180,24 @@ func _read_labels_json(path: String) -> Dictionary:
 func _write_labels_json(path: String, payload: Dictionary) -> void:
 	var dir_path: String = path.get_base_dir()
 	if not DirAccess.dir_exists_absolute(dir_path):
-		DirAccess.make_dir_recursive_absolute(dir_path)
+		var mk_err := DirAccess.make_dir_recursive_absolute(dir_path)
+		assert(mk_err == OK or mk_err == ERR_ALREADY_EXISTS,
+			"FATAL: [sync_db_labels] Failed creating directory '%s' (err=%d)" % [dir_path, mk_err])
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	assert(f != null, "FATAL: [sync_db_labels] Failed writing labels file: %s" % path)
 	f.store_string(JSON.stringify(payload, "  ") + "\n")
 	f.close()
 
-func _sync_ui_strings_csv(csv_path: String, labels: Array) -> int:
+func _sync_ui_strings_csv(csv_path: String, labels: Array, template_csv_path: String = "") -> int:
 	var dir_path: String = csv_path.get_base_dir()
 	if not DirAccess.dir_exists_absolute(dir_path):
-		DirAccess.make_dir_recursive_absolute(dir_path)
+		var mk_err := DirAccess.make_dir_recursive_absolute(dir_path)
+		assert(mk_err == OK or mk_err == ERR_ALREADY_EXISTS,
+			"FATAL: [sync_db_labels] Failed creating directory '%s' (err=%d)" % [dir_path, mk_err])
 
 	var existing_keys: Dictionary = {}
 	var lines: PackedStringArray = PackedStringArray()
-	var col_count: int = 2
+	var header_line: String = "\"keys\",\"en\",\"en_GB\",\"en_US\",\"de_DE\",\"fr_FR\",\"es_ES\",\"es_US\""
 
 	if FileAccess.file_exists(csv_path):
 		var f_read := FileAccess.open(csv_path, FileAccess.READ)
@@ -191,8 +209,7 @@ func _sync_ui_strings_csv(csv_path: String, labels: Array) -> int:
 				break
 			if is_first_line:
 				is_first_line = false
-				var header_cols: PackedStringArray = raw_line.split(",")
-				col_count = maxi(2, header_cols.size())
+				header_line = raw_line
 				lines.append(raw_line)
 				continue
 			lines.append(raw_line)
@@ -201,8 +218,16 @@ func _sync_ui_strings_csv(csv_path: String, labels: Array) -> int:
 				existing_keys[parsed_key] = true
 		f_read.close()
 	else:
-		lines.append("\"key\",\"en_GB\"")
+		if not template_csv_path.is_empty() and FileAccess.file_exists(template_csv_path):
+			var f_tmpl := FileAccess.open(template_csv_path, FileAccess.READ)
+			assert(f_tmpl != null, "FATAL: [sync_db_labels] Failed opening template ui_strings.csv: %s" % template_csv_path)
+			var tmpl_hdr: String = f_tmpl.get_line().strip_edges()
+			f_tmpl.close()
+			assert(not tmpl_hdr.is_empty(), "FATAL: [sync_db_labels] Empty header in template ui_strings.csv: %s" % template_csv_path)
+			header_line = tmpl_hdr
+		lines.append(header_line)
 
+	var header_locales: PackedStringArray = _parse_header_locales(header_line)
 	var added: int = 0
 	for item in labels:
 		if not (item is Dictionary):
@@ -219,9 +244,12 @@ func _sync_ui_strings_csv(csv_path: String, labels: Array) -> int:
 		var safe_title: String = title.replace("\"", "\"\"")
 		var row_cells: PackedStringArray = PackedStringArray()
 		row_cells.append("\"%s\"" % ui_key)
-		row_cells.append("\"%s\"" % safe_title)
-		while row_cells.size() < col_count:
-			row_cells.append("\"%s\"" % safe_title)
+		for col_idx in range(1, header_locales.size()):
+			var loc: String = header_locales[col_idx]
+			if loc == "en" or loc.begins_with("en_"):
+				row_cells.append("\"%s\"" % safe_title)
+			else:
+				row_cells.append("\"\"")
 		lines.append(",".join(row_cells))
 		added += 1
 
@@ -232,6 +260,15 @@ func _sync_ui_strings_csv(csv_path: String, labels: Array) -> int:
 		f_write.close()
 
 	return added
+
+func _parse_header_locales(header_line: String) -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for raw_col in header_line.split(","):
+		var cleaned: String = raw_col.strip_edges().trim_prefix("\"").trim_suffix("\"").strip_edges().to_lower()
+		result.append(cleaned)
+	if result.size() < 2:
+		return PackedStringArray(["keys", "en", "en_gb", "en_us", "de_de", "fr_fr", "es_es", "es_us"])
+	return result
 
 func _extract_first_csv_column(line: String) -> String:
 	var trimmed: String = line.strip_edges()

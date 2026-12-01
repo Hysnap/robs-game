@@ -1,10 +1,14 @@
 {
   "_meta": {
     "flavour_id": "crime",
-    "version": "1.0.0",
-    "description": "Crime flavour overlay manifest extending base scenario modules with illicit roles, clandestine premises, and illegal route enterprises."
+    "version": "1.1.0",
+    "description": "Crime flavour overlay manifest extending base scenario modules with illicit roles, clandestine premises, illegal route enterprises, crime schema, and street crew startpoint."
+  },
+  "replace_modules": {
+    "startpoint": "res://data_modules/crime/startpoints/street_crew_1980.json"
   },
   "modules": {
+    "extra_schema_dir": "res://data_modules/crime/schema/",
     "job_definitions": "res://data_modules/crime/spatial/job_definitions.json",
     "building_classes": "res://data_modules/crime/spatial/crime_businesses.json",
     "crime_businesses": "res://data_modules/crime/spatial/crime_businesses.json",

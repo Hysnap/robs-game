@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "flavour_id": "uk_1970_2000",
+    "era": "1970-2000",
+    "region": "West Midlands, UK",
+    "description": "UK 1970-2000 regional and era society, fiscal, civic, and lexical replacement pack."
+  },
+  "manifest_overrides": {
+    "jurisdiction": "UK_ENG_WALES",
+    "ui_shells": {
+      "default_shell": "pocketbooks",
+      "available_shells": [
+        {
+          "shell_id": "pocketbooks",
+          "earliest_year": 1970,
+          "view_variant": "core/pocketbooks"
+        },
+        {
+          "shell_id": "filofax",
+          "earliest_year": 1980,
+          "view_variant": "core"
+        },
+        {
+          "shell_id": "apple2",
+          "earliest_year": 1982,
+          "view_variant": "core"
+        }
+      ]
+    }
+  },
+  "replace_modules": {
+    "archetypes": "res://data_modules/uk_1970_2000/spatial/districts/archetypes.json",
+    "building_classes": "res://data_modules/uk_1970_2000/spatial/society/building_classes.json",
+    "city_configuration": "res://resources/city/default_european_city.tres",
+    "civic_hierarchy": "res://data_modules/uk_1970_2000/spatial/society/civic_hierarchy_uk_1970_2000.json",
+    "cultural_demographics": "res://data_modules/uk_1970_2000/spatial/society/cultural_demographics_uk_midlands_1970_2000.json",
+    "db_labels": "res://data_modules/uk_1970_2000/localization/db_labels_en_gb.json",
+    "demographics": "res://data_modules/uk_1970_2000/spatial/society/demographics_uk_1970_2000.json",
+    "fiscal_regimes": "res://data_modules/uk_1970_2000/economy/fiscal_regimes_uk_1970_2000.json",
+    "job_definitions": "res://data_modules/uk_1970_2000/spatial/society/job_definitions.json",
+    "lexicon": "res://data_modules/uk_1970_2000/spatial/society/names.json",
+    "life_cycle_rules": "res://data_modules/uk_1970_2000/spatial/society/life_cycle_rules_uk_1970_2000.json",
+    "route_rounds": "res://data_modules/uk_1970_2000/spatial/society/route_rounds.json",
+    "spatial_lexicon": "res://data_modules/uk_1970_2000/spatial/districts/names/en_gb.json"
+  }
+}

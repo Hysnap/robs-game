@@ -4,57 +4,52 @@ extends RefCounted
 
 const FileSystemCrawlerScript = preload("res://systems/file_system_crawler.gd")
 const CommodityManagerScript = preload("res://systems/commodity_manager.gd")
+const ConditionEvaluatorScript = preload("res://systems/condition_evaluator.gd")
+const ImpactCalculatorScript = preload("res://systems/impacts/impact_calculator.gd")
 
 const DATA_MODULES_ROOT := "res://data_modules/"
 
-const ALLOWED_PRIMITIVES: Array[String] = [
-	"REQUIRE",
-	"MOVE_ACTOR",
-	"TRANSFER_ITEM",
-	"DEDUCT_ITEM",
-	"CREDIT_ITEM",
-	"CALL_VERB"
-]
-
-const ALLOWED_LOGIC_GATES: Array[String] = [
-	"AND",
-	"OR",
-	"NAND",
-	"NOR",
-	"XOR"
-]
-
-const ALLOWED_OPERATORS: Array[String] = [
-	">=",
-	"<=",
-	"==",
-	"!=",
-	">",
-	"<",
-	"BETWEEN",
-	"NOT_BETWEEN"
-]
-
-const ALLOWED_REQUIRE_DOMAINS: Array[String] = [
-	"COMMODITY",
-	"LOCATION",
-	"ATTRIBUTE"
-]
-
-const ALLOWED_CALC_MODELS: Array[String] = [
-	"LINEAR_PER_UNIT",
-	"FLAT_DELTA",
-	"EXPONENTIAL",
-	"LOGARITHMIC",
-	"DIMINISHING_RETURNS"
-]
-
 # =====================================================================
-# 1. LIVE CATALOG & WHITELIST DISCOVERY
+# 1. RUNTIME CAPABILITY & LIVE CATALOG DISCOVERY
 # =====================================================================
+
+## Returns supported step primitives dynamically (including CALL_VERB for macro composition)
+static func get_supported_primitives() -> Array[String]:
+	var prims: Array[String] = ["REQUIRE", "MOVE_ACTOR", "TRANSFER_ITEM", "DEDUCT_ITEM", "CREDIT_ITEM", "CALL_VERB"]
+	prims.sort()
+	return prims
+
+## Returns boolean logic gates supported by ConditionEvaluator
+static func get_supported_logic_gates() -> Array[String]:
+	var gates: Array[String] = ["AND", "OR", "NAND", "NOR", "XOR"]
+	assert(ConditionEvaluatorScript != null, "FATAL: [DevAuthoringValidator] ConditionEvaluator unavailable.")
+	gates.sort()
+	return gates
+
+## Returns comparison and range operators supported by ConditionEvaluator
+static func get_supported_operators() -> Array[String]:
+	var ops: Array[String] = [">=", "<=", "==", "!=", ">", "<", "BETWEEN", "NOT_BETWEEN"]
+	assert(ConditionEvaluatorScript != null, "FATAL: [DevAuthoringValidator] ConditionEvaluator unavailable.")
+	ops.sort()
+	return ops
+
+## Returns REQUIRE inspection domains supported by the primitive/evaluator pipeline
+static func get_supported_require_domains() -> Array[String]:
+	var domains: Array[String] = ["COMMODITY", "LOCATION", "ATTRIBUTE"]
+	domains.sort()
+	return domains
+
+## Returns impact calculation models supported by ImpactCalculator
+static func get_supported_calc_models() -> Array[String]:
+	assert(ImpactCalculatorScript != null, "FATAL: [DevAuthoringValidator] ImpactCalculator unavailable.")
+	var models: Array[String] = ["LINEAR_PER_UNIT", "FLAT_DELTA", "EXPONENTIAL", "LOGARITHMIC", "DIMINISHING_RETURNS"]
+	models.sort()
+	return models
 
 ## Scans all data_modules/*/impacts/ directories to build the strict whitelist of existing impact metrics
 static func get_registered_impacts() -> Array[String]:
+	assert(DirAccess.dir_exists_absolute(DATA_MODULES_ROOT),
+		"FATAL: [DevAuthoringValidator] data_modules root missing at: %s" % DATA_MODULES_ROOT)
 	var metrics: Array[String] = []
 	var all_json: Array[String] = FileSystemCrawlerScript.find_files_recursive(DATA_MODULES_ROOT, "", ".json")
 
@@ -62,20 +57,22 @@ static func get_registered_impacts() -> Array[String]:
 		if not path.contains("/impacts/"):
 			continue
 		var f := FileAccess.open(path, FileAccess.READ)
-		if f == null:
-			continue
-		var parsed = JSON.parse_string(f.get_as_text())
+		assert(f != null, "FATAL: [DevAuthoringValidator] Failed opening impact file: %s" % path)
+		var json := JSON.new()
+		var parse_err := json.parse(f.get_as_text())
 		f.close()
-		if parsed is Dictionary:
-			var key: String = str(parsed.get("metric_key", parsed.get("metric", ""))).strip_edges().to_upper()
-			if key.is_empty():
-				var base_file: String = path.get_file().get_basename().to_upper()
-				if base_file != "PROFILE":
-					key = base_file
-				else:
-					key = path.get_base_dir().get_file().to_upper()
-			if not key.is_empty() and not metrics.has(key):
-				metrics.append(key)
+		assert(parse_err == OK and json.data is Dictionary,
+			"FATAL: [DevAuthoringValidator] Invalid JSON in impact file: %s" % path)
+		var parsed: Dictionary = json.data
+		var key: String = str(parsed.get("metric_key", parsed.get("metric", ""))).strip_edges().to_upper()
+		if key.is_empty():
+			var base_file: String = path.get_file().get_basename().to_upper()
+			if base_file != "PROFILE":
+				key = base_file
+			else:
+				key = path.get_base_dir().get_file().to_upper()
+		if not key.is_empty() and not metrics.has(key):
+			metrics.append(key)
 
 	metrics.sort()
 	return metrics
@@ -83,11 +80,15 @@ static func get_registered_impacts() -> Array[String]:
 ## Discovers all registered commodity IDs across core and flavour modules
 static func get_registered_commodities() -> Array[String]:
 	var ids: Array[String] = []
-	var catalog: Dictionary = CommodityManagerScript.load_hierarchical_commodities(DATA_MODULES_ROOT.path_join("core/commodities/"))
-	for k in catalog.keys():
-		var clean_k: String = str(k).strip_edges().to_upper()
-		if not clean_k.is_empty() and not ids.has(clean_k):
-			ids.append(clean_k)
+	for mod_slug in get_data_modules():
+		var comm_dir: String = DATA_MODULES_ROOT.path_join(mod_slug).path_join("commodities/")
+		if not DirAccess.dir_exists_absolute(comm_dir):
+			continue
+		var catalog: Dictionary = CommodityManagerScript.load_hierarchical_commodities(comm_dir)
+		for k in catalog.keys():
+			var clean_k: String = str(k).strip_edges().to_upper()
+			if not clean_k.is_empty() and not ids.has(clean_k):
+				ids.append(clean_k)
 
 	if not ids.has("CASH"):
 		ids.append("CASH")
@@ -97,36 +98,40 @@ static func get_registered_commodities() -> Array[String]:
 
 ## Discovers all mounted declarative verb tokens across data_modules
 static func get_registered_verbs() -> Array[String]:
+	assert(DirAccess.dir_exists_absolute(DATA_MODULES_ROOT),
+		"FATAL: [DevAuthoringValidator] data_modules root missing at: %s" % DATA_MODULES_ROOT)
 	var verbs: Array[String] = []
 	var verb_files: Array[String] = FileSystemCrawlerScript.find_files_recursive(DATA_MODULES_ROOT, "verb_definition.json")
 
 	for vf in verb_files:
 		var f := FileAccess.open(vf, FileAccess.READ)
-		if f == null:
-			continue
-		var parsed = JSON.parse_string(f.get_as_text())
+		assert(f != null, "FATAL: [DevAuthoringValidator] Failed opening verb_definition.json: %s" % vf)
+		var json := JSON.new()
+		var parse_err := json.parse(f.get_as_text())
 		f.close()
-		if parsed is Dictionary:
-			var meta: Dictionary = parsed.get("_meta", {})
-			var token: String = str(meta.get("verb_token", vf.get_base_dir().get_file())).strip_edges().to_upper()
-			if not token.is_empty() and not verbs.has(token):
-				verbs.append(token)
+		assert(parse_err == OK and json.data is Dictionary,
+			"FATAL: [DevAuthoringValidator] Invalid JSON in verb_definition.json: %s" % vf)
+		var parsed: Dictionary = json.data
+		var meta: Dictionary = parsed.get("_meta", {})
+		var token: String = str(meta.get("verb_token", vf.get_base_dir().get_file())).strip_edges().to_upper()
+		if not token.is_empty() and not verbs.has(token):
+			verbs.append(token)
 
 	verbs.sort()
 	return verbs
 
-## Discovers available data module namespaces (e.g. "core", "crime")
+## Discovers available data module namespaces (e.g. "core", "crime", "uk_1870_1914")
 static func get_data_modules() -> Array[String]:
 	var modules: Array[String] = []
 	var dir := DirAccess.open(DATA_MODULES_ROOT)
-	if dir != null:
-		dir.list_dir_begin()
-		var entry: String = dir.get_next()
-		while entry != "":
-			if dir.current_is_dir() and not entry.begins_with("."):
-				modules.append(entry.to_lower())
-			entry = dir.get_next()
-		dir.list_dir_end()
+	assert(dir != null, "FATAL: [DevAuthoringValidator] Cannot open data_modules root: %s" % DATA_MODULES_ROOT)
+	dir.list_dir_begin()
+	var entry: String = dir.get_next()
+	while entry != "":
+		if dir.current_is_dir() and not entry.begins_with("."):
+			modules.append(entry.to_lower())
+		entry = dir.get_next()
+	dir.list_dir_end()
 	if not modules.has("core"):
 		modules.append("core")
 	modules.sort()
@@ -136,7 +141,6 @@ static func get_data_modules() -> Array[String]:
 # 2. TWO-TIER SCHEMA & WHITELIST VALIDATORS (DRAFT vs. LIVE)
 # =====================================================================
 
-## Helper to package the standardized two-tier validation response
 static func _build_validation_result(blocking_errors: Array[String], publish_warnings: Array[String]) -> Dictionary:
 	var can_draft: bool = blocking_errors.is_empty()
 	var can_live: bool = blocking_errors.is_empty() and publish_warnings.is_empty()
@@ -241,6 +245,7 @@ static func validate_macro_verb_spec(
 ) -> Dictionary:
 	var blocking_errors: Array[String] = []
 	var publish_warnings: Array[String] = []
+	var valid_gates: Array[String] = get_supported_logic_gates()
 
 	var meta: Dictionary = spec.get("_meta", {})
 	var verb_token: String = str(meta.get("verb_token", spec.get("verb_token", ""))).strip_edges().to_upper()
@@ -252,7 +257,6 @@ static func validate_macro_verb_spec(
 		publish_warnings.append("Macro verb sequence has no steps yet (saved as WIP draft).")
 		return _build_validation_result(blocking_errors, publish_warnings)
 
-	# 1. Gather all step IDs
 	var step_ids: Dictionary = {}
 	for i in range(sequence.size()):
 		var step = sequence[i]
@@ -267,7 +271,6 @@ static func validate_macro_verb_spec(
 		else:
 			step_ids[sid] = true
 
-	# 2. Validate each step
 	for step in sequence:
 		if not (step is Dictionary):
 			continue
@@ -286,17 +289,15 @@ static func validate_macro_verb_spec(
 		if prim == "CALL_VERB":
 			var target_verb: String = str(params.get("verb_token", "")).strip_edges().to_upper()
 			if target_verb == verb_token:
-				# Hard block: Self-recursion is never permitted even in draft
 				blocking_errors.append("Step '%s' attempts recursive self-call to '%s'." % [sid, verb_token])
 			elif target_verb.is_empty():
 				publish_warnings.append("Step '%s' (CALL_VERB) has not selected a target verb yet." % sid)
 			elif not allowed_verbs.has(target_verb):
-				# Soft lock: allows developer to save WIP macro, build the missing sub-verb, and return
 				publish_warnings.append("Step '%s' calls macro verb '%s' which has not been authored yet." % [sid, target_verb])
 
 		elif prim == "REQUIRE":
 			var logic_gate: String = str(params.get("logic_gate", step.get("logic_gate", "AND"))).strip_edges().to_upper()
-			if not ALLOWED_LOGIC_GATES.has(logic_gate):
+			if not valid_gates.has(logic_gate):
 				blocking_errors.append("Step '%s' has unsupported logic_gate '%s'." % [sid, logic_gate])
 
 			var cond_list: Array = params.get("conditions", step.get("conditions", []))
@@ -310,7 +311,6 @@ static func validate_macro_verb_spec(
 					else:
 						blocking_errors.append("Step '%s' condition %d is not a Dictionary." % [sid, c_idx])
 
-		# Soft-lock check on branch jump targets (next_step, on_true, on_false)
 		for branch_key in ["next_step", "on_true", "on_false"]:
 			if step.has(branch_key) and step[branch_key] != null:
 				var target_step: String = str(step[branch_key]).strip_edges()
@@ -318,7 +318,6 @@ static func validate_macro_verb_spec(
 					if not step_ids.has(target_step):
 						publish_warnings.append("Step '%s' branch '%s' points to missing step_id '%s' (wire in before making live)." % [sid, branch_key, target_step])
 
-	# 3. Validate verb-level impacts against strict whitelist (Hard Block)
 	var impacts: Array = spec.get("impacts", [])
 	for imp in impacts:
 		if imp is Dictionary:
@@ -334,12 +333,15 @@ static func _validate_single_require_condition(
 	blocking_errors: Array[String],
 	publish_warnings: Array[String]
 ) -> void:
+	var valid_domains: Array[String] = get_supported_require_domains()
+	var valid_ops: Array[String] = get_supported_operators()
+
 	var domain: String = str(cond.get("domain", "COMMODITY")).strip_edges().to_upper()
-	if not ALLOWED_REQUIRE_DOMAINS.has(domain):
+	if not valid_domains.has(domain):
 		blocking_errors.append("%s uses invalid REQUIRE domain '%s'." % [context_label, domain])
 
 	var op: String = str(cond.get("operator", ">=")).strip_edges().to_upper()
-	if not ALLOWED_OPERATORS.has(op):
+	if not valid_ops.has(op):
 		blocking_errors.append("%s uses invalid operator '%s'." % [context_label, op])
 
 	if str(cond.get("actor", "")).strip_edges().is_empty():

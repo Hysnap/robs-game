@@ -421,7 +421,7 @@ func _build_verb_tab() -> void:
 	vbox.add_child(step_bar)
 	step_bar.add_child(_make_label("Step Pipeline & Decision Tree:", 240))
 
-	for prim in ControllerScript.ValidatorScript.ALLOWED_PRIMITIVES:
+	for prim in ControllerScript.ValidatorScript.get_supported_primitives():
 		var btn := Button.new()
 		btn.text = "+ " + prim
 		var bound_prim: String = prim

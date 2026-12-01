@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "description": "Victorian and Edwardian UK (1870-1914) additive database taxonomy labels extending core db_labels_en_gb.json.",
+    "era": "1870-1914",
+    "locale": "en_GB"
+  },
+  "labels": [
+    {
+      "code": "PAWNBROKER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Pawnbroker & Three-Balls Pledge Office"
+    },
+    {
+      "code": "VICTORIAN_FAMILY_RESIDENCE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Gentleman's Townhouse & Domestic Establishment"
+    },
+    {
+      "code": "SCARLET_FEVER",
+      "domain": "HEALTH_CONDITION",
+      "title": "Scarlet Fever (Scarlatina)"
+    },
+    {
+      "code": "TUBERCULOSIS",
+      "domain": "HEALTH_CONDITION",
+      "title": "Pulmonary Tuberculosis (Consumption)"
+    },
+    {
+      "code": "TYPHOID_FEVER",
+      "domain": "HEALTH_CONDITION",
+      "title": "Typhoid / Enteric Fever"
+    },
+    {
+      "code": "SERVANTS_QUARTERS",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Servants' Attic & Basement Quarters"
+    },
+    {
+      "code": "DOMESTIC_COOK",
+      "domain": "ROLE_TITLE",
+      "title": "Live-In Domestic Cook"
+    },
+    {
+      "code": "HOUSEMAID_PARLOURMAID",
+      "domain": "ROLE_TITLE",
+      "title": "Housemaid / Parlourmaid"
+    },
+    {
+      "code": "MANSERVANT_GROOM",
+      "domain": "ROLE_TITLE",
+      "title": "Footman / Coachman & Groom"
+    }
+  ]
+}

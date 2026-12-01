@@ -2223,6 +2223,48 @@
         "openness": 0.0,
         "neuroticism": 0.2
       }
+    },
+    "HOME_MAKER": {
+      "display_name": "Homemaker",
+      "contract_class": "INFORMAL_GREY",
+      "contract_type": "STANDARD",
+      "education_required": "NO_FORMAL",
+      "max_commute": 0,
+      "work_schedule": "DAYTIME_STANDARD_30",
+      "wage_bracket": "BRACKET_ENCLAVE_GRANT",
+      "age_min": 18,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.2,
+      "social_tier": "ENCLAVE",
+      "ocean_affinities": {
+        "conscientiousness": 0.3,
+        "agreeableness": 0.35,
+        "extraversion": 0.05,
+        "openness": 0.0,
+        "neuroticism": -0.1
+      }
+    },
+    "LEADER": {
+      "display_name": "Principal Coordinator",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "O_LEVELS_CSE",
+      "max_commute": 10000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SUPERVISORY",
+      "age_min": 21,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 1.0,
+      "social_tier": "MANAGEMENT",
+      "ocean_affinities": {
+        "conscientiousness": 0.45,
+        "extraversion": 0.4,
+        "openness": 0.2,
+        "agreeableness": 0.05,
+        "neuroticism": -0.25
+      }
     }
   }
 }
