@@ -73,14 +73,6 @@ static func dispatch(world_state: Dictionary, action_directive: Dictionary) -> D
 	# Case A: Declarative JSON Pipeline Definition
 	if verb_entry is Dictionary:
 		return ActionPipelineRunnerScript.run_action_pipeline(world_state, action_directive, verb_entry)
-		
-	# Case B: Legacy Action Script Fallback
-	if verb_entry is GDScript or (verb_entry is Object and verb_entry.has_method("execute")):
-		var raw_result = verb_entry.execute(world_state, action_directive)
-		if raw_result is Dictionary:
-			return raw_result
-		elif raw_result != null and raw_result.has_method("to_dict"):
-			return raw_result.to_dict()
 
 	SystemLogger.log_error("[VERB ROUTER] Verb '%s' entry has invalid executable type: %s" % [raw_verb, typeof(verb_entry)])
 	push_error("[VERB ROUTER] Verb '%s' entry has invalid executable type: %s" % [raw_verb, typeof(verb_entry)])

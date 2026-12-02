@@ -870,6 +870,11 @@
       "title": "Uncle"
     },
     {
+      "code": "FRIEND",
+      "domain": "RELATIONSHIP_TYPE",
+      "title": "Friend"
+    },
+    {
       "code": "WIFE",
       "domain": "RELATIONSHIP_TYPE",
       "title": "Wife"

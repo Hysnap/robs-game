@@ -150,6 +150,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "UI_BTN_FILE"
 
+[node name="PinAnotherBtn" type="Button" parent="VBox/ButtonBox" unique_id=802640294]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "UI_BTN_PIN_ANOTHER"
+
 [node name="DiscardBtn" type="Button" parent="VBox/ButtonBox" unique_id=1295820025]
 layout_mode = 2
 size_flags_horizontal = 3

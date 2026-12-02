@@ -44,6 +44,7 @@ var lbl_hdr_location: Label
 var lbl_hdr_telemetry: Label
 
 var btn_pin: Button
+var btn_pin_another: Button
 var btn_tear: Button
 
 var _target_search_edit: LineEdit
@@ -94,11 +95,14 @@ func _bind_and_assert_nodes() -> void:
 	lbl_hdr_telemetry = get_node("VBox/NotesGrid/Slot_Telemetry/VBox/SlotHeader_Telemetry") as Label
 
 	btn_pin = get_node("VBox/ButtonBox/SaveNoteBtn") as Button
+	btn_pin_another = get_node("VBox/ButtonBox/PinAnotherBtn") as Button
 	btn_tear = get_node("VBox/ButtonBox/DiscardBtn") as Button
+
 
 	# Core Rule 4: Fail Early, Fail Loud
 	assert(drag_handle != null, "FATAL: [StickyOrderPad] DragHandle node missing from scene hierarchy.")
 	assert(btn_pin != null, "FATAL: [StickyOrderPad] SaveNoteBtn node missing from scene hierarchy.")
+	assert(btn_pin_another != null, "FATAL: [StickyOrderPad] PinAnotherBtn node missing from scene hierarchy.")
 	assert(opt_verb != null, "FATAL: [StickyOrderPad] VerbOption node missing from scene hierarchy.")
 	assert(opt_category != null, "FATAL: [StickyOrderPad] CategoryOption node missing from scene hierarchy.")
 	assert(opt_target != null, "FATAL: [StickyOrderPad] TargetOption node missing from scene hierarchy.")
@@ -125,7 +129,11 @@ func _ready() -> void:
 	if btn_tear:
 		btn_tear.pressed.connect(_on_close_pressed)
 	if btn_pin:
+		btn_pin.text = tr("UI_BTN_FILE")
 		btn_pin.pressed.connect(_on_pin_pressed)
+	if btn_pin_another:
+		btn_pin_another.text = tr("UI_BTN_PIN_ANOTHER")
+		btn_pin_another.pressed.connect(_on_pin_another_pressed)
 		
 	if spin_amount:
 		spin_amount.value_changed.connect(func(_val): _recalculate_estimate())
@@ -625,7 +633,7 @@ func _recalculate_estimate() -> void:
 	var fmt_template := tr(fmt_key)
 	lbl_estimate.text = fmt_template.replace("{val}", num_str)
 
-func _on_pin_pressed() -> void:
+func _build_and_emit_pinned_directive() -> bool:
 	var target_meta = opt_target.get_item_metadata(opt_target.selected) if opt_target and opt_target.item_count > 0 else {}
 	var loc_meta = opt_where.get_item_metadata(opt_where.selected) if opt_where and opt_where.item_count > 0 else {}
 	var contact_meta = opt_contact.get_item_metadata(opt_contact.selected) if opt_contact and opt_contact.item_count > 0 else null
@@ -647,7 +655,7 @@ func _on_pin_pressed() -> void:
 	var allowed_scopes: Array[String] = DirectiveComposerControllerScript.get_allowed_scopes(active_verb)
 	if not allowed_scopes.is_empty() and not allowed_scopes.has(loc_scope):
 		push_warning("[StickyOrderPad] Selected location scope '%s' is not valid for verb '%s'." % [loc_scope, active_verb])
-		return
+		return false
 
 	var raw_node_id: Variant = loc_meta.get("id", "") if loc_meta is Dictionary else ""
 	var raw_contact_id: Variant = contact_meta if contact_meta != null and str(contact_meta) != "" else ""
@@ -675,11 +683,47 @@ func _on_pin_pressed() -> void:
 
 	var directive: Dictionary = DirectiveComposerControllerScript.build_and_validate_directive(form_data)
 	if directive.is_empty():
-		return
+		return false
 
 	order_pinned.emit(directive)
 	directive_committed.emit(directive)
+	return true
+
+func _on_pin_pressed() -> void:
+	if not _build_and_emit_pinned_directive():
+		return
 	visible = false
+
+func _on_pin_another_pressed() -> void:
+	if not _build_and_emit_pinned_directive():
+		return
+	_prepare_next_order_carrying_over_actor()
+	visible = true
+	move_to_front()
+
+func _prepare_next_order_carrying_over_actor() -> void:
+	var carried_actor_id: Variant = null
+	if opt_who != null and opt_who.item_count > 0 and opt_who.selected >= 0:
+		carried_actor_id = opt_who.get_item_metadata(opt_who.selected)
+
+	if _target_search_edit != null:
+		_target_search_edit.text = ""
+	if _location_search_edit != null:
+		_location_search_edit.text = ""
+
+	if opt_contact != null and opt_contact.item_count > 0:
+		opt_contact.select(0)
+
+	_apply_form_layout_for_verb(_get_active_verb())
+
+	if opt_who != null and opt_who.item_count > 0 and carried_actor_id != null:
+		for i in range(opt_who.item_count):
+			if opt_who.get_item_metadata(i) == carried_actor_id:
+				opt_who.select(i)
+				break
+		_refresh_standing_order_warning()
+
+	_recalculate_estimate()
 
 func _on_close_pressed() -> void:
 	visible = false

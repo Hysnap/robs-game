@@ -35,12 +35,12 @@ static func emit_widget_build(row: Dictionary) -> Array[String]:
 	var r_type: String = row.get("type", "TEXT_METRIC").to_upper()
 	
 	# Map legacy aliases
-	if r_type == "CIVIC_SUMMARY":
-		r_type = "LINKED_LIST"
-	elif r_type == "LIST":
-		r_type = "ITEM_LIST"
-	elif r_type == "DROPDOWN":
-		r_type = "OPTION_DROPDOWN"
+	# if r_type == "CIVIC_SUMMARY":
+	#	r_type = "LINKED_LIST"
+	# elif r_type == "LIST":
+	#	r_type = "ITEM_LIST"
+	# elif r_type == "DROPDOWN":
+	#	r_type = "OPTION_DROPDOWN"
 
 	if _cached_emitters.has(r_type):
 		var emitter_script = _cached_emitters[r_type]

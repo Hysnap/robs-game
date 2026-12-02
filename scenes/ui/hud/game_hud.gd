@@ -8,6 +8,7 @@ signal map_overlay_selected(overlay_id: String)
 
 const MapOverlayHudBarScript = preload("res://scenes/ui/hud/map_overlay_hud_bar.gd")
 const RETRO_THEME = preload("res://scenes/ui/shell_host/retro_theme.gd")
+const CalendarHelperScript = preload("res://systems/calendar_helper.gd")
 
 @onready var top_bar: HBoxContainer = $MarginContainer/TopBar
 @onready var btn_main_menu: Button = $MarginContainer/TopBar/HBoxLeft/BtnMainMenu
@@ -156,20 +157,31 @@ func _refresh_timeline_display() -> void:
 		return
 
 	var gs = ScenarioManifestManager.get_game_state()
-	var meta: Dictionary = gs.world_state.get("metadata", {}) if (gs != null and "world_state" in gs) else {}
-	var year_val: int = int(meta.get("calendar_year", 1984))
+	var ws: Dictionary = gs.world_state if (gs != null and "world_state" in gs and gs.world_state is Dictionary) else {}
+	var meta: Dictionary = ws.get("metadata", {})
+	var sim_day: int = CalendarHelperScript.get_current_sim_day(ws)
+
+	var year_val: int = int(meta.get("calendar_year", 0))
+	var month_val: int = 1
 	var week_val: int = int(meta.get("current_week_tick", 1))
-	var day_val: int = int(meta.get("current_day_tick", 1))
-	
+	var day_val: int = 1
+
+	if CalendarHelperScript._initialized:
+		var ymd: Array[int] = CalendarHelperScript._day_offset_to_ymd(sim_day)
+		year_val = int(ymd[0])
+		month_val = int(ymd[1])
+		day_val = int(ymd[2])
+		week_val = CalendarHelperScript.day_to_week(sim_day)
+
 	# Format week as zero-padded 2 digits
 	var wk_str: String = "%02d" % week_val
 
 	# Resolve localized timeline pattern template via TranslationServer
-	var pattern: String = TranslationServer.translate("UI_HUD_TIMELINE_TICK")
+	var pattern: String = str(TranslationServer.translate("UI_HUD_TIMELINE_TICK"))
 	if pattern == "UI_HUD_TIMELINE_TICK" or pattern.is_empty():
 		pattern = "YR {year} | WK {week} | DAY {day}"
 
-	lbl_date_tick.text = pattern.replace("{year}", str(year_val)).replace("{week}", wk_str).replace("{day}", str(day_val))
+	lbl_date_tick.text = pattern.replace("{year}", str(year_val)).replace("{month}", str(month_val)).replace("{week}", wk_str).replace("{day}", str(day_val))
 
 ## Updates the bottom dispatch and interdiction ticker
 func set_status_message(message: String) -> void:

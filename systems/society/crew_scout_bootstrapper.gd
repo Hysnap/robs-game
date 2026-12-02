@@ -181,6 +181,7 @@ static func scout_and_bind_starting_crew(world_state: Dictionary, home_district_
 		resident_entry["establishment_id"] = home_estab_id
 		resident_entry["home_establishment_id"] = home_estab_id
 		resident_entry["current_district_id"] = home_district_id
+		resident_entry["base_district_id"] = home_district_id
 		resident_entry["church_id"] = profile.get("church_id", null)
 		resident_entry["local_pub_id"] = profile.get("local_pub_id", null)
 		resident_entry["openness"] = float(profile.get("openness", 0.5))
@@ -199,8 +200,13 @@ static func scout_and_bind_starting_crew(world_state: Dictionary, home_district_
 	if not world_state.has("operations") or not (world_state["operations"] is Dictionary):
 		world_state["operations"] = {}
 	world_state["operations"]["crew_org_id"] = employer_org_id
+	world_state["operations"]["home_district_id"] = home_district_id
 	if leader_home_estab_id > 0:
 		world_state["operations"]["hq_establishment_id"] = leader_home_estab_id
+
+	if not world_state.has("player_knowledge") or not (world_state["player_knowledge"] is Dictionary):
+		world_state["player_knowledge"] = {"home_district_id": "", "known_outlets": [], "district_survey_ticks": {}}
+	world_state["player_knowledge"]["home_district_id"] = home_district_id
 
 	# 10. Project Layer B Personal & Kinship Milestones (Birthdays & Wedding Anniversaries) into calendar_events
 	project_personal_milestones_for_agents(selected_resident_ids, current_sim_day)

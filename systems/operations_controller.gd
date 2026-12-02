@@ -21,6 +21,7 @@ static var _command_scripts: Dictionary = {} # "open_roster" -> Script
 static var _commands_initialized: bool = false
 static var _domain_route_cache: Dictionary = {} # "ESTABLISHMENT_DOCKET" -> { "filter_key": 42, ... }
 static var _turn_slice_listener: Callable = Callable()
+static var _dev_timing_enabled: bool = false
 
 ## Crawls res://systems/ui_commands/ for cmd_*.gd handlers and caches them in memory
 static func initialize_commands(force_reload: bool = false) -> void:
@@ -79,8 +80,8 @@ static func refresh_domain_view(domain_key: String, view_host: ViewHost, payload
 	else:
 		view_host.switch_to_domain(norm_domain)
 
-## Executes staged directives through SimController, updates world state, and returns UI payloads
 static func execute_staged_cycle(staged_orders: Array, view_host: ViewHost = null) -> Dictionary:
+	var cycle_start_usec: int = Time.get_ticks_usec()
 	SystemLogger.log_info("[OperationsController] Executing %d staged directives." % staged_orders.size())
 	var gs = ScenarioManifestManager.get_game_state()
 	if gs == null or not "world_state" in gs:
@@ -92,6 +93,7 @@ static func execute_staged_cycle(staged_orders: Array, view_host: ViewHost = nul
 		SystemLogger.log_info("[OperationsController] No directives staged: executing idle turn cycle.")
 
 	# 1. Run pure simulation cycle with chronological slice progress (bucket-change pulse tracking)
+	var sim_start_usec: int = Time.get_ticks_usec()
 	var last_bucket: int = -1
 	var slice_cb := func(slice_info: Dictionary) -> void:
 		if not (slice_info is Dictionary):
@@ -106,13 +108,15 @@ static func execute_staged_cycle(staged_orders: Array, view_host: ViewHost = nul
 			_turn_slice_listener.call(enriched)
 
 	var report: Dictionary = SimControllerScript.process_turn_cycle(gs.world_state, staged_orders, slice_cb)
+	var sim_ms: float = float(Time.get_ticks_usec() - sim_start_usec) / 1000.0
 
+	# 2. Ingest outcome slips via FeedbackTranslator & persist as PENDING in org_records
+	var fb_start_usec: int = Time.get_ticks_usec()
 	var current_day_tick: int = int(report["current_sim_day"]) if (report.has("current_sim_day") and report["current_sim_day"] != null) else CalendarHelperScript.get_current_sim_day(gs.world_state)
 	var ops: Dictionary = gs.world_state.get("operations", {})
 	var org_id: String = str(ops.get("crew_org_id", "ORG:CREW_ENTERPRISE")).strip_edges()
 	var hq_estab_id: int = int(ops.get("hq_establishment_id", 0))
 
-	# 2. Ingest outcome slips via FeedbackTranslator & persist as PENDING in org_records
 	var events: Array = report.get("executed_events", [])
 	var cards: Array = FeedbackTranslatorScript.triggers_to_slip_cards(events)
 	for card in cards:
@@ -140,8 +144,10 @@ static func execute_staged_cycle(staged_orders: Array, view_host: ViewHost = nul
 			"DAY",
 			str(current_day_tick)
 		)
+	var feedback_ms: float = float(Time.get_ticks_usec() - fb_start_usec) / 1000.0
 
 	# 3. If a ViewHost is present, update the UI layers using the typed mount contract
+	var ui_start_usec: int = Time.get_ticks_usec()
 	if view_host != null:
 		var planner_view: Control = view_host.get_action_component()
 		if is_instance_valid(planner_view) and planner_view.has_method("clear_staged_directives"):
@@ -153,12 +159,31 @@ static func execute_staged_cycle(staged_orders: Array, view_host: ViewHost = nul
 				view_host.show_feedback_inbox()
 
 		refresh_domain_view(view_host.get_active_domain(), view_host)
+	var ui_ms: float = float(Time.get_ticks_usec() - ui_start_usec) / 1000.0
 
 	# 4. Notify world of timeline step
+	var notify_start_usec: int = Time.get_ticks_usec()
 	if gs.has_signal("turn_advanced"):
 		gs.turn_advanced.emit(current_day_tick)
+	var notify_ms: float = float(Time.get_ticks_usec() - notify_start_usec) / 1000.0
 
+	var total_ms: float = float(Time.get_ticks_usec() - cycle_start_usec) / 1000.0
 	SystemLogger.log_info("[OperationsController] Operational cycle produced %d feedback cards." % cards.size())
+	if _dev_timing_enabled:
+		SystemLogger.log_info(
+			"[OperationsController][DEV_TIMING] day=%d horizon=%s total=%.2fms | sim=%.2fms feedback_ledger=%.2fms ui_sync=%.2fms turn_notify=%.2fms (events=%d cards=%d)"
+			% [
+				current_day_tick,
+				str(report.get("time_horizon", "day")),
+				total_ms,
+				sim_ms,
+				feedback_ms,
+				ui_ms,
+				notify_ms,
+				events.size(),
+				cards.size()
+			]
+		)
 	return report
 
 ## Hydrates unread PENDING desk slips from org_records into the active ViewHost inbox on session load
@@ -179,3 +204,9 @@ static func set_turn_slice_listener(listener: Callable) -> void:
 
 static func clear_turn_slice_listener() -> void:
 	_turn_slice_listener = Callable()
+
+static func set_dev_timing_enabled(enabled: bool) -> void:
+	_dev_timing_enabled = enabled
+
+static func is_dev_timing_enabled() -> bool:
+	return _dev_timing_enabled

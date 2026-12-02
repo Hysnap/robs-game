@@ -18,12 +18,22 @@ const IndicatorScene: PackedScene = preload("res://scenes/3d_scenes/indicators/d
 const DistrictOverlayRendererScript = preload("res://scripts/world/district_overlay_renderer.gd")
 const MapOverlayProjectorScript = preload("res://systems/multilayer_info_loop/map_overlay_projector.gd")
 const SkyEnvironmentControllerScript = preload("res://scripts/world/sky_environment_controller.gd")
+const TurnProgressBannerScript = preload("res://scenes/ui/components/turn_progress_banner.gd")
 
 var view_host: ViewHost = null
 var shell_customizer: Control = null
 var feedback_inbox: Control = null
 var directive_modal: Control = null
 var _sky_controller: SkyEnvironmentController = null
+var _turn_banner: Control = null
+
+# Perceived ~20s sky/time progression state during turn processing
+var _turn_visual_active: bool = false
+var _turn_visual_elapsed: float = 0.0
+var _turn_visual_duration: float = 20.0
+var _turn_visual_start_day: int = 0
+var _turn_visual_start_hour: float = 9.0
+var _turn_visual_last_bucket: int = -1
 
 # Spatial indicators & map overlay state
 var _district_ground_nodes: Dictionary = {} # block_id -> MeshInstance3D
@@ -39,6 +49,7 @@ func _ready() -> void:
 	# 0. Initialize Config-Driven Sky & Solar Environment Controller
 	_sky_controller = SkyEnvironmentControllerScript.new()
 	_sky_controller.bind_nodes(world_environment, sun_light)
+	_setup_turn_progress_banner()
 
 	# 1. Mount Presenter Host inside OuterShell
 	if outer_shell != null:
@@ -84,9 +95,12 @@ func _ready() -> void:
 
 		if gs.has_signal("turn_advanced"):
 			gs.turn_advanced.connect(func(current_tick: int):
+				_stop_perceived_turn_loop()
 				var end_hour: float = float(gs.world_state.get("metadata", {}).get("current_hour_of_day", _sky_controller.get_default_hour()))
 				apply_turn_slice_time(current_tick, end_hour)
 				refresh_all_district_indicators()
+				if is_instance_valid(_turn_banner) and _turn_banner.has_method("finish_turn"):
+					_turn_banner.finish_turn()
 				SystemLogger.log_info("[CityView] Mounted %d district ground indicators." % _district_ground_nodes.size())
 			)
 	elif _sky_controller != null:
@@ -102,6 +116,13 @@ func _ready() -> void:
 	call_deferred("_initialize_spatial_ground_indicators")
 
 func _exit_tree() -> void:
+	_stop_perceived_turn_loop()
+	OperationsControllerScript.clear_turn_slice_listener()
+	if is_instance_valid(_turn_banner):
+		if _turn_banner.has_method("finish_turn"):
+			_turn_banner.finish_turn()
+		_turn_banner.queue_free()
+		_turn_banner = null
 	if is_instance_valid(view_host):
 		view_host.cleanup()
 	for indicator in _district_indicators.values():
@@ -168,6 +189,8 @@ func refresh_district_indicator(block_id: String) -> void:
 		view_data = gs.get_district_view(block_id)
 
 	_apply_district_indicator_view(block_id, view_data)
+
+
 
 func _apply_district_indicator_view(block_id: String, view_data: Dictionary) -> void:
 	if not _district_ground_nodes.has(block_id):
@@ -337,6 +360,8 @@ func _setup_shell_customizer() -> void:
 		workspace_canvas.add_child(shell_customizer)
 
 func _on_ui_command_dispatched(command: UIActionCommandScript) -> void:
+	if command != null and str(command.action_code).to_lower() == "commit_turn_cycle":
+		_start_perceived_turn_loop()
 	var context_refs: Dictionary = {
 		"action_planner": view_host.get_action_component() if view_host != null else null,
 		"shell_customizer": shell_customizer,
@@ -397,3 +422,87 @@ func _toggle_feedback_inbox_visibility() -> void:
 	feedback_inbox.visible = not feedback_inbox.visible
 	if feedback_inbox.visible:
 		feedback_inbox.move_to_front()
+
+func _setup_turn_progress_banner() -> void:
+	if _turn_banner != null and is_instance_valid(_turn_banner):
+		return
+	var tree := get_tree()
+	var host_parent: Node = workspace_canvas if workspace_canvas != null else (tree.root if tree != null else null)
+	if host_parent == null:
+		return
+	_turn_banner = TurnProgressBannerScript.new()
+	_turn_banner.name = "TurnProgressBanner"
+	_turn_banner.z_index = 30
+	host_parent.add_child(_turn_banner)
+	OperationsControllerScript.set_turn_slice_listener(Callable(self, "_on_turn_slice_progress"))
+
+func _on_turn_slice_progress(slice_info: Dictionary) -> void:
+	if not (slice_info is Dictionary):
+		return
+	var sim_day: int = int(slice_info.get("sim_day", 0))
+	var hour_of_day: float = float(slice_info.get("hour_of_day", 0.0))
+	apply_turn_slice_time(sim_day, hour_of_day)
+	if is_instance_valid(_turn_banner) and _turn_banner.has_method("present_slice"):
+		_turn_banner.present_slice(slice_info)
+
+func _process(delta: float) -> void:
+	if not _turn_visual_active:
+		return
+	_turn_visual_elapsed += maxf(0.0, delta)
+	var ratio: float = clampf(_turn_visual_elapsed / maxf(0.1, _turn_visual_duration), 0.0, 1.0)
+	var sim_hour: float = fposmod(_turn_visual_start_hour + ratio * 24.0, 24.0)
+	var bucket: int = int(floor(sim_hour))
+	var bucket_changed: bool = (bucket != _turn_visual_last_bucket)
+	if bucket_changed:
+		_turn_visual_last_bucket = bucket
+
+	apply_turn_slice_time(_turn_visual_start_day, sim_hour)
+
+	if is_instance_valid(_turn_banner) and _turn_banner.has_method("present_slice"):
+		var gs = ScenarioManifestManager.get_game_state()
+		var cal_date: String = ""
+		if gs != null and "world_state" in gs and gs.world_state is Dictionary:
+			cal_date = str(gs.world_state.get("metadata", {}).get("calendar_date", ""))
+		_turn_banner.present_slice({
+			"sim_day": _turn_visual_start_day,
+			"calendar_date": cal_date,
+			"hour_of_day": sim_hour,
+			"hour_bucket": bucket,
+			"bucket_changed": bucket_changed,
+			"verb": "TURN_PROCESSING",
+			"progress_ratio": ratio
+		})
+
+func _start_perceived_turn_loop() -> void:
+	_turn_visual_active = true
+	_turn_visual_elapsed = 0.0
+	_turn_visual_last_bucket = -1
+
+	var gs = ScenarioManifestManager.get_game_state()
+	if gs != null and "world_state" in gs and gs.world_state is Dictionary:
+		var meta: Dictionary = gs.world_state.get("metadata", {})
+		_turn_visual_start_day = int(meta.get("current_sim_day", 0))
+		var default_hr: float = _sky_controller.get_default_hour() if _sky_controller != null else 9.0
+		_turn_visual_start_hour = float(meta.get("current_hour_of_day", default_hr))
+	else:
+		_turn_visual_start_day = 0
+		_turn_visual_start_hour = 9.0
+
+	if is_instance_valid(_turn_banner) and _turn_banner.has_method("present_slice"):
+		var cal_date: String = ""
+		if gs != null and "world_state" in gs and gs.world_state is Dictionary:
+			cal_date = str(gs.world_state.get("metadata", {}).get("calendar_date", ""))
+		_turn_banner.present_slice({
+			"sim_day": _turn_visual_start_day,
+			"calendar_date": cal_date,
+			"hour_of_day": _turn_visual_start_hour,
+			"hour_bucket": int(floor(fposmod(_turn_visual_start_hour, 24.0))),
+			"bucket_changed": true,
+			"verb": "TURN_PROCESSING",
+			"progress_ratio": 0.0
+		})
+
+func _stop_perceived_turn_loop() -> void:
+	_turn_visual_active = false
+	_turn_visual_elapsed = 0.0
+	_turn_visual_last_bucket = -1

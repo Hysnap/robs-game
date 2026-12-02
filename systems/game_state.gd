@@ -226,6 +226,7 @@ func set_home_district(district_id: String) -> void:
 		var rec = residents_dict[res_key]
 		if rec is Dictionary and bool(rec.get("is_crew", true)):
 			rec["current_district_id"] = district_id
+			rec["base_district_id"] = district_id
 			var r_id: int = int(rec.get("resident_id", 0))
 			var obs_id: String = str(r_id) if r_id > 0 else str(res_key)
 			if not obs_id.is_empty():
