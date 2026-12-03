@@ -1,0 +1,35 @@
+{
+  "id": "DIALECT_NEUTRAL_CLERK",
+  "name": "Standard / Clerical",
+  "replacements": {
+    "{boss}": ["sir", "ma'am", "director", "chief"],
+    "{tired}": ["exhausted", "fatigued", "worn down"],
+    "{wedge}": ["funds", "cash", "capital"],
+    "{waiting}": [
+      "waiting on site",
+      "holding at the entrance",
+      "standing by"
+    ],
+    "{shut}": [
+      "the premises were closed",
+      "the doors were locked",
+      "nobody was on duty"
+    ],
+    "{night}": ["well past hours", "late into the evening", "after dark"],
+    "{done}": ["completed", "settled", "in order"]
+  },
+  "affixes": {
+    "opener_chance": 0.20,
+    "closer_chance": 0.15,
+    "openers": [
+      "For your records,",
+      "Reporting in,",
+      "Update for you, {boss}:"
+    ],
+    "closers": [
+      "Logged accordingly.",
+      "Awaiting further instruction.",
+      "All accounted for."
+    ]
+  }
+}

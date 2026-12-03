@@ -110,12 +110,16 @@ func build_ui() -> void:
 	sec_org_hierarchy_section.add_child(sep_org_hierarchy_section)
 	add_child(sec_org_hierarchy_section)
 
-	var civic_box_org_hierarchy_list := VBoxContainer.new()
-	civic_box_org_hierarchy_list.name = "org_hierarchy_list"
-	civic_box_org_hierarchy_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	civic_box_org_hierarchy_list.add_theme_constant_override("separation", 2)
-	_value_labels["org_hierarchy_list"] = civic_box_org_hierarchy_list
-	add_child(civic_box_org_hierarchy_list)
+	var nav_script_org_hierarchy_nav := preload("res://scenes/ui/components/hierarchy_navigator.gd")
+	var nav_org_hierarchy_nav := nav_script_org_hierarchy_nav.new()
+	nav_org_hierarchy_nav.name = "org_hierarchy_nav"
+	nav_org_hierarchy_nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if has_signal("item_selected"):
+		nav_org_hierarchy_nav.item_selected.connect(func(route: String, key: Variant) -> void: emit_signal("item_selected", route, key))
+	if has_signal("action_clicked"):
+		nav_org_hierarchy_nav.action_clicked.connect(func(code: String, payload: Dictionary) -> void: emit_signal("action_clicked", code, payload))
+	_value_labels["org_hierarchy_nav"] = nav_org_hierarchy_nav
+	add_child(nav_org_hierarchy_nav)
 
 	# --- Section: active_mandates_section ---
 	var sec_active_mandates_section := VBoxContainer.new()
@@ -208,37 +212,11 @@ func bind_data(data: Dictionary) -> void:
 		else:
 			var val_str := str(int(data["arms_length_count"]))
 			ctrl.text = tr("FMT_INT").replace("{val}", val_str) + ""
-	if _value_labels.has("org_hierarchy_list"):
-		var ctrl = _value_labels["org_hierarchy_list"]
-		if ctrl is Container:
-			for c in ctrl.get_children():
-				c.free()
-			var clr_m: Color = RETRO_THEME.get_ink_color("muted")
-			var clr_b: Color = RETRO_THEME.get_ink_color("body")
-			var mono_f: Font = RETRO_THEME.get_monospace_font()
-			var items: Array = data.get("organization_nodes", [])
-			if items.is_empty():
-				pass
-			else:
-				for item in items:
-					assert(item is Dictionary, "[UI CONTRACT ERROR] Expected Dictionary in list payload for: organization_nodes")
-					assert(item.has("org_id"), "[UI CONTRACT ERROR] Missing required key 'org_id' in item: " + str(item))
-					var key_val = item["org_id"]
-					var main_txt: String = str(item.get("display_name", "Unnamed"))
-					var sub_txt: String = str(item.get("status_summary", ""))
-					var display_txt: String = "• " + main_txt
-					if not sub_txt.is_empty():
-						display_txt += " (" + sub_txt + ")"
-					var btn := Button.new()
-					btn.text = display_txt
-					btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-					btn.add_theme_font_override("font", mono_f)
-					btn.add_theme_font_size_override("font_size", 11)
-					btn.add_theme_color_override("font_color", clr_b)
-					btn.pressed.connect(func(): item_selected.emit("ORG_NODE_SELECTED", key_val))
-					ctrl.add_child(btn)
+	if _value_labels.has("org_hierarchy_nav"):
+		var ctrl = _value_labels["org_hierarchy_nav"]
+		if ctrl != null and ctrl.has_method("set_tree_root"):
+			var tree_data = data.get("org_hierarchy_tree", {})
+			ctrl.set_tree_root(tree_data if tree_data is Dictionary else {})
 	if _value_labels.has("mandate_cohort_allocator"):
 		var ctrl = _value_labels["mandate_cohort_allocator"]
 		if ctrl != null:

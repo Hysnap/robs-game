@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "verb_token": "ATTEND_EVENT"
+  },
+  "SUCCESS": [
+    "Showed my face at the event as asked, {boss}. All {done}.",
+    "Made an appearance and stayed long enough to be seen. Everything's {done}.",
+    "Turned up, mingled with the crowd, and kept my ears open, {boss}."
+  ],
+  "OUTSIDE_HOURS": [
+    "Got over there, {boss}, but it was all over and {shut}.",
+    "Missed the start—was {waiting} outside, then realised it had already wrapped up."
+  ],
+  "PERMISSION_DENIED": [
+    "Wouldn't let me past the door, {boss}. Name wasn't on the list.",
+    "Got turned away at the entrance before I could get inside."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Needed {wedge} on the door to get in, {boss}, and I came up short.",
+    "Couldn't cover the entry fee—had to turn back."
+  ],
+  "INVALID_TARGET": [
+    "Went looking for that gathering, {boss}, but there was nothing on when I got there.",
+    "No sign of any event at the address you gave me."
+  ]
+}

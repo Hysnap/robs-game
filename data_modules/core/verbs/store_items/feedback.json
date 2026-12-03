@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "verb_token": "STORE_ITEMS"
+  },
+  "SUCCESS": [
+    "Put {amount}x {item_id} away in {venue_id} at {target_node_id}. All {done}, {boss}.",
+    "Stashed {amount}x {item_id} safely into {venue_id}—no bother at all.",
+    "Locked {amount}x {item_id} away in {venue_id} as asked, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to put {amount}x {item_id} into {venue_id}, {boss}, but I didn't have enough on me.",
+    "Came up short on {item_id}—couldn't stow the full lot in {venue_id}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't get to {target_node_id} to store the {item_id}, {boss}.",
+    "Wasn't at {target_node_id} with {venue_id} when I went to lock that away."
+  ]
+}

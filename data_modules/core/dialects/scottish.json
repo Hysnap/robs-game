@@ -1,0 +1,17 @@
+{
+  "id": "scottish",
+  "name": "Scottish (18th-Century UK)",
+  "replacements": {
+    "boss": ["gaffer", "master", "friend"],
+    "wedge": ["siller", "coin", "bawbees", "money"],
+    "done": ["sorted", "settled", "squared away", "done"],
+    "shut": ["sneckit", "barred up", "closed for the night"],
+    "tired": ["forspent", "worn out", "dog-tired"],
+    "waiting": ["biding my time", "tarrying", "waiting"],
+    "night": ["gloaming", "after dark", "night"]
+  },
+  "affixes": {
+    "openers": ["Aye,", "Hark,", "Look,"],
+    "closers": ["nae bother at a'.", "just as ye bid.", "a' in order."]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "verb_token": "DELIVER_TO"
+  },
+  "SUCCESS": [
+    "Dropped off {amount}x {item_id} to {recipient_id} at {target_node_id}. All {done}, {boss}.",
+    "Made the run over to {target_node_id} and handed the {item_id} straight to {recipient_id}. Everything's {done}.",
+    "Delivered {amount}x {item_id} to {recipient_id} without a hitch, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Checked my bag before setting off, {boss}, and I didn't have {amount}x {item_id} on me to deliver.",
+    "Came up short on {item_id}—couldn't make the drop to {recipient_id}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to make the drop, {boss}.",
+    "Got over to {target_node_id}, {boss}, but there was no sign of {recipient_id} to take the {item_id}."
+  ],
+  "OUTSIDE_HOURS": [
+    "Got to {target_node_id} with the {item_id}, {boss}, but {shut}.",
+    "Was {waiting} outside {target_node_id} with the drop, but {shut} before I could hand it over."
+  ]
+}

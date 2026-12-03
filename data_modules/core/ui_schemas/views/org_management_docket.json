@@ -38,15 +38,11 @@
       "header_token": "UI_ORG_HIERARCHY_HDR",
       "rows": [
         {
-          "id": "org_hierarchy_list",
-          "type": "LINKED_LIST",
-          "field": "organization_nodes",
-          "key_field": "org_id",
-          "target_route": "ORG_NODE_SELECTED",
-          "label_field": "display_name",
-          "sublabel_field": "status_summary",
-          "action_signal": "item_selected",
-          "autowrap": true
+          "id": "org_hierarchy_nav",
+          "type": "HIERARCHY_NAVIGATOR",
+          "field": "org_hierarchy_tree",
+          "item_signal": "item_selected",
+          "action_signal": "action_clicked"
         }
       ]
     },

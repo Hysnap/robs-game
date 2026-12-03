@@ -5,6 +5,8 @@ const _CalendarHelper = preload("res://systems/calendar_helper.gd")
 const _OrgMandateManager = preload("res://systems/economy/org_mandate_manager.gd")
 const _ManagerAIResolver = preload("res://systems/economy/manager_ai_resolver.gd")
 const _MandateCohortCatalog = preload("res://systems/economy/mandate_cohort_catalog.gd")
+const _IntelManager = preload("res://systems/multilayer_info_loop/intel_manager.gd")
+const _HierarchyTreeProjector = preload("res://systems/multilayer_info_loop/hierarchy_tree_projector.gd")
 
 ## Switches to the Organization & Mandate Management view and binds hierarchy, cohort allocator, mandates, review detail, and collisions
 static func execute(payload: Dictionary, view_host: ViewHost, _context_refs: Dictionary = {}) -> void:
@@ -27,8 +29,8 @@ static func execute(payload: Dictionary, view_host: ViewHost, _context_refs: Dic
 	var orgs: Dictionary = ws.get("organizations", {})
 	var residents: Dictionary = ws.get("residents", {})
 	var mandates: Dictionary = ws.get("org_mandates", {})
+	var crew_org_id: String = str(ws.get("operations", {}).get("crew_org_id", "ORG:CREW_ENTERPRISE")).strip_edges()
 
-	var org_nodes: Array[Dictionary] = []
 	var arms_length_count: int = 0
 	for o_id in orgs.keys():
 		var o = orgs[o_id]
@@ -37,19 +39,12 @@ static func execute(payload: Dictionary, view_host: ViewHost, _context_refs: Dic
 		var mode: String = str(o.get("autonomy_mode", "DIRECT")).to_upper()
 		if mode == "ARMS_LENGTH":
 			arms_length_count += 1
-		org_nodes.append({
-			"org_id": str(o_id),
-			"display_name": str(o.get("display_name", o_id)),
-			"status_summary": "%s | %s: %.0f%% | %s: %.0f" % [
-				mode,
-				TranslationServer.translate("UI_LBL_LOYALTY"),
-				float(o.get("loyalty", 1.0)) * 100.0,
-				TranslationServer.translate("UI_LBL_HEAT"),
-				float(o.get("police_heat", 0.0))
-			]
-		})
-	org_nodes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return str(a["display_name"]) < str(b["display_name"])
+
+	var intel_ctx: Dictionary = _IntelManager.build_player_intel_context(ws)
+	var org_tree: Dictionary = _HierarchyTreeProjector.project_player_org_tree(
+		ws,
+		intel_ctx,
+		crew_org_id
 	)
 
 	var active_mandates_list: Array[Dictionary] = []
@@ -110,7 +105,7 @@ static func execute(payload: Dictionary, view_host: ViewHost, _context_refs: Dic
 					"overlap_summary": "%s <-> %s" % [str(ma.get("title", "")), str(mb.get("title", ""))]
 				})
 
-	var enterprise_name: String = str(orgs.get("ORG:CREW_ENTERPRISE", {}).get("display_name", TranslationServer.translate("UI_ORG_CHART_TITLE")))
+	var enterprise_name: String = str(orgs.get(crew_org_id, orgs.get("ORG:CREW_ENTERPRISE", {})).get("display_name", TranslationServer.translate("UI_ORG_CHART_TITLE")))
 	var cycle_text: String = "%s: %s" % [TranslationServer.translate("UI_LBL_PLANNING_HORIZON"), horizon]
 	if horizon == "MONTH" and checkpoint > 0:
 		cycle_text += " (%d/4)" % checkpoint
@@ -122,7 +117,7 @@ static func execute(payload: Dictionary, view_host: ViewHost, _context_refs: Dic
 		"arms_length_count": arms_length_count,
 		"allocator_catalog": allocator_catalog,
 		"selected_mandate_review": selected_mandate_review,
-		"organization_nodes": org_nodes,
+		"org_hierarchy_tree": org_tree,
 		"active_mandates": active_mandates_list,
 		"dyadic_collisions": collisions
 	})

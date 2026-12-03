@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "verb_token": "DUMP"
+  },
+  "SUCCESS": [
+    "Dumped {amount}x {item_id} over at {target_node_id}. All {done}, {boss}.",
+    "Cleared {amount}x {item_id} out of my load at {target_node_id}—no bother at all.",
+    "Got rid of {amount}x {item_id} at {target_node_id} as asked, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to dump {amount}x {item_id} at {target_node_id}, {boss}, but I didn't have enough of it on me.",
+    "Came up short on {item_id}—couldn't shift the full lot."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't get to {target_node_id} to dump the {item_id}, {boss}.",
+    "Wasn't at {target_node_id} when I went to get rid of that {item_id}."
+  ]
+}

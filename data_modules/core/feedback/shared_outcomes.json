@@ -1,6 +1,41 @@
 {
+  "SUCCESS": [
+    "Got that {done}, {boss}.",
+    "All {done} as asked, {boss}.",
+    "Job's {done}. No bother on my end."
+  ],
   "INVALID_TARGET": [
-    "Location unreachable: The specified district address cannot be found on the county map.",
-    "Target node is unknown or inaccessible by local roads."
+    "Couldn't find the place you meant, {boss}—address didn't match anything on the ground.",
+    "No sign of who or where you sent me to. Came back empty-handed.",
+    "Target wasn't there when I turned up, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Didn't have enough {wedge} or stock on me to see it through, {boss}.",
+    "Came up short on what I needed to finish the job.",
+    "Couldn't get it {done}—ran short before we could settle."
+  ],
+  "OUTSIDE_HOURS": [
+    "Got over there, {boss}, but {shut}.",
+    "Place was dead—{shut} by the time I arrived.",
+    "Missed the window. Was {waiting} outside, but {shut}."
+  ],
+  "ACTOR_FATIGUED": [
+    "I'm {tired}, {boss}—couldn't push through that one today.",
+    "Too {tired} to see it through safely. Need a breather first.",
+    "Had to pack it in early, {boss}. Proper {tired} after the last run."
+  ],
+  "PERMISSION_DENIED": [
+    "Got turned away at the door, {boss}. Wouldn't let me near it.",
+    "No joy—they wouldn't give me the time of day, let alone let me in.",
+    "Shut me out before I could even get started."
+  ],
+  "CANCELLED": [
+    "Called it off like you said, {boss}.",
+    "Stood down on that one before anything kicked off."
+  ],
+  "FAILED": [
+    "Didn't come off this time, {boss}.",
+    "No luck on that run—had to walk away empty.",
+    "Went sideways before I could get it {done}."
   ]
 }

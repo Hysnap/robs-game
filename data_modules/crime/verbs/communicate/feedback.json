@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "verb_token": "COMMUNICATE",
+    "flavour_overlay": "crime"
+  },
+  "SUCCESS:THREATEN": [
+    "Put the wind up {target_resident_id} at {target_node_id}—left them in no doubt where things stand. All {done}, {boss}.",
+    "Leaned hard on {target_resident_id} over at {target_node_id} and made the point stick, {boss}."
+  ],
+  "SUCCESS:BRIBE": [
+    "Sweetened {target_resident_id} at {target_node_id} with {amount} in {wedge}—got them playing ball. All {done}, {boss}.",
+    "Slipped {amount} {wedge} to {target_resident_id} at {target_node_id}—no bother at all."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to bribe {target_resident_id} at {target_node_id}, {boss}, but didn't have {amount} in {wedge} on me.",
+    "Came up short on {wedge} when trying to grease {target_resident_id}'s palm at {target_node_id}."
+  ],
+  "INVALID_TARGET": [
+    "Went over to {target_node_id} to lean on {target_resident_id}, {boss}, but couldn't line up with them there.",
+    "Couldn't reach {target_node_id} or {target_resident_id} wasn't around when I made the approach."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "verb_token": "COLLECT_OBLIGATION"
+  },
+  "SUCCESS": [
+    "Collected {amount} against obligation #{obligation_id} from {counterparty_id} at {target_node_id}. All {done}, {boss}.",
+    "Took {amount} off {counterparty_id} for obligation #{obligation_id}—no bother at all.",
+    "Pulled in {amount} on obligation #{obligation_id} from {counterparty_id} as asked, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to collect {amount} on obligation #{obligation_id} from {counterparty_id}, {boss}, but they didn't have enough {wedge} on them.",
+    "{counterparty_id} came up short on {wedge} when I went to settle obligation #{obligation_id}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to collect on obligation #{obligation_id} from {counterparty_id}, {boss}.",
+    "Wasn't lined up at {target_node_id} with {counterparty_id} when I went to collect obligation #{obligation_id}."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "verb_token": "DEPOSIT_INSTRUMENT"
+  },
+  "SUCCESS": [
+    "Paid instrument #{mail_id} into the account over at {target_node_id}. All {done}, {boss}.",
+    "Took instrument #{mail_id} across to {target_node_id} and lodged it for clearing. Everything's {done}.",
+    "Put instrument #{mail_id} in for deposit at {target_node_id}, {boss}—now it's in the clearing queue."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to pay in instrument #{mail_id}, {boss}.",
+    "Wasn't at {target_node_id} when I went to lodge instrument #{mail_id}."
+  ],
+  "OUTSIDE_HOURS": [
+    "Got over to {target_node_id} with instrument #{mail_id}, {boss}, but {shut}.",
+    "Was {waiting} outside {target_node_id} to pay in instrument #{mail_id}, but {shut}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Tried to lodge instrument #{mail_id} at {target_node_id}, {boss}, but couldn't settle the balance on it.",
+    "No joy on instrument #{mail_id} at {target_node_id}—came up short when checking the funds."
+  ]
+}

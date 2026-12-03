@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "verb_token": "RETRIEVE_ITEMS"
+  },
+  "SUCCESS": [
+    "Pulled {amount}x {item_id} out of cache {cache_id} at {target_node_id}. All {done}, {boss}.",
+    "Recovered {amount}x {item_id} from {cache_id} without a hitch.",
+    "Got {amount}x {item_id} back out of {cache_id} as asked, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Checked cache {cache_id} at {target_node_id}, {boss}, and there wasn't {amount}x {item_id} left in it.",
+    "Came up short on {item_id} at {cache_id}—couldn't pull the full lot."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to check cache {cache_id}, {boss}.",
+    "Wasn't at {target_node_id} when I went to pull from {cache_id}."
+  ]
+}

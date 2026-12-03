@@ -1,0 +1,55 @@
+{
+  "id": "chinese",
+  "name": "Chinese Accent",
+  "replacements": {
+    "boss": [
+      "boss",
+      "chief",
+      "friend"
+    ],
+    "wedge": [
+      "cash",
+      "money",
+      "funds",
+      "coin"
+    ],
+    "done": [
+      "finished",
+      "taken care of",
+      "settled",
+      "done"
+    ],
+    "shut": [
+      "closed",
+      "locked up",
+      "shut for the day"
+    ],
+    "tired": [
+      "worn out",
+      "exhausted",
+      "tired"
+    ],
+    "waiting": [
+      "waiting around",
+      "holding on",
+      "waiting"
+    ],
+    "night": [
+      "late night",
+      "after dark",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Listen,",
+      "Look,",
+      "So,"
+    ],
+    "closers": [
+      "all clear.",
+      "no trouble.",
+      "just as you said."
+    ]
+  }
+}

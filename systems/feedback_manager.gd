@@ -41,12 +41,25 @@ static func load_all_feedback(root_dir: String = DATA_MODULES_ROOT) -> Dictionar
 				assert(not verb_content.is_empty(),
 					"FATAL: [FeedbackManager] Empty verb feedback.json at: %s" % full_path)
 				var verb_token: String = ""
+				var replace_core: bool = false
 				if verb_content.has("_meta") and verb_content["_meta"] is Dictionary:
 					verb_token = str(verb_content["_meta"].get("verb_token", "")).strip_edges().to_upper()
+					replace_core = bool(verb_content["_meta"].get("replace_core", false))
 				if verb_token.is_empty():
 					verb_token = full_path.get_base_dir().get_file().strip_edges().to_upper()
 				assert(not verb_token.is_empty(),
 					"FATAL: [FeedbackManager] Could not resolve verb token for feedback.json at: %s" % full_path)
-				matrix["verbs"][verb_token] = verb_content
+
+				if not matrix["verbs"].has(verb_token) or replace_core:
+					matrix["verbs"][verb_token] = {}
+
+				for code in verb_content.keys():
+					if code == "_meta":
+						continue
+					assert(verb_content[code] is Array,
+						"FATAL: [FeedbackManager] Verb feedback entry '%s' in %s must be an Array." % [str(code), full_path])
+					if not matrix["verbs"][verb_token].has(code):
+						matrix["verbs"][verb_token][code] = []
+					matrix["verbs"][verb_token][code].append_array(verb_content[code])
 
 	return matrix

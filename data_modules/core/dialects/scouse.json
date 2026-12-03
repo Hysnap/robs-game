@@ -1,0 +1,55 @@
+{
+  "id": "scouse",
+  "name": "Scouse (18th-Century UK)",
+  "replacements": {
+    "boss": [
+      "gaffer",
+      "boss",
+      "mate"
+    ],
+    "wedge": [
+      "brass",
+      "coin",
+      "silver",
+      "money"
+    ],
+    "done": [
+      "sorted",
+      "squared away",
+      "finished",
+      "done"
+    ],
+    "shut": [
+      "shut up",
+      "closed",
+      "barred up"
+    ],
+    "tired": [
+      "knackered",
+      "wore out",
+      "dog-tired"
+    ],
+    "waiting": [
+      "hanging about",
+      "biding my time",
+      "waiting"
+    ],
+    "night": [
+      "after dark",
+      "late",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Listen,",
+      "Now then,",
+      "Look,"
+    ],
+    "closers": [
+      "sound as a pound.",
+      "no bother.",
+      "just like you said."
+    ]
+  }
+}

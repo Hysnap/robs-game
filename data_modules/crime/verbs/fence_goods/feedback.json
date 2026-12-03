@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "verb_token": "FENCE_GOODS"
+  },
+  "SUCCESS": [
+    "Moved {amount}x {item_id} through {counterparty_id} at {target_node_id}. All {done}, {boss}.",
+    "Fenced {amount}x {item_id} with {counterparty_id} over at {target_node_id}—no bother at all.",
+    "Passed {amount}x {item_id} off to {counterparty_id} at {target_node_id} as asked, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to fence {amount}x {item_id} with {counterparty_id}, {boss}, but I didn't have enough of it on me.",
+    "Came up short on {item_id}—couldn't supply the full lot to {counterparty_id}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to fence {item_id} with {counterparty_id}, {boss}.",
+    "Wasn't at {target_node_id} with {counterparty_id} when I went to shift that {item_id}."
+  ]
+}

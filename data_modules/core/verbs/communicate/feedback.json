@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "verb_token": "COMMUNICATE"
+  },
+  "SUCCESS": [
+    "Had a word with {target_resident_id} over at {target_node_id}. All {done}, {boss}.",
+    "Spoke with {target_resident_id} at {target_node_id} and wrapped it up cleanly.",
+    "Met up with {target_resident_id} at {target_node_id} as asked, {boss}."
+  ],
+  "SUCCESS:FRIENDLY": [
+    "Had a friendly chat with {target_resident_id} at {target_node_id}—kept things warm and easy. All {done}, {boss}.",
+    "Spent some time talking things over with {target_resident_id} at {target_node_id}. Left on good terms, {boss}."
+  ],
+  "SUCCESS:QUESTION": [
+    "Asked {target_resident_id} a few pointed questions at {target_node_id} and picked up what I could, {boss}.",
+    "Sounded out {target_resident_id} at {target_node_id}—got answers on what you wanted to know."
+  ],
+  "SUCCESS:INFORM": [
+    "Passed the word straight to {target_resident_id} at {target_node_id}. All {done}, {boss}.",
+    "Briefed {target_resident_id} at {target_node_id} without drawing attention. Everything's {done}."
+  ],
+  "INVALID_TARGET": [
+    "Went over to {target_node_id} to speak with {target_resident_id}, {boss}, but couldn't line up with them there.",
+    "Couldn't get to {target_node_id} or {target_resident_id} wasn't around when I checked."
+  ],
+  "OUTSIDE_HOURS": [
+    "Turned up at {target_node_id} to see {target_resident_id}, {boss}, but {shut}.",
+    "Was {waiting} around {target_node_id} for {target_resident_id}, {boss}, but {shut} before we could connect."
+  ],
+  "PERMISSION_DENIED": [
+    "Tried to get to {target_resident_id} at {target_node_id}, {boss}, but got brushed off before we could talk properly.",
+    "{target_resident_id} wouldn't entertain the conversation at {target_node_id}, {boss}."
+  ]
+}

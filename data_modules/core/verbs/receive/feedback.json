@@ -1,7 +1,21 @@
 {
+  "_meta": {
+    "verb_token": "RECEIVE"
+  },
+  "SUCCESS": [
+    "Collected {amount}x {item_id} from {source_id} at {target_node_id}. All {done}, {boss}.",
+    "Took delivery of {amount}x {item_id} from {source_id}—no bother at all.",
+    "Picked up {amount}x {item_id} off {source_id} as asked, {boss}."
+  ],
   "INSUFFICIENT_RESOURCE": [
+    "Went to collect {amount}x {item_id} from {source_id}, {boss}, but they didn't have enough on them.",
+    "{source_id} came up short on {item_id}—couldn't get the full lot.",
     "Short on resources or {wedge} to get that sorted.",
     "Couldn't proceed—needed more funds or stock."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to collect from {source_id}, {boss}.",
+    "Wasn't at {target_node_id} with {source_id} when I went to pick that up."
   ],
   "ENTITY_NOT_FOUND": [
     "Couldn't track down the contact or records for that job."

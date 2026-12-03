@@ -1,0 +1,17 @@
+{
+  "id": "irish",
+  "name": "Irish (18th-Century UK)",
+  "replacements": {
+    "boss": ["master", "boss", "friend"],
+    "wedge": ["silver", "coin", "guineas", "money"],
+    "done": ["finished", "settled", "squared away", "done"],
+    "shut": ["barred up", "closed", "shut for the night"],
+    "tired": ["worn out", "spent", "dog-tired"],
+    "waiting": ["biding my time", "tarrying", "waiting"],
+    "night": ["nightfall", "after dark", "night"]
+  },
+  "affixes": {
+    "openers": ["Faith,", "Sure now,", "Listen,"],
+    "closers": ["no bother at all.", "just as you bid.", "all in order."]
+  }
+}

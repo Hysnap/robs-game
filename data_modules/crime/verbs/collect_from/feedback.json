@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "verb_token": "COLLECT_FROM",
+    "flavour_overlay": "crime"
+  },
+  "SUCCESS:BURGLE": [
+    "Slipped into {target_entity_id} at {target_node_id} and lifted {amount}x {item_id}. All {done}, {boss}.",
+    "Got into {target_entity_id} over at {target_node_id} and cleared {amount}x {item_id}—no bother at all."
+  ],
+  "SUCCESS:SHOPLIFT": [
+    "Lifted {amount}x {item_id} off the shelves at {target_entity_id} in {target_node_id} without drawing heat. All {done}, {boss}.",
+    "Walked out of {target_entity_id} at {target_node_id} with {amount}x {item_id}, {boss}."
+  ],
+  "SUCCESS:PICKPOCKET": [
+    "Light-fingered {amount}x {item_id} off {source_id} at {target_node_id}—they never felt a thing. All {done}, {boss}.",
+    "Picked {amount}x {item_id} clean off {source_id} over at {target_node_id}, {boss}."
+  ],
+  "SUCCESS:MUG": [
+    "Stopped {source_id} at {target_node_id} and pulled {amount}x {item_id} off them. All {done}, {boss}.",
+    "Shook down {source_id} at {target_node_id} for {amount}x {item_id}—no bother at all."
+  ],
+  "SUCCESS:ROB": [
+    "Hit {source_id} hard at {target_node_id} and took {amount}x {item_id}. All {done}, {boss}.",
+    "Cleared {amount}x {item_id} off {source_id} at {target_node_id} and got clear, {boss}."
+  ],
+  "SUCCESS:EXTORT_PROTECTION": [
+    "Collected {amount} in {wedge} protection from {counterparty_id} at {target_node_id}. All {done}, {boss}.",
+    "Took the protection cut ({amount} {wedge}) from {counterparty_id} at {target_node_id}, {boss}."
+  ],
+  "SUCCESS:COLLECT_DEBT": [
+    "Pulled {amount} in {wedge} on that street debt from {counterparty_id} at {target_node_id}. All {done}, {boss}.",
+    "Collected {amount} {wedge} debt off {counterparty_id} at {target_node_id}—no bother at all."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went for {amount}x {item_id} at {target_node_id}, {boss}, but there wasn't enough on hand to lift.",
+    "Came up short on {item_id}—couldn't pull the full amount at {target_node_id}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't line up the mark at {target_node_id}, {boss}—either out of reach or not in place.",
+    "Wasn't in position at {target_node_id} when I went to make the grab."
+  ],
+  "OUTSIDE_HOURS": [
+    "Checked {target_node_id}, {boss}, but {shut}—timing didn't line up for the move.",
+    "Left it {waiting} around {target_node_id}, {boss}, and {shut} before I could pull it off."
+  ]
+}

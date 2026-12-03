@@ -79,10 +79,16 @@
       "rows": [
         {
           "id": "occupants_list",
-          "type": "ITEM_LIST",
+          "type": "LINKED_LIST",
           "font_size": 8,
           "color": "body",
-          "field": "residents_summary",
+          "field": "residents_links",
+          "key_field": "resident_id",
+          "target_route": "OPEN_FAMILY_BIBLE",
+          "label_field": "name",
+          "sublabel_field": "summary_line",
+          "action_signal": "item_selected",
+          "autowrap": true,
           "min_height": 84
         }
       ]
@@ -91,7 +97,8 @@
       "id": "residential_doc_signals",
       "type": "SIGNALS",
       "signals": [
-        "action_clicked(action_code: String, payload: Dictionary)"
+        "action_clicked(action_code: String, payload: Dictionary)",
+        "item_selected(target_route: String, filter_key: Variant)"
       ]
     }
   ]

@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "verb_token": "GIVE"
+  },
+  "SUCCESS": [
+    "Handed over {amount}x {item_id} to {recipient_id} at {target_node_id}. All {done}, {boss}.",
+    "Passed the {item_id} straight over to {recipient_id}—no bother at all.",
+    "Sorted {amount}x {item_id} for {recipient_id} as asked, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to hand over {amount}x {item_id} to {recipient_id}, {boss}, but I didn't have enough on me.",
+    "Came up short on {item_id}—couldn't cover the full handover."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't make the handover to {recipient_id} at {target_node_id}, {boss}.",
+    "Wasn't lined up at {target_node_id} with {recipient_id} when I tried to pass that over."
+  ]
+}

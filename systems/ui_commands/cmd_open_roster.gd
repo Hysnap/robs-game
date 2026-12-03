@@ -39,21 +39,68 @@ static func execute(_payload: Dictionary, view_host: ViewHost, _context_refs: Di
 			var inv: Dictionary = member.get("inventory", {})
 			var cash_val: float = float(inv.get("CASH", 0.0))
 			var daily_hrs: float = float(member.get("daily_operational_limit_hours", 8.0))
+			var slot_key: String = str(member.get("slot_id", slot_id)).strip_edges()
+			var crew_role: String = str(member.get("role", "")).strip_edges().to_upper()
+			var is_leader: bool = bool(member.get("is_leader", false)) or crew_role == "LEADER" or slot_key.to_lower() == "crew_0"
 
 			var age_val: int = int(member.get("age", 25))
+			var demo: Dictionary = {}
 			if r_id > 0:
-				var demo: Dictionary = SocietyQueriesScript.get_resident_profile(r_id, current_sim_day)
-				age_val = int(demo.get("age", age_val))
+				demo = SocietyQueriesScript.get_resident_profile(r_id, current_sim_day)
+				if demo.has("age") and demo["age"] != null:
+					age_val = int(demo["age"])
 
-			var summary: String = "Age %d • £%.2f • %.0fh max" % [age_val, cash_val, daily_hrs]
+			var job_title: String = str(demo.get("occupation", demo.get("role_title", ""))).strip_edges()
+			var employer_name: String = str(demo.get("employer_name", "")).strip_edges()
+			var shift_window: String = str(demo.get("schedule_window", "")).strip_edges()
+			var weekly_hrs: float = float(demo.get("weekly_hours", 0.0)) if demo.get("weekly_hours", null) != null else 0.0
+			var home_addr: String = str(demo.get("home_address", "")).strip_edges()
+			var home_estab_id: int = int(demo.get("home_establishment_id", member.get("home_establishment_id", 0)))
 
-			crew_members.append({
+			var summary_parts: PackedStringArray = []
+			if not job_title.is_empty():
+				if not employer_name.is_empty():
+					summary_parts.append("%s @ %s" % [job_title, employer_name])
+				else:
+					summary_parts.append(job_title)
+			if not shift_window.is_empty():
+				if weekly_hrs > 0.0:
+					summary_parts.append("%s (%.0fh)" % [shift_window, weekly_hrs])
+				else:
+					summary_parts.append(shift_window)
+			if not home_addr.is_empty():
+				summary_parts.append(home_addr)
+
+			summary_parts.append("Age %d" % age_val)
+			if is_leader:
+				summary_parts.append("£%.2f" % cash_val)
+			summary_parts.append("%.0fh" % daily_hrs)
+
+			var entry: Dictionary = {
 				"resident_id": r_id if r_id > 0 else slot_id,
 				"name": name_str,
-				"summary_line": summary,
-				"slot_id": slot_id,
+				"summary_line": " • ".join(summary_parts),
+				"slot_id": slot_key,
+				"is_leader": is_leader,
+				"occupation": job_title,
+				"employer_name": employer_name,
+				"schedule_window": shift_window,
+				"weekly_hours": weekly_hrs,
+				"home_address": home_addr,
+				"home_establishment_id": home_estab_id,
 				"assigned_district": str(member.get("current_district_id", home_id))
-			})
+			}
+			if is_leader:
+				entry["cash"] = cash_val
+			crew_members.append(entry)
+
+	crew_members.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var a_lead: bool = bool(a.get("is_leader", false))
+		var b_lead: bool = bool(b.get("is_leader", false))
+		if a_lead != b_lead:
+			return a_lead
+		return str(a.get("name", "")) < str(b.get("name", ""))
+	)
 
 	var intel_ctx: Dictionary = IntelManagerScript.build_player_intel_context(ws)
 	var org_tree: Dictionary = HierarchyTreeProjectorScript.project_player_org_tree(

@@ -1,0 +1,55 @@
+{
+  "id": "london_scots",
+  "name": "London Scots (18th-Century UK)",
+  "replacements": {
+    "boss": [
+      "guv",
+      "gaffer",
+      "friend"
+    ],
+    "wedge": [
+      "siller",
+      "coin",
+      "brass",
+      "money"
+    ],
+    "done": [
+      "sorted",
+      "settled",
+      "squared away",
+      "done"
+    ],
+    "shut": [
+      "bolted",
+      "barred up",
+      "closed for the night"
+    ],
+    "tired": [
+      "forspent",
+      "knackered",
+      "wore out"
+    ],
+    "waiting": [
+      "biding my time",
+      "hanging about",
+      "waiting"
+    ],
+    "night": [
+      "gloaming",
+      "after dark",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Aye,",
+      "Listen,",
+      "Look,"
+    ],
+    "closers": [
+      "no bother at all.",
+      "just like you said.",
+      "all proper."
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "yorkshire",
+  "name": "Yorkshire",
+  "replacements": {
+    "boss": ["gaffer", "boss", "lad"],
+    "wedge": ["brass", "coin", "cash", "money"],
+    "done": ["sorted", "squared away", "finished", "done"],
+    "shut": ["shut up", "closed", "locked up"],
+    "tired": ["knackered", "wore out", "dog-tired"],
+    "waiting": ["biding my time", "hanging about", "waiting"],
+    "night": ["after dark", "late", "night"]
+  },
+  "affixes": {
+    "openers": ["Now then,", "Ey up,", "Listen,"],
+    "closers": ["proper job.", "nowt to it.", "just as you asked."]
+  }
+}

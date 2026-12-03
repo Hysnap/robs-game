@@ -1,0 +1,55 @@
+{
+  "id": "russian",
+  "name": "Russian Accent",
+  "replacements": {
+    "boss": [
+      "boss",
+      "chief",
+      "friend"
+    ],
+    "wedge": [
+      "cash",
+      "money",
+      "roubles",
+      "funds"
+    ],
+    "done": [
+      "finished",
+      "taken care of",
+      "settled",
+      "done"
+    ],
+    "shut": [
+      "closed",
+      "locked up",
+      "shut down"
+    ],
+    "tired": [
+      "exhausted",
+      "worn out",
+      "tired"
+    ],
+    "waiting": [
+      "waiting around",
+      "holding position",
+      "waiting"
+    ],
+    "night": [
+      "late night",
+      "after dark",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Listen,",
+      "So,",
+      "Look,"
+    ],
+    "closers": [
+      "everything is clear.",
+      "no problem.",
+      "as you asked."
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "verb_token": "SETTLE_OBLIGATION"
+  },
+  "SUCCESS": [
+    "Settled {amount}x {item_id} on obligation #{obligation_id} with {counterparty_id} at {target_node_id}. All {done}, {boss}.",
+    "Put {amount}x {item_id} toward obligation #{obligation_id} for {counterparty_id}—no bother at all.",
+    "Sorted the settlement on obligation #{obligation_id} ({amount}x {item_id}) with {counterparty_id}, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to settle {amount}x {item_id} on obligation #{obligation_id} with {counterparty_id}, {boss}, but didn't have enough on me.",
+    "Came up short on {item_id}—couldn't cover the full settlement for obligation #{obligation_id}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to settle obligation #{obligation_id} with {counterparty_id}, {boss}.",
+    "Wasn't at {target_node_id} when I went to settle obligation #{obligation_id}."
+  ],
+  "OUTSIDE_HOURS": [
+    "Got over to {target_node_id} to settle obligation #{obligation_id}, {boss}, but {shut}.",
+    "Was {waiting} around {target_node_id} for obligation #{obligation_id}, {boss}, but {shut} before we could settle."
+  ]
+}

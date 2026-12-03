@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "verb_token": "ENCASH_INSTRUMENT"
+  },
+  "SUCCESS": [
+    "Cashed instrument #{mail_id} over the counter at {target_node_id} and brought back {amount} in {wedge}. All {done}, {boss}.",
+    "Presented instrument #{mail_id} at {target_node_id} and drew {amount} in {wedge}—no bother at all.",
+    "Turned instrument #{mail_id} into {amount} {wedge} at {target_node_id} as asked, {boss}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't get to {target_node_id} to cash instrument #{mail_id}, {boss}.",
+    "Wasn't at {target_node_id} when I went to put instrument #{mail_id} through."
+  ],
+  "OUTSIDE_HOURS": [
+    "Got over to {target_node_id} with instrument #{mail_id}, {boss}, but {shut}.",
+    "Was {waiting} outside {target_node_id} to cash instrument #{mail_id}, {boss}, but {shut} before the counter opened."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Took instrument #{mail_id} to {target_node_id}, {boss}, but couldn't cash it out—either it wasn't ready to claim or the till was short of {wedge}.",
+    "No joy cashing instrument #{mail_id} at {target_node_id}—came up short on {wedge} or the slip wasn't valid."
+  ]
+}

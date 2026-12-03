@@ -1,0 +1,55 @@
+{
+  "id": "germanic",
+  "name": "Germanic Accent",
+  "replacements": {
+    "boss": [
+      "boss",
+      "chief",
+      "friend"
+    ],
+    "wedge": [
+      "cash",
+      "money",
+      "funds",
+      "marks"
+    ],
+    "done": [
+      "completed",
+      "taken care of",
+      "sorted out",
+      "done"
+    ],
+    "shut": [
+      "closed",
+      "locked up",
+      "shut for the evening"
+    ],
+    "tired": [
+      "worn out",
+      "exhausted",
+      "tired"
+    ],
+    "waiting": [
+      "waiting around",
+      "holding out",
+      "waiting"
+    ],
+    "night": [
+      "late night",
+      "after dark",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "So,",
+      "Look,",
+      "Well,"
+    ],
+    "closers": [
+      "everything is in order.",
+      "no issue.",
+      "just as you instructed."
+    ]
+  }
+}

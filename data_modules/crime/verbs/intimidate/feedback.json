@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "verb_token": "INTIMIDATE",
+    "flavour_overlay": "crime"
+  },
+  "SUCCESS": [
+    "Put the screws on {counterparty_id} over at {target_node_id}—made sure the message landed. All {done}, {boss}.",
+    "Leaned hard on {counterparty_id} at {target_node_id} without leaving loose ends—no bother at all.",
+    "Read {counterparty_id} the riot act at {target_node_id} as asked, {boss}."
+  ],
+  "INVALID_TARGET": [
+    "Went over to {target_node_id} to lean on {counterparty_id}, {boss}, but couldn't line up with them there.",
+    "Couldn't get to {target_node_id} or {counterparty_id} wasn't in place when I made the move."
+  ],
+  "OUTSIDE_HOURS": [
+    "Turned up at {target_node_id} to put pressure on {counterparty_id}, {boss}, but {shut}.",
+    "Was {waiting} around {target_node_id} for {counterparty_id}, {boss}, but {shut} before I could corner them."
+  ],
+  "PERMISSION_DENIED": [
+    "Tried to lean on {counterparty_id} at {target_node_id}, {boss}, but couldn't get past the door or get a clear shot at them.",
+    "{counterparty_id} backed behind heavy cover at {target_node_id}—couldn't press it home, {boss}."
+  ]
+}
