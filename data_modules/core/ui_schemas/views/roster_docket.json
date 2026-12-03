@@ -23,20 +23,6 @@
       ]
     },
     {
-      "id": "org_hierarchy_section",
-      "header_token": "UI_ORG_HIERARCHY_HDR",
-      "color": "body",
-      "rows": [
-        {
-          "id": "personnel_hierarchy_nav",
-          "type": "HIERARCHY_NAVIGATOR",
-          "field": "org_hierarchy_tree",
-          "item_signal": "item_selected",
-          "action_signal": "action_clicked"
-        }
-      ]
-    },
-    {
       "id": "operative_list_section",
       "header_token": "UI_HDR_ACTIVE_OPERATIVES",
       "color": "body",

@@ -281,9 +281,16 @@ static func populate_core_system_labels(custom_labels_path: String = "") -> void
 		assert(MANIFEST_MANAGER.has_module("db_labels"), "FATAL: [DBManager] Scenario manifest missing required 'db_labels' module entry.")
 		labels_file_path = MANIFEST_MANAGER.get_module_path("db_labels").strip_edges()
 
-	var label_paths: Array[String] = [labels_file_path]
 	var labels_filename: String = labels_file_path.get_file()
 	var data_modules_root: String = labels_file_path.get_base_dir().get_base_dir().get_base_dir()
+	var core_labels_path: String = data_modules_root.path_join("core").path_join("localization").path_join(labels_filename)
+
+	var label_paths: Array[String] = []
+	if FileAccess.file_exists(core_labels_path):
+		label_paths.append(core_labels_path)
+	if not label_paths.has(labels_file_path):
+		label_paths.append(labels_file_path)
+
 	var flavour_candidates: Array[String] = MANIFEST_MANAGER.get_active_flavours()
 	var manifest_flavours: Variant = MANIFEST_MANAGER.get_manifest().get("active_flavours", [])
 	if manifest_flavours is Array:

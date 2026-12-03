@@ -623,7 +623,7 @@ static func _build_behavioral_tags_comparison(ocean_rules: Dictionary, sim_day: 
 					cohort_f_denom[c_idx] += cnt
 				break
 
-	# Active tag rows joined with resident age & sex
+	# Active behavioral/clinical tag rows joined with resident age & sex (explicitly scoped to BEHAVIORAL_TAG)
 	var tag_detail_rows: Array = DB_MANAGER.query_rows("""
 		SELECT
 			l.code AS tag_code,
@@ -634,7 +634,9 @@ static func _build_behavioral_tags_comparison(ocean_rules: Dictionary, sim_day: 
 		JOIN system_labels l ON t.tag_label_id = l.label_id
 		JOIN residents r ON t.resident_id = r.resident_id
 		JOIN system_labels lg ON r.gender_id = lg.label_id
-		WHERE t.valid_to IS NULL AND r.dod IS NULL;
+		WHERE t.valid_to IS NULL
+		  AND r.dod IS NULL
+		  AND l.domain = 'BEHAVIORAL_TAG';
 	""" % sim_day)
 
 	var tag_stats: Dictionary = {}

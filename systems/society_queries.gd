@@ -811,6 +811,70 @@ static func get_resident_profile(resident_id: int, current_sim_day: int = 0) -> 
 	var rows: Array = DBManager.query_rows(sql)
 	return rows[0] if not rows.is_empty() else {}
 
+## Returns active persisted OCEAN personality trait flags for a resident (explicitly scoped to PERSONALITY_TRAIT)
+static func get_resident_personality_traits(resident_id: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if resident_id <= 0:
+		return result
+
+	var rows: Array = DBManager.query_rows("""
+		SELECT
+			rbt.resident_id,
+			l.domain AS label_domain,
+			l.code AS trait_code,
+			rbt.severity,
+			rbt.is_diagnosed
+		FROM resident_behavioral_tags rbt
+		JOIN system_labels l ON rbt.tag_label_id = l.label_id
+		WHERE rbt.resident_id = %d
+		  AND rbt.valid_to IS NULL
+		  AND l.domain = 'PERSONALITY_TRAIT'
+		ORDER BY rbt.severity DESC, l.code ASC;
+	""" % resident_id)
+
+	for row in rows:
+		if row is Dictionary:
+			result.append(row)
+	return result
+
+## Batch-returns active persisted OCEAN personality trait flags keyed by resident_id (explicitly scoped to PERSONALITY_TRAIT)
+static func get_residents_personality_traits_batch(resident_ids: Array) -> Dictionary:
+	var grouped: Dictionary = {}
+	var id_strings: Array[String] = []
+	var seen: Dictionary = {}
+
+	for raw_id in resident_ids:
+		var r_id: int = int(raw_id)
+		if r_id > 0 and not seen.has(r_id):
+			seen[r_id] = true
+			id_strings.append(str(r_id))
+			grouped[r_id] = []
+
+	if id_strings.is_empty():
+		return grouped
+
+	var rows: Array = DBManager.query_rows("""
+		SELECT
+			rbt.resident_id,
+			l.domain AS label_domain,
+			l.code AS trait_code,
+			rbt.severity,
+			rbt.is_diagnosed
+		FROM resident_behavioral_tags rbt
+		JOIN system_labels l ON rbt.tag_label_id = l.label_id
+		WHERE rbt.resident_id IN (%s)
+		  AND rbt.valid_to IS NULL
+		  AND l.domain = 'PERSONALITY_TRAIT'
+		ORDER BY rbt.resident_id ASC, rbt.severity DESC, l.code ASC;
+	""" % ", ".join(id_strings))
+
+	for row in rows:
+		if row is Dictionary:
+			var r_id: int = int(row.get("resident_id", 0))
+			if grouped.has(r_id):
+				grouped[r_id].append(row)
+	return grouped
+
 ## Binds secondary crew enterprise contracts and activates agent flags in batch
 static func bind_crew_contracts_and_activate(bindings: Array) -> bool:
 	if bindings.is_empty():

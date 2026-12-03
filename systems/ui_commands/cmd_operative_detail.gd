@@ -5,6 +5,7 @@ const SocietyQueriesScript = preload("res://systems/society_queries.gd")
 const CmdOpenResidentialDocketScript = preload("res://systems/ui_commands/cmd_open_residential_docket.gd")
 const CalendarHelperScript = preload("res://systems/calendar_helper.gd")
 const _OrgRecordLedger = preload("res://systems/economy/org_record_ledger.gd")
+const _PersonalityImpressionPresenter = preload("res://systems/multilayer_info_loop/personality_impression_presenter.gd")
 
 ## Opens the operational dossier for a crew operative, or the home residential docket for a street contact
 static func execute(payload: Dictionary, view_host: ViewHost, _context_refs: Dictionary = {}) -> void:
@@ -112,6 +113,20 @@ static func execute(payload: Dictionary, view_host: ViewHost, _context_refs: Dic
 			if qty > 0.0:
 				inv_lines.append("%s: %.2f" % [key_str, qty])
 
+		var org_id: String = str(ws.get("operations", {}).get("crew_org_id", "ORG:CREW_ENTERPRISE")).strip_edges()
+		var ocean_rules: Dictionary = ScenarioManifestManager.load_module("ocean_personality") if ScenarioManifestManager.has_module("ocean_personality") else {}
+		var persisted_traits: Array[Dictionary] = SocietyQueriesScript.get_resident_personality_traits(res_id) if res_id > 0 else []
+		var character_impression: String = _PersonalityImpressionPresenter.build_character_impression(
+			res_id, persisted_traits, 100.0, org_id, ocean_rules
+		)
+		var has_loyalty: bool = crew_record.has("loyalty") and crew_record["loyalty"] != null
+		var loyalty_val: float = float(crew_record.get("loyalty", 0.5))
+		var has_affinity: bool = demo.has("avg_affinity") and demo["avg_affinity"] != null
+		var affinity_val: float = float(demo.get("avg_affinity", 0.5))
+		var standing_display: String = _PersonalityImpressionPresenter.build_standing_display(
+			is_leader, has_loyalty, loyalty_val, has_affinity, affinity_val
+		)
+
 		var family_bible_links: Array[Dictionary] = []
 		if res_id > 0:
 			family_bible_links.append({
@@ -124,10 +139,11 @@ static func execute(payload: Dictionary, view_host: ViewHost, _context_refs: Dic
 		if view_host.get_active_domain() != "OPERATIVE_DOSSIER":
 			SystemLogger.log_error("[CmdOperativeDetail] FAIL_LOUD: ViewHost did not switch to OPERATIVE_DOSSIER.")
 			return
-		var org_id: String = str(ws.get("operations", {}).get("crew_org_id", "ORG:CREW_ENTERPRISE")).strip_edges()
 		view_host.update_active_view_data({
 			"operative_name": op_name,
 			"role_title": role_title,
+			"character_impression": character_impression,
+			"standing_display": standing_display,
 			"job_display": job_display,
 			"shift_display": shift_display,
 			"home_address_display": home_address_display,

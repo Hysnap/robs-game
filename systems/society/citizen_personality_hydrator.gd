@@ -324,6 +324,7 @@ static func populate_cognitive_and_clinical_profile(
 				agility_var_mult = maxf(agility_var_mult, float(effects["agility_variance_multiplier"]))
 
 	traits["behavioral_tags"] = tags
+	traits["personality_flags"] = evaluate_personality_flags(traits, ocean_rules)
 
 	# 4. Mental Agility (Correlated to IQ, shaped by Lifespan Inverted-U & OCEAN, decoupled via config effects)
 	var ag_cfg: Dictionary = cog["mental_agility"]
@@ -381,3 +382,63 @@ static func calculate_role_ocean_multiplier(
 			dot_delta += centered_trait * weight
 
 	return clampf(1.0 + (dot_delta * affinity_scale), min_mult, max_mult)
+
+## Evaluates config-driven OCEAN float cutoffs and returns sparse PERSONALITY_TRAIT flag records
+static func evaluate_personality_flags(
+	traits: Dictionary,
+	ocean_rules: Dictionary
+) -> Array[Dictionary]:
+	assert(ocean_rules.has("baseline_distribution") and ocean_rules["baseline_distribution"] is Dictionary,
+		"FATAL: ocean_rules missing 'baseline_distribution'!")
+	assert(ocean_rules.has("personality_flag_rules") and ocean_rules["personality_flag_rules"] is Dictionary,
+		"FATAL: ocean_rules missing 'personality_flag_rules'!")
+
+	var dist: Dictionary = ocean_rules["baseline_distribution"]
+	var min_bound: float = float(dist["min_bound"])
+	var max_bound: float = float(dist["max_bound"])
+
+	var rules: Dictionary = ocean_rules["personality_flag_rules"]
+	for req_key in ["label_domain", "is_observable_default", "high_cutoff", "low_cutoff", "severity_min", "severity_max", "axis_flags"]:
+		assert(rules.has(req_key), "FATAL: personality_flag_rules missing required key '%s'!" % req_key)
+
+	var label_domain: String = str(rules["label_domain"]).strip_edges()
+	var is_observable: int = int(rules["is_observable_default"])
+	var high_cutoff: float = float(rules["high_cutoff"])
+	var low_cutoff: float = float(rules["low_cutoff"])
+	var sev_min: float = float(rules["severity_min"])
+	var sev_max: float = float(rules["severity_max"])
+	var axis_flags: Dictionary = rules["axis_flags"]
+	assert(high_cutoff > low_cutoff, "FATAL: personality_flag_rules high_cutoff must exceed low_cutoff!")
+
+	var high_span: float = maxf(0.0001, max_bound - high_cutoff)
+	var low_span: float = maxf(0.0001, low_cutoff - min_bound)
+
+	var flags: Array[Dictionary] = []
+	for raw_axis in axis_flags.keys():
+		var axis_key: String = str(raw_axis)
+		assert(traits.has(axis_key), "FATAL: Resident traits missing OCEAN axis '%s' during flag evaluation!" % axis_key)
+		var axis_def = axis_flags[raw_axis]
+		assert(axis_def is Dictionary and axis_def.has("high_code") and axis_def.has("low_code"),
+			"FATAL: personality_flag_rules.axis_flags['%s'] missing high_code/low_code!" % axis_key)
+
+		var val: float = float(traits[axis_key])
+		if val >= high_cutoff:
+			var tail_ratio: float = clampf((val - high_cutoff) / high_span, 0.0, 1.0)
+			flags.append({
+				"domain": label_domain,
+				"code": str(axis_def["high_code"]),
+				"axis": axis_key,
+				"severity": snappedf(lerpf(sev_min, sev_max, tail_ratio), 0.01),
+				"is_diagnosed": is_observable
+			})
+		elif val <= low_cutoff:
+			var tail_ratio: float = clampf((low_cutoff - val) / low_span, 0.0, 1.0)
+			flags.append({
+				"domain": label_domain,
+				"code": str(axis_def["low_code"]),
+				"axis": axis_key,
+				"severity": snappedf(lerpf(sev_min, sev_max, tail_ratio), 0.01),
+				"is_diagnosed": is_observable
+			})
+
+	return flags

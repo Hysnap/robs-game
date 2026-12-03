@@ -62,6 +62,7 @@ static func hydrate_households_and_residents(
 	var profiles_cfg: Dictionary = ocean_rules.get("neurodivergence_and_clinical_profiles", {})
 	for tag_code in profiles_cfg.keys():
 		behavioral_tag_label_ids[str(tag_code)] = DB_MANAGER.get_label_id("BEHAVIORAL_TAG", str(tag_code))
+	var personality_flag_label_ids: Dictionary = _resolve_personality_flag_label_ids(ocean_rules)
 
 	var resident_inserts: Array[String] = []
 	var behavioral_tag_inserts: Array[String] = []
@@ -231,14 +232,11 @@ static func hydrate_households_and_residents(
 				sim_start_day, reason_world_gen_id
 			])
 
-			for tag_entry in ocean_traits.get("behavioral_tags", []):
-				var t_code: String = str(tag_entry["code"])
-				var t_label_id: int = int(behavioral_tag_label_ids[t_code])
-				behavioral_tag_inserts.append("""
-					INSERT INTO resident_behavioral_tags (
-						resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
-					) VALUES (%d, %d, %.2f, 0, %d, NULL, %d);
-				""" % [r_id, t_label_id, float(tag_entry["severity"]), sim_start_day, reason_world_gen_id])
+			_append_resident_tag_inserts(
+				behavioral_tag_inserts, r_id, ocean_traits,
+				behavioral_tag_label_ids, personality_flag_label_ids,
+				sim_start_day, reason_world_gen_id
+			)
 
 		household_members_by_hh[hh_id] = hh_member_records
 
@@ -285,6 +283,7 @@ static func hydrate_households_and_residents(
 		"next_household_id": total_hh + 1,
 		"pass3_start_ms": pass3_start_ms,
 		"behavioral_tag_label_ids": behavioral_tag_label_ids,
+		"personality_flag_label_ids": personality_flag_label_ids,
 		"hh_flush_batch": hh_flush_batch
 	}
 
@@ -333,6 +332,7 @@ static func allocate_roles_and_housing(
 	var next_household_id: int = int(hydration_ctx["next_household_id"])
 	var pass3_start_ms: int = int(hydration_ctx["pass3_start_ms"])
 	var behavioral_tag_label_ids: Dictionary = hydration_ctx["behavioral_tag_label_ids"]
+	var personality_flag_label_ids: Dictionary = hydration_ctx["personality_flag_label_ids"]
 	var hh_flush_batch: int = int(hydration_ctx.get("hh_flush_batch", 250))
 
 	# Build spatial position, capacity, and category ID indexes
@@ -815,14 +815,11 @@ static func allocate_roles_and_housing(
 				avail_week, sim_start_day, reason_world_gen_id
 			])
 
-			for tag_entry in ocean_traits.get("behavioral_tags", []):
-				var t_code: String = str(tag_entry["code"])
-				var t_label_id: int = int(behavioral_tag_label_ids[t_code])
-				influx_tag_inserts.append("""
-					INSERT INTO resident_behavioral_tags (
-						resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
-					) VALUES (%d, %d, %.2f, 0, %d, NULL, %d);
-				""" % [r_id, t_label_id, float(tag_entry["severity"]), sim_start_day, reason_world_gen_id])
+			_append_resident_tag_inserts(
+				influx_tag_inserts, r_id, ocean_traits,
+				behavioral_tag_label_ids, personality_flag_label_ids,
+				sim_start_day, reason_world_gen_id
+			)
 
 			var class_id: int = int(slot["contract_class_id"])
 			var role_id: int = int(slot["role_title_id"])
@@ -1006,14 +1003,11 @@ static func allocate_roles_and_housing(
 				avail_week, sim_start_day, reason_world_gen_id
 			])
 
-			for tag_entry in ocean_traits.get("behavioral_tags", []):
-				var t_code: String = str(tag_entry["code"])
-				var t_label_id: int = int(behavioral_tag_label_ids[t_code])
-				influx_tag_inserts.append("""
-					INSERT INTO resident_behavioral_tags (
-						resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
-					) VALUES (%d, %d, %.2f, 0, %d, NULL, %d);
-				""" % [r_id, t_label_id, float(tag_entry["severity"]), sim_start_day, reason_world_gen_id])
+			_append_resident_tag_inserts(
+				influx_tag_inserts, r_id, ocean_traits,
+				behavioral_tag_label_ids, personality_flag_label_ids,
+				sim_start_day, reason_world_gen_id
+			)
 
 			influx_contract_inserts.append("""
 				INSERT INTO livelihood_contracts (
@@ -1333,6 +1327,52 @@ static func _next_day_for_weekday(base_day: int, target_dow: int) -> int:
 	var current_dow: int = CALENDAR_HELPER.day_of_week(base_day)
 	var delta: int = posmod(target_dow - current_dow, 7)
 	return base_day + delta
+
+static func _resolve_personality_flag_label_ids(ocean_rules: Dictionary) -> Dictionary:
+	assert(ocean_rules.has("personality_flag_rules") and ocean_rules["personality_flag_rules"] is Dictionary,
+		"FATAL: [CitizenDemographicsHydrator] ocean_rules missing 'personality_flag_rules'!")
+	var rules: Dictionary = ocean_rules["personality_flag_rules"]
+	assert(rules.has("label_domain") and rules.has("axis_flags") and rules["axis_flags"] is Dictionary,
+		"FATAL: [CitizenDemographicsHydrator] personality_flag_rules missing 'label_domain' or 'axis_flags'!")
+	var label_domain: String = str(rules["label_domain"]).strip_edges()
+	var axis_flags: Dictionary = rules["axis_flags"]
+	var label_ids: Dictionary = {}
+	for raw_axis in axis_flags.keys():
+		var axis_def: Dictionary = axis_flags[raw_axis]
+		for key_name in ["high_code", "low_code"]:
+			var code: String = str(axis_def[key_name]).strip_edges()
+			var label_id: int = DB_MANAGER.get_label_id(label_domain, code)
+			assert(label_id > 0, "FATAL: [CitizenDemographicsHydrator] Missing system_labels entry for (%s, %s)!" % [label_domain, code])
+			label_ids[code] = label_id
+	return label_ids
+
+static func _append_resident_tag_inserts(
+	target_inserts: Array[String],
+	r_id: int,
+	ocean_traits: Dictionary,
+	behavioral_tag_label_ids: Dictionary,
+	personality_flag_label_ids: Dictionary,
+	sim_start_day: int,
+	reason_world_gen_id: int
+) -> void:
+	for tag_entry in ocean_traits.get("behavioral_tags", []):
+		var t_code: String = str(tag_entry["code"])
+		var t_label_id: int = int(behavioral_tag_label_ids[t_code])
+		target_inserts.append("""
+			INSERT INTO resident_behavioral_tags (
+				resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
+			) VALUES (%d, %d, %.2f, 0, %d, NULL, %d);
+		""" % [r_id, t_label_id, float(tag_entry["severity"]), sim_start_day, reason_world_gen_id])
+
+	for flag_entry in ocean_traits.get("personality_flags", []):
+		var p_code: String = str(flag_entry["code"])
+		var p_label_id: int = int(personality_flag_label_ids[p_code])
+		var is_obs: int = int(flag_entry["is_diagnosed"])
+		target_inserts.append("""
+			INSERT INTO resident_behavioral_tags (
+				resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
+			) VALUES (%d, %d, %.2f, %d, %d, NULL, %d);
+		""" % [r_id, p_label_id, float(flag_entry["severity"]), is_obs, sim_start_day, reason_world_gen_id])
 
 static func _flush_stage1_batches(
 	resident_inserts: Array[String],

@@ -339,7 +339,9 @@ static func _process_idiosyncratic_detail_actors(
 			FROM resident_behavioral_tags t
 			JOIN system_labels l ON t.tag_label_id = l.label_id
 			JOIN residents r ON t.resident_id = r.resident_id
-			WHERE t.valid_to IS NULL AND r.dod IS NULL
+			WHERE t.valid_to IS NULL
+			  AND r.dod IS NULL
+			  AND l.domain = 'BEHAVIORAL_TAG'
 			ORDER BY t.resident_id ASC;
 		""")
 		for row in tag_rows:

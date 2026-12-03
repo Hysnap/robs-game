@@ -838,6 +838,16 @@ static func _resolve_birth(current_sim_day: int, payload: Dictionary) -> bool:
 						resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
 					) VALUES (%d, %d, %.2f, 0, %d, NULL, %d);
 				""" % [child_id, t_label_id, float(tag_entry["severity"]), current_sim_day, birth_reason_id])
+			for flag_entry in child_traits.get("personality_flags", []):
+				var p_domain: String = str(flag_entry["domain"]).strip_edges()
+				var p_code: String = str(flag_entry["code"]).strip_edges()
+				var p_label_id: int = _DBManager.get_label_id(p_domain, p_code)
+				assert(p_label_id > 0, "FATAL: [LifeCycleProcessor] Missing system_labels entry for (%s, %s)!" % [p_domain, p_code])
+				post_stmts.append("""
+					INSERT INTO resident_behavioral_tags (
+						resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
+					) VALUES (%d, %d, %.2f, %d, %d, NULL, %d);
+				""" % [child_id, p_label_id, float(flag_entry["severity"]), int(flag_entry["is_diagnosed"]), current_sim_day, birth_reason_id])
 		if not post_stmts.is_empty():
 			_DBManager.execute_batch(post_stmts)
 	return true

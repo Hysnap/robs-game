@@ -35,6 +35,37 @@
     "min_bound": 0.05,
     "max_bound": 0.95
   },
+  "personality_flag_rules": {
+    "label_domain": "PERSONALITY_TRAIT",
+    "is_observable_default": 1,
+    "high_cutoff": 0.78,
+    "low_cutoff": 0.22,
+    "strong_excess_threshold": 0.08,
+    "severity_min": 0.15,
+    "severity_max": 0.98,
+    "axis_flags": {
+      "openness": {
+        "high_code": "OCEAN_OPEN_HIGH",
+        "low_code": "OCEAN_OPEN_LOW"
+      },
+      "conscientiousness": {
+        "high_code": "OCEAN_CONSC_HIGH",
+        "low_code": "OCEAN_CONSC_LOW"
+      },
+      "extraversion": {
+        "high_code": "OCEAN_EXTRA_HIGH",
+        "low_code": "OCEAN_EXTRA_LOW"
+      },
+      "agreeableness": {
+        "high_code": "OCEAN_AGREE_HIGH",
+        "low_code": "OCEAN_AGREE_LOW"
+      },
+      "neuroticism": {
+        "high_code": "OCEAN_NEURO_HIGH",
+        "low_code": "OCEAN_NEURO_LOW"
+      }
+    }
+  },
   "heritability": {
     "parental_midpoint_weight": 0.5,
     "individual_variance_weight": 0.5,
