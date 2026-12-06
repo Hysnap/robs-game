@@ -18,7 +18,7 @@
       ]
     }
   },
-  "replace_modules": {
+  "modules": {
     "archetypes": "res://data_modules/uk_1870_1914/spatial/districts/archetypes.json",
     "building_classes": "res://data_modules/uk_1870_1914/spatial/society/building_classes.json",
     "city_configuration": "res://resources/city/default_european_city.tres",

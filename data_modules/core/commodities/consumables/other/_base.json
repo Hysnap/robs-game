@@ -1,15 +1,19 @@
 {
-  "_meta": {
-    "tier": 2,
-    "scope": "CAT_OTHER_SUNDRIES",
-    "description": "Ancillary consumable accessories, paper goods, filters, and matches."
-  },
-  "category": "CONSUMABLE",
-  "unit_type": "PIECE",
-  "can_be_stored": true,
-  "storage_footprint_per_unit": 0.0001,
-  "decay_properties": {
-    "shelf_life_ticks": 520,
-    "rot_rate_per_tick": 0.0
-  }
+	"_meta": {
+		"tier": 2,
+		"scope": "CAT_OTHER_SUNDRIES",
+		"description": "Ancillary consumable accessories, paper goods, filters, and matches, with standard bulk pricing basis."
+	},
+	"category": "CONSUMABLE",
+	"unit_type": "PIECE",
+	"pricing_basis": {
+		"quantity": 100,
+		"unit": "PIECE"
+	},
+	"can_be_stored": true,
+	"storage_footprint_per_unit": 0.0001,
+	"decay_properties": {
+		"shelf_life_ticks": 520,
+		"rot_rate_per_tick": 0.0
+	}
 }

@@ -4,6 +4,10 @@ extends RefCounted
 
 const BUSINESS_RULES_PATH := "res://data_modules/core/business_rules.cfg"
 const DATA_MODULES_ROOT := "res://data_modules/"
+const ERA_MANIFEST_FILENAME := "era_manifest.json"
+const FLAVOUR_MANIFEST_FILENAME := "flavour_manifest.json"
+const ERA_RULES_FILENAME := "era_rules.cfg"
+const FLAVOUR_RULES_FILENAME := "flavour_rules.cfg"
 const VALID_MEMORY_TIERS: Array[String] = ["FINE_IN_MEMORY", "ACTIVE_KEY_ONLY", "SQLITE_BACKGROUND"]
 const OVERRIDABLE_MANIFEST_KEYS: Array[String] = [
 	"jurisdiction",
@@ -15,21 +19,114 @@ const OVERRIDABLE_MANIFEST_KEYS: Array[String] = [
 static var _cached_manifest: Dictionary = {}
 static var _cached_modules: Dictionary = {} # "module_key" -> parsed Dictionary
 static var _active_manifest_path: String = ""
-static var _active_flavours: Array[String] = []
+static var _active_era: String = ""
+static var _active_flavour: String = ""
+static var _active_flavours: Array[String] = [] # Canonical ordered non-core chain: [era, flavour]
 static var _flavour_overlays: Dictionary = {} # "module_key" -> Array[String] of overlay paths
 static var _cached_business_rules: ConfigFile = null
 static var _cached_memory_priorities: Dictionary = {}
 
-## Sets active flavour slugs (e.g. ["uk_1970_2000", "crime"]) and invalidates cached manifest/modules so overlays apply
+static func _resolve_default_layer(key: String) -> String:
+	assert(FileAccess.file_exists(BUSINESS_RULES_PATH),
+		"FATAL: [ScenarioManifestManager] business_rules.cfg missing at: %s" % BUSINESS_RULES_PATH)
+	var cfg := ConfigFile.new()
+	var err: int = cfg.load(BUSINESS_RULES_PATH)
+	assert(err == OK,
+		"FATAL: [ScenarioManifestManager] Failed to parse %s (Error code: %d)" % [BUSINESS_RULES_PATH, err])
+	var raw_val: String = str(cfg.get_value("society", key, "")).strip_edges().to_lower()
+	if raw_val == "core":
+		return ""
+	return raw_val
+
+## Explicitly sets the active era (optional; empty = default_era from business_rules.cfg or CORE) and flavour (optional) in strict core -> era -> flavour order
+static func set_active_layers(era_slug: String = "", flavour_slug: String = "") -> void:
+	var norm_era: String = era_slug.strip_edges().to_lower()
+	var norm_flavour: String = flavour_slug.strip_edges().to_lower()
+	if norm_era == "core":
+		norm_era = ""
+	if norm_flavour == "core":
+		norm_flavour = ""
+	if norm_era.is_empty():
+		norm_era = _resolve_default_layer("default_era")
+	if norm_flavour.is_empty():
+		norm_flavour = _resolve_default_layer("default_flavour")
+
+	if not norm_era.is_empty():
+		var era_dir: String = DATA_MODULES_ROOT.path_join(norm_era)
+		assert(DirAccess.dir_exists_absolute(era_dir),
+			"FATAL: [ScenarioManifestManager] Active era directory does not exist on disk: %s" % era_dir)
+		var era_manifest: String = era_dir.path_join(ERA_MANIFEST_FILENAME)
+		assert(FileAccess.file_exists(era_manifest),
+			"FATAL: [ScenarioManifestManager] Active era '%s' missing mandatory %s at: %s" % [
+				norm_era, ERA_MANIFEST_FILENAME, era_manifest
+			])
+
+	if not norm_flavour.is_empty():
+		var flavour_dir: String = DATA_MODULES_ROOT.path_join(norm_flavour)
+		assert(DirAccess.dir_exists_absolute(flavour_dir),
+			"FATAL: [ScenarioManifestManager] Active flavour directory does not exist on disk: %s" % flavour_dir)
+		var flavour_manifest: String = flavour_dir.path_join(FLAVOUR_MANIFEST_FILENAME)
+		assert(FileAccess.file_exists(flavour_manifest),
+			"FATAL: [ScenarioManifestManager] Active flavour '%s' missing mandatory %s at: %s" % [
+				norm_flavour, FLAVOUR_MANIFEST_FILENAME, flavour_manifest
+			])
+
+	assert(norm_era.is_empty() or norm_era != norm_flavour,
+		"FATAL: [ScenarioManifestManager] Era and flavour cannot share the same slug: '%s'." % norm_era)
+
+	var ordered: Array[String] = []
+	if not norm_era.is_empty():
+		ordered.append(norm_era)
+	if not norm_flavour.is_empty():
+		ordered.append(norm_flavour)
+
+	if norm_era == _active_era and norm_flavour == _active_flavour and not _cached_manifest.is_empty():
+		return
+
+	_active_era = norm_era
+	_active_flavour = norm_flavour
+	_active_flavours = ordered
+	_invalidate_runtime_caches()
+
+## Sets active non-core module slugs (at most 1 era + 1 flavour), classifies them by manifest file, and locks core -> era -> flavour order
 static func set_active_flavours(flavours: Array) -> void:
-	var normalized: Array[String] = []
+	var resolved_era: String = ""
+	var resolved_flavour: String = ""
+	var seen: Array[String] = []
+
 	for raw_f in flavours:
 		var slug: String = str(raw_f).strip_edges().to_lower()
-		if not slug.is_empty() and slug != "core" and not normalized.has(slug):
-			normalized.append(slug)
-	if normalized == _active_flavours and not _cached_manifest.is_empty():
-		return
-	_active_flavours = normalized
+		if slug.is_empty() or slug == "core" or seen.has(slug):
+			continue
+		seen.append(slug)
+
+		var mod_dir: String = DATA_MODULES_ROOT.path_join(slug)
+		assert(DirAccess.dir_exists_absolute(mod_dir),
+			"FATAL: [ScenarioManifestManager] Active module directory does not exist on disk: %s" % mod_dir)
+
+		var has_era_manifest: bool = FileAccess.file_exists(mod_dir.path_join(ERA_MANIFEST_FILENAME))
+		var has_flavour_manifest: bool = FileAccess.file_exists(mod_dir.path_join(FLAVOUR_MANIFEST_FILENAME))
+		assert(has_era_manifest != has_flavour_manifest,
+			"FATAL: [ScenarioManifestManager] Module '%s' must declare exactly one of '%s' or '%s' in: %s" % [
+				slug, ERA_MANIFEST_FILENAME, FLAVOUR_MANIFEST_FILENAME, mod_dir
+			])
+
+		if has_era_manifest:
+			assert(resolved_era.is_empty(),
+				"FATAL: [ScenarioManifestManager] Multiple eras supplied ('%s' and '%s'). At most 1 era may be active." % [
+					resolved_era, slug
+				])
+			resolved_era = slug
+		else:
+			assert(resolved_flavour.is_empty(),
+				"FATAL: [ScenarioManifestManager] Multiple flavours supplied ('%s' and '%s'). At most 1 flavour may be active." % [
+					resolved_flavour, slug
+				])
+			resolved_flavour = slug
+
+	set_active_layers(resolved_era, resolved_flavour)
+
+static func _invalidate_runtime_caches() -> void:
 	_active_manifest_path = ""
 	_cached_manifest.clear()
 	_cached_modules.clear()
@@ -39,18 +136,25 @@ static func set_active_flavours(flavours: Array) -> void:
 	if DBManager.is_database_open():
 		DBManager.populate_core_system_labels()
 
+static func get_active_era() -> String:
+	return _active_era
+
+static func get_active_flavour() -> String:
+	return _active_flavour
+
 static func get_active_flavours() -> Array[String]:
 	return _active_flavours.duplicate()
 
-## Returns the ordered module chain: ["core"] followed by active flavour slugs in mount order
+## Returns the ordered module chain: ["core"] followed by active era (if any) and active flavour (if any)
 static func get_active_module_chain() -> Array[String]:
 	var chain: Array[String] = ["core"]
-	for slug in _active_flavours:
-		if not slug.is_empty() and slug != "core" and not chain.has(slug):
-			chain.append(slug)
+	if not _active_era.is_empty():
+		chain.append(_active_era)
+	if not _active_flavour.is_empty():
+		chain.append(_active_flavour)
 	return chain
 
-## Resolves all existing paths for a module-relative subpath across ["core"] + _active_flavours in mount order
+## Resolves all existing paths for a module-relative subpath across ["core"] + era + flavour in mount order
 static func resolve_layered_paths(relative_subpath: String, require_core: bool = false) -> Array[String]:
 	var clean_rel: String = relative_subpath.strip_edges()
 	while clean_rel.begins_with("/"):
@@ -67,7 +171,7 @@ static func resolve_layered_paths(relative_subpath: String, require_core: bool =
 			resolved.append(candidate)
 	return resolved
 
-## Loads core business_rules.cfg and overlays any active flavour business_rules.cfg files in locked flavour order
+## Loads core business_rules.cfg and overlays era_rules.cfg then flavour_rules.cfg in strict core -> era -> flavour order
 static func get_business_rules_config() -> ConfigFile:
 	if _cached_business_rules != null:
 		return _cached_business_rules
@@ -77,21 +181,25 @@ static func get_business_rules_config() -> ConfigFile:
 	var err: int = merged.load(BUSINESS_RULES_PATH)
 	assert(err == OK, "FATAL: Failed to parse %s (Error code: %d)" % [BUSINESS_RULES_PATH, err])
 
-	for flavour_slug in _active_flavours:
-		var flavour_cfg_path: String = "%s%s/business_rules.cfg" % [DATA_MODULES_ROOT, flavour_slug]
-		if not FileAccess.file_exists(flavour_cfg_path):
-			continue
-		var overlay := ConfigFile.new()
-		var f_err: int = overlay.load(flavour_cfg_path)
-		assert(f_err == OK, "FATAL: Failed to parse flavour business_rules.cfg at %s (Error code: %d)" % [flavour_cfg_path, f_err])
-		for section in overlay.get_sections():
-			for key in overlay.get_section_keys(section):
-				merged.set_value(section, key, overlay.get_value(section, key))
+	if not _active_era.is_empty():
+		_merge_rules_overlay(merged, DATA_MODULES_ROOT.path_join(_active_era).path_join(ERA_RULES_FILENAME))
+	if not _active_flavour.is_empty():
+		_merge_rules_overlay(merged, DATA_MODULES_ROOT.path_join(_active_flavour).path_join(FLAVOUR_RULES_FILENAME))
 
 	_cached_business_rules = merged
 	return _cached_business_rules
 
-## Returns the validated [memory_priorities] map across core + active flavours
+static func _merge_rules_overlay(merged: ConfigFile, cfg_path: String) -> void:
+	if not FileAccess.file_exists(cfg_path):
+		return
+	var overlay := ConfigFile.new()
+	var err: int = overlay.load(cfg_path)
+	assert(err == OK, "FATAL: Failed to parse rules overlay at %s (Error code: %d)" % [cfg_path, err])
+	for section in overlay.get_sections():
+		for key in overlay.get_section_keys(section):
+			merged.set_value(section, key, overlay.get_value(section, key))
+
+## Returns the validated [memory_priorities] map across core -> era -> flavour
 static func get_memory_priorities() -> Dictionary:
 	if not _cached_memory_priorities.is_empty():
 		return _cached_memory_priorities.duplicate()
@@ -121,21 +229,21 @@ static func get_memory_priority(domain: String) -> String:
 		"FATAL: [ScenarioManifestManager] Unconfigured memory priority domain '%s' in [memory_priorities]." % norm_domain)
 	return str(priorities[norm_domain])
 
-## Resolves the scenario manifest path from layered business_rules.cfg
+## Resolves the scenario manifest path from layered rules config
 static func get_manifest_path() -> String:
 	if not _active_manifest_path.is_empty():
 		return _active_manifest_path
 
 	var config: ConfigFile = get_business_rules_config()
 	var path: String = str(config.get_value("society", "manifest_path", "")).strip_edges()
-	assert(not path.is_empty(), "FATAL: Section [society] 'manifest_path' is missing or empty in layered business_rules.cfg")
-	assert(FileAccess.file_exists(path), "FATAL: Scenario manifest file declared in business_rules.cfg does not exist: %s" % path)
+	assert(not path.is_empty(), "FATAL: Section [society] 'manifest_path' is missing or empty in layered rules config")
+	assert(FileAccess.file_exists(path), "FATAL: Scenario manifest file declared in rules config does not exist: %s" % path)
 
 	_active_manifest_path = path
 	SystemLogger.log_info("[ScenarioManifestManager] Active manifest resolved: %s" % path)
 	return _active_manifest_path
 
-## Parses and caches the root scenario manifest JSON, applying flavour replacements, overlays, and manifest_overrides
+## Parses and caches the root scenario manifest JSON, applying era_manifest.json then flavour_manifest.json
 static func get_manifest() -> Dictionary:
 	if not _cached_manifest.is_empty():
 		return _cached_manifest
@@ -154,66 +262,71 @@ static func get_manifest() -> Dictionary:
 		var base_exists: bool = FileAccess.file_exists(base_path) or DirAccess.dir_exists_absolute(base_path)
 		assert(base_exists, "FATAL: Module '%s' declared in %s does not exist on disk: %s" % [base_key, manifest_path, base_path])
 
-	for flavour_slug in _active_flavours:
-		var flavour_dir: String = "%s%s" % [DATA_MODULES_ROOT, flavour_slug]
-		assert(DirAccess.dir_exists_absolute(flavour_dir),
-			"FATAL: Active flavour directory does not exist on disk: %s" % flavour_dir)
-		var flavour_manifest_path: String = "%s/flavour_manifest.json" % flavour_dir
-		assert(FileAccess.file_exists(flavour_manifest_path),
-			"FATAL: Active flavour '%s' missing mandatory flavour_manifest.json at: %s" % [flavour_slug, flavour_manifest_path])
-		var flavour_data: Dictionary = load_json_file(flavour_manifest_path)
-
-		var has_replace: bool = flavour_data.has("replace_modules")
-		var has_additive: bool = flavour_data.has("modules")
-		var has_overrides: bool = flavour_data.has("manifest_overrides")
-		assert(has_replace or has_additive or has_overrides,
-			"FATAL: Flavour manifest must define 'replace_modules', 'modules', or 'manifest_overrides': %s" % flavour_manifest_path)
-
-		if has_overrides:
-			assert(flavour_data["manifest_overrides"] is Dictionary,
-				"FATAL: 'manifest_overrides' must be a Dictionary in %s" % flavour_manifest_path)
-			var overrides: Dictionary = flavour_data["manifest_overrides"]
-			for o_key in overrides.keys():
-				assert(OVERRIDABLE_MANIFEST_KEYS.has(o_key),
-					"FATAL: Unsupported manifest_overrides key '%s' in %s. Allowed: %s" % [
-						o_key, flavour_manifest_path, str(OVERRIDABLE_MANIFEST_KEYS)
-					])
-				var o_val = overrides[o_key]
-				parsed[o_key] = o_val.duplicate(true) if (o_val is Dictionary or o_val is Array) else o_val
-
-		if has_replace:
-			assert(flavour_data["replace_modules"] is Dictionary,
-				"FATAL: 'replace_modules' must be a Dictionary in %s" % flavour_manifest_path)
-			var r_modules: Dictionary = flavour_data["replace_modules"]
-			for mod_key in r_modules.keys():
-				var mod_path: String = str(r_modules[mod_key]).strip_edges()
-				assert(not mod_path.is_empty(), "FATAL: Empty replace_modules path for '%s' in %s" % [mod_key, flavour_manifest_path])
-				var r_exists: bool = FileAccess.file_exists(mod_path) or DirAccess.dir_exists_absolute(mod_path)
-				assert(r_exists, "FATAL: replace_modules '%s' declared in %s not found on disk: %s" % [mod_key, flavour_manifest_path, mod_path])
-				modules[mod_key] = mod_path
-				_flavour_overlays.erase(mod_key)
-
-		if has_additive:
-			assert(flavour_data["modules"] is Dictionary,
-				"FATAL: 'modules' must be a Dictionary in %s" % flavour_manifest_path)
-			var f_modules: Dictionary = flavour_data["modules"]
-			for mod_key in f_modules.keys():
-				var mod_path: String = str(f_modules[mod_key]).strip_edges()
-				assert(not mod_path.is_empty(), "FATAL: Empty module path for '%s' in %s" % [mod_key, flavour_manifest_path])
-				var f_exists: bool = FileAccess.file_exists(mod_path) or DirAccess.dir_exists_absolute(mod_path)
-				assert(f_exists, "FATAL: Module '%s' declared in %s not found on disk: %s" % [mod_key, flavour_manifest_path, mod_path])
-				if not modules.has(mod_key):
-					modules[mod_key] = mod_path
-				else:
-					if not _flavour_overlays.has(mod_key):
-						_flavour_overlays[mod_key] = []
-					_flavour_overlays[mod_key].append(mod_path)
+	if not _active_era.is_empty():
+		_apply_layer_manifest(parsed, modules, _active_era, ERA_MANIFEST_FILENAME)
+	if not _active_flavour.is_empty():
+		_apply_layer_manifest(parsed, modules, _active_flavour, FLAVOUR_MANIFEST_FILENAME)
 
 	_cached_manifest = parsed
-	SystemLogger.log_info("[ScenarioManifestManager] Scenario manifest loaded with %d modules (flavours: %s)." % [
-		modules.size(), str(_active_flavours)
+	SystemLogger.log_info("[ScenarioManifestManager] Scenario manifest loaded with %d modules (era: '%s', flavour: '%s')." % [
+		modules.size(), _active_era if not _active_era.is_empty() else "core", _active_flavour
 	])
 	return _cached_manifest
+
+static func _apply_layer_manifest(parsed: Dictionary, modules: Dictionary, layer_slug: String, manifest_filename: String) -> void:
+	var layer_dir: String = DATA_MODULES_ROOT.path_join(layer_slug)
+	assert(DirAccess.dir_exists_absolute(layer_dir),
+		"FATAL: Active layer directory does not exist on disk: %s" % layer_dir)
+	var layer_manifest_path: String = layer_dir.path_join(manifest_filename)
+	assert(FileAccess.file_exists(layer_manifest_path),
+		"FATAL: Active layer '%s' missing mandatory %s at: %s" % [layer_slug, manifest_filename, layer_manifest_path])
+	var layer_data: Dictionary = load_json_file(layer_manifest_path)
+
+	var has_replace: bool = layer_data.has("replace_modules")
+	var has_additive: bool = layer_data.has("modules")
+	var has_overrides: bool = layer_data.has("manifest_overrides")
+	assert(has_replace or has_additive or has_overrides,
+		"FATAL: Layer manifest must define 'replace_modules', 'modules', or 'manifest_overrides': %s" % layer_manifest_path)
+
+	if has_overrides:
+		assert(layer_data["manifest_overrides"] is Dictionary,
+			"FATAL: 'manifest_overrides' must be a Dictionary in %s" % layer_manifest_path)
+		var overrides: Dictionary = layer_data["manifest_overrides"]
+		for o_key in overrides.keys():
+			assert(OVERRIDABLE_MANIFEST_KEYS.has(o_key),
+				"FATAL: Unsupported manifest_overrides key '%s' in %s. Allowed: %s" % [
+					o_key, layer_manifest_path, str(OVERRIDABLE_MANIFEST_KEYS)
+				])
+			var o_val = overrides[o_key]
+			parsed[o_key] = o_val.duplicate(true) if (o_val is Dictionary or o_val is Array) else o_val
+
+	if has_replace:
+		assert(layer_data["replace_modules"] is Dictionary,
+			"FATAL: 'replace_modules' must be a Dictionary in %s" % layer_manifest_path)
+		var r_modules: Dictionary = layer_data["replace_modules"]
+		for mod_key in r_modules.keys():
+			var mod_path: String = str(r_modules[mod_key]).strip_edges()
+			assert(not mod_path.is_empty(), "FATAL: Empty replace_modules path for '%s' in %s" % [mod_key, layer_manifest_path])
+			var r_exists: bool = FileAccess.file_exists(mod_path) or DirAccess.dir_exists_absolute(mod_path)
+			assert(r_exists, "FATAL: replace_modules '%s' declared in %s not found on disk: %s" % [mod_key, layer_manifest_path, mod_path])
+			modules[mod_key] = mod_path
+			_flavour_overlays.erase(mod_key)
+
+	if has_additive:
+		assert(layer_data["modules"] is Dictionary,
+			"FATAL: 'modules' must be a Dictionary in %s" % layer_manifest_path)
+		var f_modules: Dictionary = layer_data["modules"]
+		for mod_key in f_modules.keys():
+			var mod_path: String = str(f_modules[mod_key]).strip_edges()
+			assert(not mod_path.is_empty(), "FATAL: Empty module path for '%s' in %s" % [mod_key, layer_manifest_path])
+			var f_exists: bool = FileAccess.file_exists(mod_path) or DirAccess.dir_exists_absolute(mod_path)
+			assert(f_exists, "FATAL: Module '%s' declared in %s not found on disk: %s" % [mod_key, layer_manifest_path, mod_path])
+			if not modules.has(mod_key):
+				modules[mod_key] = mod_path
+			else:
+				if not _flavour_overlays.has(mod_key):
+					_flavour_overlays[mod_key] = []
+				_flavour_overlays[mod_key].append(mod_path)
 
 ## Returns the active scenario jurisdiction code (e.g. "NA_GENERIC", "UK_ENG_WALES"), or "" if unset
 static func get_active_jurisdiction() -> String:
@@ -258,7 +371,7 @@ static func is_record_active(record: Dictionary, file_meta: Dictionary, sim_year
 
 	return true
 
-## Checks whether a named module key is registered in the active manifest (or active flavour overlays)
+## Checks whether a named module key is registered in the active manifest (or active overlays)
 static func has_module(module_key: String) -> bool:
 	var manifest: Dictionary = get_manifest()
 	var modules: Dictionary = manifest.get("modules", {})
@@ -277,7 +390,7 @@ static func get_module_path(module_key: String) -> String:
 
 	return path
 
-## Loads and caches a module JSON directly by its registered key, deep-merging any active flavour overlays
+## Loads and caches a module JSON directly by its registered key, deep-merging any active overlays
 static func load_module(module_key: String) -> Dictionary:
 	if _cached_modules.has(module_key):
 		return _cached_modules[module_key]
@@ -333,6 +446,8 @@ static func reset_cache() -> void:
 	_cached_manifest.clear()
 	_cached_modules.clear()
 	_active_manifest_path = ""
+	_active_era = ""
+	_active_flavour = ""
 	_active_flavours.clear()
 	_flavour_overlays.clear()
 	_cached_business_rules = null

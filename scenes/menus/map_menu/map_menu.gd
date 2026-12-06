@@ -12,8 +12,10 @@ const GAME_STATE_SCRIPT = preload("res://systems/game_state.gd")
 
 var _density_profiles: Array[Dictionary] = []
 var _default_density_index: int = 0
-var _selected_flavours: Array[String] = []
-var _flavour_warning_label: Label = null
+var _selected_era: String = ""
+var _selected_flavour: String = ""
+var _era_option: OptionButton = null
+var _flavour_option: OptionButton = null
 
 const DEFAULT_SETTINGS := {
 	"city_name": "New City",
@@ -113,18 +115,20 @@ func _apply_localized_labels() -> void:
 		var hdr := flavour_box.get_node_or_null("FlavourHeaderLabel") as Label
 		if hdr:
 			hdr.text = tr("UI_HDR_FLAVOUR_PACKS")
-		var sub := flavour_box.get_node_or_null("FlavourPromptLabel") as Label
+		var era_lbl := flavour_box.get_node_or_null("HBoxEraSelect/EraPromptLabel") as Label
+		if era_lbl:
+			era_lbl.text = tr("UI_LBL_ERA_PACK")
+		var sub := flavour_box.get_node_or_null("HBoxFlavourSelect/FlavourPromptLabel") as Label
 		if sub:
 			sub.text = tr("UI_LBL_FLAVOUR_PACKS")
-	if _flavour_warning_label:
-		_flavour_warning_label.text = tr("UI_WARN_MULTI_FLAVOUR_UNVERIFIED")
 
 func _build_flavour_pack_selector() -> void:
 	var v := $BackGround/CenterMargin/CardPanel/VBoxControlsContainer
 	if v.has_node("VBoxFlavourPacks"):
 		return
-	var installed: Array[String] = GAME_STATE_SCRIPT.discover_installed_flavours()
-	if installed.is_empty():
+	var installed_eras: Array[String] = GAME_STATE_SCRIPT.discover_installed_eras()
+	var installed_flavours: Array[String] = GAME_STATE_SCRIPT.discover_installed_flavours()
+	if installed_eras.is_empty() and installed_flavours.is_empty():
 		return
 
 	var box := VBoxContainer.new()
@@ -134,42 +138,114 @@ func _build_flavour_pack_selector() -> void:
 	hdr.name = "FlavourHeaderLabel"
 	box.add_child(hdr)
 
+	var era_row := HBoxContainer.new()
+	era_row.name = "HBoxEraSelect"
+	var era_lbl := Label.new()
+	era_lbl.name = "EraPromptLabel"
+	era_row.add_child(era_lbl)
+
+	_era_option = OptionButton.new()
+	_era_option.name = "OptionEraSelect"
+	_era_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_era_option.add_item(tr("UI_ERA_CORE"), 0)
+	_era_option.set_item_metadata(0, "")
+	for i in range(installed_eras.size()):
+		var era_slug: String = installed_eras[i]
+		var token := "UI_ERA_%s" % era_slug.to_upper()
+		var translated := tr(token)
+		_era_option.add_item(translated if translated != token else era_slug.capitalize().replace("_", " "), i + 1)
+		_era_option.set_item_metadata(i + 1, era_slug)
+	_era_option.select(0)
+	_era_option.item_selected.connect(_on_era_selected)
+	era_row.add_child(_era_option)
+	box.add_child(era_row)
+
+	var flavour_row := HBoxContainer.new()
+	flavour_row.name = "HBoxFlavourSelect"
 	var prompt := Label.new()
 	prompt.name = "FlavourPromptLabel"
-	box.add_child(prompt)
+	flavour_row.add_child(prompt)
 
-	var checks_flow := HFlowContainer.new()
-	checks_flow.name = "FlavourCheckFlow"
-	for slug in installed:
-		var cb := CheckBox.new()
-		cb.name = "FlavourCheck_%s" % slug
-		var token := "UI_FLAVOUR_%s" % slug.to_upper()
-		var translated := tr(token)
-		cb.text = translated if translated != token else slug.capitalize().replace("_", " ")
-		cb.toggled.connect(_on_flavour_toggled.bind(slug))
-		checks_flow.add_child(cb)
-	box.add_child(checks_flow)
+	_flavour_option = OptionButton.new()
+	_flavour_option.name = "OptionFlavourSelect"
+	_flavour_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_flavour_option.item_selected.connect(_on_flavour_selected)
+	flavour_row.add_child(_flavour_option)
+	box.add_child(flavour_row)
 
-	_flavour_warning_label = Label.new()
-	_flavour_warning_label.name = "FlavourWarningLabel"
-	_flavour_warning_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_flavour_warning_label.add_theme_color_override("font_color", RETRO_THEME.color_ink_warning)
-	_flavour_warning_label.visible = false
-	box.add_child(_flavour_warning_label)
+	_refresh_flavour_options()
 
 	var gen_row := v.get_node_or_null("Generate_Reload")
 	v.add_child(box)
 	if gen_row != null:
 		v.move_child(box, gen_row.get_index())
 
-func _on_flavour_toggled(pressed: bool, slug: String) -> void:
-	if pressed:
-		if not _selected_flavours.has(slug):
-			_selected_flavours.append(slug)
-	else:
-		_selected_flavours.erase(slug)
-	if _flavour_warning_label:
-		_flavour_warning_label.visible = _selected_flavours.size() > 1
+func _on_era_selected(index: int) -> void:
+	if _era_option == null:
+		return
+	var meta = _era_option.get_item_metadata(index)
+	_selected_era = str(meta) if meta != null else ""
+	_refresh_flavour_options()
+
+func _on_flavour_selected(index: int) -> void:
+	if _flavour_option == null:
+		return
+	var meta = _flavour_option.get_item_metadata(index)
+	_selected_flavour = str(meta) if meta != null else ""
+
+func _refresh_flavour_options() -> void:
+	if _flavour_option == null:
+		return
+	var prev_flavour: String = _selected_flavour
+	_flavour_option.clear()
+	_flavour_option.add_item(tr("UI_FLAVOUR_NONE"), 0)
+	_flavour_option.set_item_metadata(0, "")
+
+	var installed_flavours: Array[String] = GAME_STATE_SCRIPT.discover_installed_flavours()
+	var select_idx: int = 0
+	var next_id: int = 1
+	for slug in installed_flavours:
+		if not _is_flavour_compatible_with_era(slug, _selected_era):
+			continue
+		var token := "UI_FLAVOUR_%s" % slug.to_upper()
+		var translated := tr(token)
+		_flavour_option.add_item(translated if translated != token else slug.capitalize().replace("_", " "), next_id)
+		_flavour_option.set_item_metadata(next_id, slug)
+		if slug == prev_flavour:
+			select_idx = next_id
+		next_id += 1
+
+	_flavour_option.select(select_idx)
+	var chosen_meta = _flavour_option.get_item_metadata(select_idx)
+	_selected_flavour = str(chosen_meta) if chosen_meta != null else ""
+
+func _is_flavour_compatible_with_era(flavour_slug: String, era_slug: String) -> bool:
+	var flavour_manifest_path := "res://data_modules/%s/%s" % [flavour_slug, ScenarioManifestManager.FLAVOUR_MANIFEST_FILENAME]
+	var flavour_data: Dictionary = ScenarioManifestManager.load_json_file(flavour_manifest_path)
+	var active_era_key: String = "core" if era_slug.is_empty() else era_slug
+
+	var compat_eras = flavour_data.get("compatible_eras", [])
+	if compat_eras is Array and not compat_eras.is_empty():
+		var matched := false
+		for raw_e in compat_eras:
+			var e_str := str(raw_e).strip_edges().to_lower()
+			if e_str == "*" or e_str == "all" or e_str == active_era_key:
+				matched = true
+				break
+		if not matched:
+			return false
+
+	var era_year: int = 0
+	var era_jurisdiction: String = ""
+	if not era_slug.is_empty():
+		var era_manifest_path := "res://data_modules/%s/%s" % [era_slug, ScenarioManifestManager.ERA_MANIFEST_FILENAME]
+		var era_data: Dictionary = ScenarioManifestManager.load_json_file(era_manifest_path)
+		var era_overrides: Dictionary = era_data.get("manifest_overrides", {}) if era_data.get("manifest_overrides", null) is Dictionary else {}
+		era_jurisdiction = str(era_overrides.get("jurisdiction", era_data.get("jurisdiction", ""))).strip_edges().to_upper()
+		era_year = int(era_data.get("default_year", era_data.get("valid_from_year", 0)))
+
+	var flavour_meta: Dictionary = flavour_data.get("_meta", {}) if flavour_data.get("_meta", null) is Dictionary else {}
+	return ScenarioManifestManager.is_record_active(flavour_data, flavour_meta, era_year, era_jurisdiction)
 
 func _on_radius_slider_changed(val: float) -> void:
 	if radius_label:
@@ -348,7 +424,12 @@ func build_settings_from_form() -> Dictionary:
 		if meta != null:
 			profile_id = str(meta)
 	settings["residential_density_profile"] = profile_id
-	settings["active_flavours"] = _selected_flavours.duplicate()
+	var active_layers: Array[String] = []
+	if not _selected_era.is_empty():
+		active_layers.append(_selected_era)
+	if not _selected_flavour.is_empty():
+		active_layers.append(_selected_flavour)
+	settings["active_flavours"] = active_layers
 	return settings
 
 func _load_density_profiles_from_archetypes() -> void:

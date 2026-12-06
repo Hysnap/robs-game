@@ -111,7 +111,9 @@ static func _build_and_cache_radial_world(
 
 	var gs := ScenarioManifestManager.get_game_state()
 	assert(gs != null and "world_state" in gs, "FATAL: [TestSocietyFactory] GameState autoload unavailable.")
+	var requested_flavours: Array = ScenarioManifestManager.get_active_flavours()
 	gs.initialize_fresh_state()
+	ScenarioManifestManager.set_active_flavours(requested_flavours)
 
 	DB_MANAGER.close_database()
 	SaveManager.delete_save_slot(baseline_slot)

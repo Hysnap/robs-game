@@ -1,16 +1,20 @@
 {
   "_meta": {
-    "schema_version": "1.0.0",
-    "tier_level": 2,
-    "scope_id": "CORE_CONSUMABLES",
-    "display_scope": "Core -> Consumables",
-    "description": "Establishes baseline properties for the Core -> Consumables commodity scope."
+	"schema_version": "1.0.0",
+	"tier_level": 2,
+	"scope_id": "CORE_CONSUMABLES",
+	"display_scope": "Core -> Consumables",
+	"description": "Establishes baseline properties for the Core -> Consumables commodity scope."
   },
   "category": "CONSUMABLE",
   "unit_type": "UNIT",
+	"pricing_basis": {
+		"quantity": 1,
+		"unit": "UNIT"
+		},
   "decay_properties": {
-    "shelf_life_ticks": 52,
-    "rot_rate_per_tick": 0.01,
-    "degrades_to": "SPOILED_CONSUMABLE"
+	"shelf_life_ticks": 52,
+	"rot_rate_per_tick": 0.01,
+	"degrades_to": "SPOILED_CONSUMABLE"
   }
 }

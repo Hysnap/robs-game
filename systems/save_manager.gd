@@ -165,8 +165,9 @@ static func load_game(slot_id: String) -> bool:
 			continue
 		var fl_dir := "%s%s" % [MANIFEST_MANAGER.DATA_MODULES_ROOT, mod_slug]
 		var fl_manifest := "%s/flavour_manifest.json" % fl_dir
-		if not DirAccess.dir_exists_absolute(fl_dir) or not FileAccess.file_exists(fl_manifest):
-			var fl_err := "[SaveManager] Save '%s' references missing flavour pack '%s' (%s)." % [slot_id, mod_slug, fl_manifest]
+		var era_manifest := "%s/era_manifest.json" % fl_dir
+		if not DirAccess.dir_exists_absolute(fl_dir) or (not FileAccess.file_exists(fl_manifest) and not FileAccess.file_exists(era_manifest)):
+			var fl_err := "[SaveManager] Save '%s' references missing module pack '%s' (expected %s or %s)." % [slot_id, mod_slug, fl_manifest, era_manifest]
 			SystemLogger.log_error(fl_err)
 			push_error(fl_err)
 			return false

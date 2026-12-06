@@ -6,6 +6,7 @@ const FileSystemCrawlerScript = preload("res://systems/file_system_crawler.gd")
 const CommodityManagerScript = preload("res://systems/commodity_manager.gd")
 const ConditionEvaluatorScript = preload("res://systems/condition_evaluator.gd")
 const ImpactCalculatorScript = preload("res://systems/impacts/impact_calculator.gd")
+const ActionPrimitivesScript = preload("res://systems/action_pipeline/action_primitives.gd")
 
 const DATA_MODULES_ROOT := "res://data_modules/"
 
@@ -13,9 +14,13 @@ const DATA_MODULES_ROOT := "res://data_modules/"
 # 1. RUNTIME CAPABILITY & LIVE CATALOG DISCOVERY
 # =====================================================================
 
-## Returns supported step primitives dynamically (including CALL_VERB for macro composition)
+## Returns supported step primitives dynamically from ActionPrimitives (plus CALL_VERB for macro composition)
 static func get_supported_primitives() -> Array[String]:
-	var prims: Array[String] = ["REQUIRE", "MOVE_ACTOR", "TRANSFER_ITEM", "DEDUCT_ITEM", "CREDIT_ITEM", "CALL_VERB"]
+	assert(ActionPrimitivesScript != null, "FATAL: [DevAuthoringValidator] ActionPrimitives unavailable.")
+	var prims: Array[String] = ActionPrimitivesScript.get_registered_primitives()
+	if not prims.has("CALL_VERB"):
+		prims.append("CALL_VERB")
+	assert(not prims.is_empty(), "FATAL: [DevAuthoringValidator] No supported primitives configured.")
 	prims.sort()
 	return prims
 
@@ -39,10 +44,11 @@ static func get_supported_require_domains() -> Array[String]:
 	domains.sort()
 	return domains
 
-## Returns impact calculation models supported by ImpactCalculator
+## Returns impact calculation models directly from ImpactCalculator (Single Source of Truth)
 static func get_supported_calc_models() -> Array[String]:
 	assert(ImpactCalculatorScript != null, "FATAL: [DevAuthoringValidator] ImpactCalculator unavailable.")
-	var models: Array[String] = ["LINEAR_PER_UNIT", "FLAT_DELTA", "EXPONENTIAL", "LOGARITHMIC", "DIMINISHING_RETURNS"]
+	var models: Array[String] = ImpactCalculatorScript.get_supported_models()
+	assert(not models.is_empty(), "FATAL: [DevAuthoringValidator] ImpactCalculator returned no supported models.")
 	models.sort()
 	return models
 

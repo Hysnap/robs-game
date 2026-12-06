@@ -397,6 +397,54 @@
       ]
     }
   },
+  "anchor_controls": {
+    "default_spatial_radius_m": 1500.0,
+    "prefer_same_district": true,
+    "dole_civic_categories": [
+      "LOCAL_GOVERNMENT",
+      "CIVIC",
+      "TOWN_HALL",
+      "COMMUNITY_CENTRE"
+    ],
+    "fallback_establishment_id": 1,
+    "school_categories": [
+      "PRIMARY_SCHOOL",
+      "SECONDARY_SCHOOL",
+      "UNIVERSITY_OR_POLYTECHNIC"
+    ],
+    "category_aliases": {
+      "CHURCH": ["PLACE_OF_WORSHIP", "CHURCH", "COMMUNITY_PARISH"],
+      "PUB": ["LOCAL_PUB", "PUB", "PUBLIC_HOUSE", "SOCIAL_CLUB", "HOSPITALITY"]
+    }
+  },
+  "wealth_bracket_rules": {
+    "initial_wealth_bracket": 2,
+    "recalculation_mode": "RESIDENT_EARNINGS_AND_DEPENDENTS",
+    "dependent_weight": 0.25,
+    "brackets": [
+      {
+        "bracket_id": 1,
+        "min_effective_income": 0.0
+      },
+      {
+        "bracket_id": 2,
+        "min_effective_income": 3.5
+      },
+      {
+        "bracket_id": 3,
+        "min_effective_income": 6.0
+      },
+      {
+        "bracket_id": 4,
+        "min_effective_income": 10.0
+      }
+    ]
+  },
+  "labor_allocation_controls": {
+    "labor_allocation_mode": "RESIDENT_TO_JOB",
+    "consolidate_existing_employers_first": false,
+    "leave_unfilled_slots_vacant": true
+  },
   "civic_schedules": {
     "authority_org_id": "ORG:CIVIC",
     "unemployment_sign_on": {

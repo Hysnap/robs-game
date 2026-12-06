@@ -88,6 +88,7 @@
     "LOCAL_PUB": {
       "display_name": "Public House, Tavern & Gin Palace",
       "sector": "COMMERCIAL",
+      "anchor_types": ["PUB"],
       "is_public_landmark": false,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [
@@ -231,7 +232,7 @@
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
-      "proproetor_ethnicity": "CHINESE",
+      "proprietor_ethnicity": "CHINESE",
       "spawns_in_archetypes": ["commercial", "high_density_low_rise"],
       "default_capacity": 30,
       "customer_travel_distance_m": 2000.0,
@@ -1964,6 +1965,7 @@
     "PLACE_OF_WORSHIP": {
       "display_name": "Parish Church & Nonconformist Chapel",
       "sector": "CIVIC",
+      "anchor_types": ["CHURCH"],
       "footprint_sqm": 1600.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -1994,6 +1996,7 @@
     "PRIMARY_SCHOOL": {
       "display_name": "Board School & Elementary School",
       "sector": "CIVIC",
+      "anchor_types": ["SCHOOL"],
       "footprint_sqm": 1600.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2023,6 +2026,7 @@
     "SECONDARY_SCHOOL": {
       "display_name": "Grammar School & Mechanics' Institute",
       "sector": "CIVIC",
+      "anchor_types": ["SCHOOL"],
       "footprint_sqm": 4800.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2052,6 +2056,7 @@
     "JOBCENTRE": {
       "display_name": "Poor Law Union Workhouse & Relieving Office",
       "sector": "CIVIC",
+      "anchor_types": ["DOLE", "CIVIC"],
       "footprint_sqm": 4800.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2068,6 +2073,7 @@
     "LOCAL_GOVERNMENT": {
       "display_name": "Town Hall & Municipal Corporation",
       "sector": "CIVIC",
+      "anchor_types": ["CIVIC"],
       "footprint_sqm": 40000.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2115,6 +2121,7 @@
     "UNIVERSITY_OR_POLYTECHNIC": {
       "display_name": "University College & Technical Institute",
       "sector": "CIVIC",
+      "anchor_types": ["SCHOOL"],
       "footprint_sqm": 32000.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2254,6 +2261,231 @@
         { "job_id": "COACH_OR_LORRY_DRIVER", "target_count": [50, 120] },
         { "job_id": "MANUAL_WORKS", "target_count": [200, 1800] }
       ]
+    }
+  },
+  "residential_tenants": {
+    "RESIDENTIAL_UNIT": {
+      "display_name": "Residential Tenancy / Living Unit",
+      "tenure_type": "PRIVATE_RENT",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [],
+      "footprint_sqm": 250.0,
+      "default_capacity": 5
+    },
+    "TERRACE": {
+      "display_name": "Terraced House & Artisans' Tenement",
+      "tenure_type": "PRIVATE_RENT",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential"
+      ],
+      "weight": 80,
+      "units_per_building": [4, 12],
+      "footprint_sqm": 1200.0,
+      "default_capacity": 5
+    },
+    "SEMI_DETACHED": {
+      "display_name": "Victorian Villa & Semi-Detached House",
+      "tenure_type": "OWNER_OCCUPIER_MORTGAGE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [
+        "suburban_low_density",
+        "medium_density_victorian_residential"
+      ],
+      "weight": 85,
+      "units_per_building": [2, 2],
+      "footprint_sqm": 400.0,
+      "default_capacity": 6
+    },
+    "FLAT_ABOVE_SHOP": {
+      "display_name": "Rooms Above Shop & Warehouse",
+      "tenure_type": "PRIVATE_COMMERCIAL_LEASE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["commercial", "traditional_market_square"],
+      "weight": 75,
+      "units_per_building": [3, 5],
+      "footprint_sqm": 1600.0,
+      "default_capacity": 4
+    },
+    "CARETAKERS_LOFT": {
+      "display_name": "Works Caretaker's & Gatekeeper's Loft",
+      "tenure_type": "PRIVATE_RENT",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["industrial"],
+      "weight": 100,
+      "units_per_building": [1, 1],
+      "footprint_sqm": 2600.0,
+      "default_capacity": 3
+    },
+    "LARGE_DETACHED": {
+      "display_name": "Large Victorian Townhouse & Mansion",
+      "tenure_type": "OWNER_OCCUPIER_MORTGAGE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["victorian_low_density"],
+      "weight": 100,
+      "units_per_building": [1, 1],
+      "footprint_sqm": 600.0,
+      "default_capacity": 7
+    }
+  },
+  "mixed_use_buildings": {
+    "END_OF_TERRACE_SHOP": {
+      "display_name": "Corner Provision Shop & Terrace Row",
+      "spawns_in_archetypes": [
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential"
+      ],
+      "weight": 20,
+      "footprint_sqm": 1200.0,
+      "floors": [
+        {
+          "level": 0,
+          "sector": "COMMERCIAL",
+          "units": [1, 1]
+        },
+        {
+          "level": 0,
+          "sector": "RESIDENTIAL",
+          "building_class": "TERRACE",
+          "units": [3, 6]
+        },
+        {
+          "level": 1,
+          "sector": "RESIDENTIAL",
+          "building_class": "FLAT_ABOVE_SHOP",
+          "units": [1, 1]
+        }
+      ]
+    },
+    "CORN_MARKET_SHOP_RUN": {
+      "display_name": "High Street Shop Parade & Upper Rooms",
+      "spawns_in_archetypes": ["commercial", "traditional_market_square"],
+      "weight": 25,
+      "footprint_sqm": 1600.0,
+      "floors": [
+        {
+          "level": 0,
+          "sector": "COMMERCIAL",
+          "units": [2, 4]
+        },
+        {
+          "level": 1,
+          "stories_spanned": 2,
+          "sector": "RESIDENTIAL",
+          "building_class": "FLAT_ABOVE_SHOP",
+          "units": [3, 5]
+        }
+      ]
+    }
+  },
+  "tied_accommodations": {
+    "RECTORY": {
+      "display_name": "Parish Vicarage & Rectory",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "CLERGY",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "DEGREE_OR_HIGHER",
+      "require_unmarried": false,
+      "relocates_family": true,
+      "auto_fill_vacant": false,
+      "default_capacity": 5
+    },
+    "CHURCH_CARETAKER_LODGE": {
+      "display_name": "Sexton's & Verger's Lodge",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "CARETAKER",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "NO_FORMAL",
+      "require_unmarried": false,
+      "relocates_family": true,
+      "auto_fill_vacant": false,
+      "default_capacity": 4
+    },
+    "CARETAKER_LODGE": {
+      "display_name": "Caretaker's & Porter's Lodge",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "SCHOOL_CARETAKER",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "NO_FORMAL",
+      "require_unmarried": false,
+      "relocates_family": true,
+      "auto_fill_vacant": false,
+      "default_capacity": 4
+    },
+    "NURSES_QUARTERS": {
+      "display_name": "Infirmary Nurses' Home",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "STUDENT_NURSE",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "NO_FORMAL",
+      "require_unmarried": true,
+      "relocates_family": false,
+      "auto_fill_vacant": false,
+      "default_capacity": 80
+    },
+    "DOCTORS_QUARTERS": {
+      "display_name": "House Surgeons' Quarters",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "HOSPITAL_RESIDENT_DOCTOR",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "DEGREE_OR_HIGHER",
+      "require_unmarried": true,
+      "relocates_family": false,
+      "auto_fill_vacant": false,
+      "default_capacity": 50
+    },
+    "STUDENT_HALLS": {
+      "display_name": "College Halls & Scholars' Chambers",
+      "tenure_type": "STUDENT",
+      "role_title": "HIGHER_ED_STUDENT",
+      "contract_class": "ENCLAVE_STUDENT",
+      "education_required": "A_LEVELS",
+      "require_unmarried": true,
+      "relocates_family": false,
+      "auto_fill_vacant": true,
+      "default_capacity": 400
+    },
+    "STATION_HOUSE": {
+      "display_name": "Police Section House & Barracks",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "POLICE_CONSTABLE",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "NO_FORMAL",
+      "require_unmarried": true,
+      "relocates_family": false,
+      "auto_fill_vacant": false,
+      "default_capacity": 65
+    },
+    "CELL_BLOCK": {
+      "display_name": "Gaol Cell Block & Ward",
+      "tenure_type": "CUSTODIAL",
+      "role_title": "PRISON_INMATE",
+      "contract_class": "CUSTODIAL_INMATE",
+      "education_required": "NO_FORMAL",
+      "require_unmarried": false,
+      "relocates_family": false,
+      "auto_fill_vacant": true,
+      "default_capacity": 650
+    },
+    "SERVANTS_QUARTERS": {
+      "display_name": "Attic & Basement Servants' Quarters",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "HOUSEMAID_PARLOURMAID",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "NO_FORMAL",
+      "require_unmarried": true,
+      "relocates_family": false,
+      "auto_fill_vacant": false,
+      "default_capacity": 4
     }
   }
 }

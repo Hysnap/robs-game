@@ -91,6 +91,7 @@
     "LOCAL_PUB": {
       "display_name": "Public House & Taproom",
       "sector": "COMMERCIAL",
+      "anchor_types": ["PUB"],
       "is_public_landmark": false,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [
@@ -255,7 +256,7 @@
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
-      "proproetor_ethnicity": "CHINESE",
+      "proprietor_ethnicity": "CHINESE",
       "spawns_in_archetypes": [
         "commercial",
         "high_density_low_rise",
@@ -295,7 +296,7 @@
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
-      "proproetor_ethnicity": "SOUTH_ASIAN",
+      "proprietor_ethnicity": "SOUTH_ASIAN",
       "spawns_in_archetypes": [
         "commercial",
         "high_density_low_rise",
@@ -324,7 +325,7 @@
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
-      "proproetor_ethnicity": "SOUTH_ASIAN",
+      "proprietor_ethnicity": "SOUTH_ASIAN",
       "spawns_in_archetypes": [
         "commercial",
         "industrial",
@@ -364,7 +365,7 @@
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
-      "proproetor_ethnicity": "CHINESE",
+      "proprietor_ethnicity": "CHINESE",
       "spawns_in_archetypes": [
         "commercial",
         "industrial",
@@ -2491,6 +2492,7 @@
     "PLACE_OF_WORSHIP": {
       "display_name": "Parish Church & Grounds",
       "sector": "CIVIC",
+      "anchor_types": ["CHURCH"],
       "footprint_sqm": 1600.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2526,6 +2528,7 @@
     "PRIMARY_SCHOOL": {
       "display_name": "Junior & Infant School",
       "sector": "CIVIC",
+      "anchor_types": ["SCHOOL"],
       "footprint_sqm": 1600.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2555,6 +2558,7 @@
     "SECONDARY_SCHOOL": {
       "display_name": "Comprehensive School",
       "sector": "CIVIC",
+      "anchor_types": ["SCHOOL"],
       "footprint_sqm": 6400.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2585,6 +2589,7 @@
     "JOBCENTRE": {
       "display_name": "Borough Jobcentre & DHSS Office",
       "sector": "CIVIC",
+      "anchor_types": ["DOLE", "CIVIC"],
       "footprint_sqm": 1600.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2599,6 +2604,7 @@
     "LOCAL_GOVERNMENT": {
       "display_name": "Municipal Administrative Hub & Town Hall",
       "sector": "CIVIC",
+      "anchor_types": ["CIVIC"],
       "footprint_sqm": 40000.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2648,6 +2654,7 @@
     "UNIVERSITY_OR_POLYTECHNIC": {
       "display_name": "Polytechnic & Higher Education Campus",
       "sector": "CIVIC",
+      "anchor_types": ["SCHOOL"],
       "footprint_sqm": 40000.0,
       "is_public_landmark": true,
       "use_proprietor_name": false,
@@ -2795,6 +2802,237 @@
         { "job_id": "COMMERCIAL_CLEANER", "target_count": [40, 90] },
         { "job_id": "MANUAL_WORKS", "target_count": [200, 2200] }
       ]
+    }
+  },
+  "residential_tenants": {
+    "RESIDENTIAL_UNIT": {
+      "display_name": "Residential Tenancy / Living Unit",
+      "tenure_type": "PRIVATE_RENT",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [],
+      "footprint_sqm": 250.0,
+      "default_capacity": 5
+    },
+    "TERRACE": {
+      "display_name": "Victorian Terraced House",
+      "tenure_type": "MIXED_RENT_AND_RIGHT_TO_BUY",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["high_density_low_rise"],
+      "weight": 80,
+      "units_per_building": [4, 8],
+      "footprint_sqm": 1200.0,
+      "default_capacity": 5
+    },
+    "COUNCIL_FLAT": {
+      "display_name": "Council Estate Flat",
+      "tenure_type": "COUNCIL_TENANT",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["high_density_high_rise"],
+      "weight": 100,
+      "units_per_building": [30, 48],
+      "footprint_sqm": 3200.0,
+      "default_capacity": 4
+    },
+    "SEMI_DETACHED": {
+      "display_name": "Semi-Detached House",
+      "tenure_type": "OWNER_OCCUPIER_MORTGAGE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["suburban_low_density"],
+      "weight": 100,
+      "units_per_building": [2, 2],
+      "footprint_sqm": 400.0,
+      "default_capacity": 5
+    },
+    "MAISONETTE": {
+      "display_name": "Interwar Semi-Detached & Maisonette",
+      "tenure_type": "OWNER_OCCUPIER_MORTGAGE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [
+        "medium_density_residential",
+        "medium_density_victorian_residential"
+      ],
+      "weight": 75,
+      "units_per_building": [2, 5],
+      "footprint_sqm": 800.0,
+      "default_capacity": 4
+    },
+    "FLAT_ABOVE_SHOP": {
+      "display_name": "Flat Above Commercial Premises",
+      "tenure_type": "PRIVATE_COMMERCIAL_LEASE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["commercial", "traditional_market_square"],
+      "weight": 75,
+      "units_per_building": [3, 5],
+      "footprint_sqm": 1600.0,
+      "default_capacity": 3
+    },
+    "CARETAKERS_LOFT": {
+      "display_name": "Industrial Caretaker's Loft",
+      "tenure_type": "PRIVATE_RENT",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["industrial"],
+      "weight": 100,
+      "units_per_building": [1, 1],
+      "footprint_sqm": 2600.0,
+      "default_capacity": 2
+    },
+    "LARGE_DETACHED": {
+      "display_name": "Large Victorian Detached House",
+      "tenure_type": "OWNER_OCCUPIER_MORTGAGE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["victorian_low_density"],
+      "weight": 100,
+      "units_per_building": [1, 1],
+      "footprint_sqm": 600.0,
+      "default_capacity": 6
+    }
+  },
+  "mixed_use_buildings": {
+    "END_OF_TERRACE_SHOP": {
+      "display_name": "End-of-Terrace Shop & Terrace Run",
+      "spawns_in_archetypes": [
+        "high_density_low_rise",
+        "medium_density_victorian_residential"
+      ],
+      "weight": 20,
+      "footprint_sqm": 1200.0,
+      "floors": [
+        {
+          "level": 0,
+          "sector": "COMMERCIAL",
+          "units": [1, 1]
+        },
+        {
+          "level": 0,
+          "sector": "RESIDENTIAL",
+          "building_class": "TERRACE",
+          "units": [3, 5]
+        },
+        {
+          "level": 1,
+          "sector": "RESIDENTIAL",
+          "building_class": "FLAT_ABOVE_SHOP",
+          "units": [1, 1]
+        }
+      ]
+    },
+    "SHOPPING_PARADE_MAISONETTES": {
+      "display_name": "Shopping Parade with Duplex Maisonettes",
+      "spawns_in_archetypes": ["commercial", "medium_density_residential"],
+      "weight": 25,
+      "footprint_sqm": 1600.0,
+      "floors": [
+        {
+          "level": 0,
+          "sector": "COMMERCIAL",
+          "units": [4, 6]
+        },
+        {
+          "level": 1,
+          "stories_spanned": 2,
+          "sector": "RESIDENTIAL",
+          "building_class": "MAISONETTE",
+          "units": [4, 6]
+        }
+      ]
+    }
+  },
+  "tied_accommodations": {
+    "RECTORY": {
+      "display_name": "Parish Rectory",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "CLERGY",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "O_LEVELS_CSE",
+      "require_unmarried": false,
+      "relocates_family": true,
+      "auto_fill_vacant": false,
+      "default_capacity": 4
+    },
+    "CHURCH_CARETAKER_LODGE": {
+      "display_name": "Church Caretaker's Lodge",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "CARETAKER",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "NO_FORMAL",
+      "require_unmarried": false,
+      "relocates_family": true,
+      "auto_fill_vacant": false,
+      "default_capacity": 3
+    },
+    "CARETAKER_LODGE": {
+      "display_name": "Caretaker's Lodge",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "SCHOOL_CARETAKER",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "NO_FORMAL",
+      "require_unmarried": false,
+      "relocates_family": true,
+      "auto_fill_vacant": false,
+      "default_capacity": 3
+    },
+    "NURSES_QUARTERS": {
+      "display_name": "Nurses' Home & Quarters",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "STUDENT_NURSE",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "O_LEVELS_CSE",
+      "require_unmarried": true,
+      "relocates_family": false,
+      "auto_fill_vacant": false,
+      "default_capacity": 100
+    },
+    "DOCTORS_QUARTERS": {
+      "display_name": "Resident Doctors' Quarters",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "HOSPITAL_RESIDENT_DOCTOR",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "DEGREE_OR_HIGHER",
+      "require_unmarried": true,
+      "relocates_family": false,
+      "auto_fill_vacant": false,
+      "default_capacity": 75
+    },
+    "STUDENT_HALLS": {
+      "display_name": "Halls of Residence",
+      "tenure_type": "STUDENT",
+      "role_title": "HIGHER_ED_STUDENT",
+      "contract_class": "ENCLAVE_STUDENT",
+      "education_required": "A_LEVELS",
+      "require_unmarried": true,
+      "relocates_family": false,
+      "auto_fill_vacant": true,
+      "default_capacity": 600
+    },
+    "STATION_HOUSE": {
+      "display_name": "Police Section House",
+      "tenure_type": "EMPLOYMENT_TIED",
+      "role_title": "POLICE_CONSTABLE",
+      "contract_class": "FORMAL_LEGAL",
+      "education_required": "O_LEVELS_CSE",
+      "require_unmarried": true,
+      "relocates_family": false,
+      "auto_fill_vacant": false,
+      "default_capacity": 50
+    },
+    "CELL_BLOCK": {
+      "display_name": "Custodial Cell Block",
+      "tenure_type": "CUSTODIAL",
+      "role_title": "PRISON_INMATE",
+      "contract_class": "CUSTODIAL_INMATE",
+      "education_required": "NO_FORMAL",
+      "require_unmarried": false,
+      "relocates_family": false,
+      "auto_fill_vacant": true,
+      "default_capacity": 650
     }
   }
 }

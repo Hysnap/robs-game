@@ -52,8 +52,10 @@ func _test_core_vs_crime_impact_isolation() -> void:
 	assert(has_crime_dir, "Crime overlay failed to mount crime impacts_dir on COLLECT_FROM.")
 
 func _test_crime_mode_gated_impacts() -> void:
-	print("[2/3] Testing declarative mode-gated crime impacts on standard radial TestSocietyFactory city...")
-	var ws: Dictionary = await TestSocietyFactoryScript.create_test_world_with_crew(4, 4, "test-crime-impacts-seed")
+	print("[2/3] Testing declarative mode-gated crime impacts on crime-flavoured radial TestSocietyFactory city...")
+	var ws: Dictionary = await TestSocietyFactoryScript.create_test_world_with_crew(
+		4, 4, "test-crime-impacts-seed", "day", false, ["crime"]
+	)
 
 	VerbRouterScript.initialize("crime")
 	ImpactRouterScript.reset()

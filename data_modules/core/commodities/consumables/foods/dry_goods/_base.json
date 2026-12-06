@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "schema_version": "1.0.0",
+    "tier_level": 4,
+    "scope_id": "CORE_CONSUMABLES_FOODS_DRY_GOODS",
+    "display_scope": "Core -> Consumables -> Foods -> Dry Goods",
+    "description": "Shelf-stable dry food staples with slow ambient decay."
+  },
+  "decay_properties": {
+    "degrades_to": "SPOILED_FOOD",
+    "shelf_life_ticks": 60,
+    "impact": {
+      "model": "LINEAR_PER_UNIT",
+      "factor": -0.005,
+      "params": {}
+    }
+  }
+}

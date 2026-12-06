@@ -29,7 +29,7 @@ func _run_tests_async() -> void:
 
 	var merged_rounds: Dictionary = ScenarioManifestManagerScript.load_module("route_rounds")
 	var rounds_map: Dictionary = merged_rounds.get("rounds", {})
-	assert(rounds_map.has("MILK_ROUND"), "FAIL: Core MILK_ROUND missing after crime overlay merge.")
+	assert(rounds_map.has("PAPER_ROUND"), "FAIL: Core PAPER_ROUND missing after crime overlay merge.")
 	assert(rounds_map.has("SOLO_STREET_VICE_BEAT"), "FAIL: Crime SOLO_STREET_VICE_BEAT missing after overlay merge.")
 	assert(str(rounds_map["SOLO_STREET_VICE_BEAT"].get("territory_mode", "")) == "SHARED_MARKETPLACE",
 		"FAIL: SOLO_STREET_VICE_BEAT should declare SHARED_MARKETPLACE territory_mode.")
@@ -46,7 +46,7 @@ func _run_tests_async() -> void:
 	ImpactRouterScript.autoload_sinks("res://data_modules/crime/impacts/")
 
 	var sim_day: int = int(ws.get("metadata", {}).get("current_sim_day", 27393))
-	# Ensure day_of_week == 5 (Friday) so MILK_ROUND, PROTECTION_RACKET_PATCH, and SOLO_STREET_VICE_BEAT are due
+	# Ensure day_of_week == 5 (Friday) so PAPER_ROUND, PROTECTION_RACKET_PATCH, and SOLO_STREET_VICE_BEAT are due
 	while ((sim_day - 1) % 7) + 1 != 5:
 		sim_day += 1
 	ws["metadata"]["current_sim_day"] = sim_day

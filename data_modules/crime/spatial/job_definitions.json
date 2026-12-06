@@ -250,7 +250,7 @@
     },
     "LEADER": {
       "display_name": "Principal Coordinator",
-      "contract_class": "INFORMAL_GREY",
+      "contract_class": "INFORMAL_ILLICIT",
       "contract_type": "INFORMAL",
       "education_required": "NO_FORMAL",
       "max_commute": 10000,
@@ -271,7 +271,7 @@
     },
     "RUNNER": {
       "display_name": "Generic Senior Operator",
-      "contract_class": "INFORMAL_GREY",
+      "contract_class": "INFORMAL_ILLICIT",
       "contract_type": "INFORMAL",
       "education_required": "NO_FORMAL",
       "max_commute": 10000,
@@ -292,7 +292,7 @@
     },
     "HANDLER": {
       "display_name": "Generic 2nd in Command",
-      "contract_class": "INFORMAL_GREY",
+      "contract_class": "INFORMAL_ILLICIT",
       "contract_type": "INFORMAL",
       "education_required": "NO_FORMAL",
       "max_commute": 10000,

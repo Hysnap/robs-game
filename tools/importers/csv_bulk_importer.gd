@@ -90,7 +90,11 @@ func _init() -> void:
 ## Resolves active whitelists directly from canonical registries & ScenarioManifestManager (DRY)
 func _hydrate_canonical_whitelists() -> void:
 	for p in DevAuthoringValidatorScript.get_supported_primitives():
-		_valid_primitives.append(str(p).strip_edges().to_upper())
+		var p_up: String = str(p).strip_edges().to_upper()
+		if not p_up.is_empty() and not _valid_primitives.has(p_up):
+			_valid_primitives.append(p_up)
+	if _valid_primitives.is_empty():
+		_errors.append("Canonical primitive registry returned zero primitives.")
 
 	for m in CatalogValidatorScript.get_discovered_models():
 		var m_up: String = str(m).strip_edges().to_upper()
@@ -100,6 +104,8 @@ func _hydrate_canonical_whitelists() -> void:
 		var m_up: String = str(m).strip_edges().to_upper()
 		if not m_up.is_empty() and not _valid_models.has(m_up):
 			_valid_models.append(m_up)
+	if _valid_models.is_empty():
+		_errors.append("Canonical impact calculation model whitelist is empty.")
 
 	for imp in DevAuthoringValidatorScript.get_registered_impacts():
 		var imp_up: String = str(imp).strip_edges().to_upper()
@@ -113,6 +119,8 @@ func _hydrate_canonical_whitelists() -> void:
 
 	var routing_cfg: Dictionary = ScenarioManifestManagerScript.load_module("impact_routing")
 	var routes: Dictionary = routing_cfg.get("routes", {})
+	if routes.is_empty():
+		_errors.append("Failed to load non-empty 'routes' from impact_routing manifest via ScenarioManifestManager.")
 	for route_key in routes.keys():
 		var sc_up: String = str(route_key).strip_edges().to_upper()
 		if not sc_up.is_empty() and not _valid_scopes.has(sc_up):
@@ -202,6 +210,23 @@ func _plan_commodities_import(
 			"category": category_slug.to_upper(),
 			"base_cost": float(cost_raw)
 		}
+
+		var basis_qty_raw: String = str(row.get("pricing_basis_quantity", "")).strip_edges()
+		var basis_unit_raw: String = str(row.get("pricing_basis_unit", "")).strip_edges().to_upper()
+		if not basis_qty_raw.is_empty() or not basis_unit_raw.is_empty():
+			if basis_qty_raw.is_empty() or basis_unit_raw.is_empty():
+				_errors.append("Commodities row %d (%s): 'pricing_basis_quantity' and 'pricing_basis_unit' must both be provided when specifying pricing_basis." % [row_num, item_id])
+				continue
+			if not basis_qty_raw.is_valid_float() or float(basis_qty_raw) <= 0.0:
+				_errors.append("Commodities row %d (%s): 'pricing_basis_quantity' must be a positive number, got '%s'." % [row_num, item_id, basis_qty_raw])
+				continue
+			if not _is_valid_upper_token(basis_unit_raw):
+				_errors.append("Commodities row %d (%s): Invalid 'pricing_basis_unit' ('%s')." % [row_num, item_id, basis_unit_raw])
+				continue
+			incoming["pricing_basis"] = {
+				"quantity": float(basis_qty_raw),
+				"unit": basis_unit_raw
+			}
 
 		if not str(row.get("tax_class", "")).strip_edges().is_empty():
 			incoming["tax_class"] = str(row["tax_class"]).strip_edges().to_upper()
@@ -529,7 +554,7 @@ func _additive_merge_dict(existing: Dictionary, incoming: Dictionary, path: Stri
 					arr.append(item)
 					changed = true
 			result[k] = arr
-		elif str(result[k]) != str(incoming[k]):
+		elif not _values_match_non_destructively(result[k], incoming[k]):
 			return {
 				"ok": false,
 				"error": "Conflict on existing key '%s' in '%s' (existing='%s', incoming='%s'). Overwrites are disabled." % [
@@ -537,6 +562,15 @@ func _additive_merge_dict(existing: Dictionary, incoming: Dictionary, path: Stri
 				]
 			}
 	return { "ok": true, "changed": changed, "data": result }
+
+func _values_match_non_destructively(existing_val: Variant, incoming_val: Variant) -> bool:
+	var is_num_pair: bool = (
+		(existing_val is int or existing_val is float)
+		and (incoming_val is int or incoming_val is float)
+	)
+	if is_num_pair:
+		return is_equal_approx(float(existing_val), float(incoming_val))
+	return str(existing_val) == str(incoming_val)
 
 func _additive_merge_verb_def(existing: Dictionary, incoming: Dictionary, path: String) -> Dictionary:
 	var result: Dictionary = existing.duplicate(true)

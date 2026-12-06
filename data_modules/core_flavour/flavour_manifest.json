@@ -1,0 +1,10 @@
+{
+  "_meta": {
+    "flavour_id": "core_flavour",
+    "version": "1.0.0",
+    "description": "Default core flavour manifest for standalone, demo, and test runs."
+  },
+  "modules": {
+    "startpoint": "res://data_modules/core_flavour/startpoints/lemonade_stand_baseline.json"
+  }
+}

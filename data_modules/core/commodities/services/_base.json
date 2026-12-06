@@ -1,12 +1,16 @@
 {
-  "_meta": {
-    "schema_version": "1.0.0",
-    "tier_level": 2,
-    "scope_id": "CORE_SERVICES",
-    "display_scope": "Core -> Services",
-    "description": "Establishes baseline properties for the Core -> Services commodity scope."
-  },
-  "category": "SERVICE",
-  "can_be_stored": false,
-  "unit_type": "HOUR"
+	"_meta": {
+		"schema_version": "1.0.0",
+		"tier_level": 2,
+		"scope_id": "CORE_SERVICES",
+		"display_scope": "Core -> Services",
+		"description": "Establishes baseline properties and pricing basis for the Core -> Services commodity scope."
+	},
+	"category": "SERVICE",
+	"can_be_stored": false,
+	"unit_type": "HOUR",
+	"pricing_basis": {
+		"quantity": 1,
+		"unit": "HOUR"
+	}
 }

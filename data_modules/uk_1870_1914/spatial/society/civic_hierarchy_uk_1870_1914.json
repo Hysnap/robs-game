@@ -354,6 +354,50 @@
       ]
     }
   },
+  "anchor_controls": {
+    "default_spatial_radius_m": 2500.0,
+    "prefer_same_district": true,
+    "dole_civic_categories": ["JOBCENTRE", "LOCAL_GOVERNMENT"],
+    "fallback_establishment_id": 1,
+    "school_categories": {
+      "CHILD": "PRIMARY_SCHOOL",
+      "STUDENT": "SECONDARY_SCHOOL",
+      "HIGHER_ED_STUDENT": "UNIVERSITY_OR_POLYTECHNIC"
+    },
+    "category_aliases": {
+      "CLINIC": ["HOSPITAL", "GP_SURGERY"],
+      "TOWN_HALL": ["LOCAL_GOVERNMENT"],
+      "COURT": ["MAGISTRATES_COURT"]
+    }
+  },
+  "wealth_bracket_rules": {
+    "initial_wealth_bracket": 2,
+    "recalculation_mode": "RESIDENT_EARNINGS_AND_DEPENDENTS",
+    "dependent_weight": 0.25,
+    "brackets": [
+      {
+        "bracket_id": 1,
+        "min_effective_income": 0.0
+      },
+      {
+        "bracket_id": 2,
+        "min_effective_income": 0.85
+      },
+      {
+        "bracket_id": 3,
+        "min_effective_income": 1.75
+      },
+      {
+        "bracket_id": 4,
+        "min_effective_income": 3.5
+      }
+    ]
+  },
+  "labor_allocation_controls": {
+    "labor_allocation_mode": "RESIDENT_TO_JOB",
+    "consolidate_existing_employers_first": false,
+    "leave_unfilled_slots_vacant": true
+  },
   "civic_schedules": {
     "authority_org_id": "ORG:POOR_LAW_UNION",
     "unemployment_sign_on": {
