@@ -245,51 +245,6 @@
       "title": "Demolition Cleared Site"
     },
     {
-      "code": "A_LEVELS",
-      "domain": "EDUCATION_LEVEL",
-      "title": "A-Levels Qualifications"
-    },
-    {
-      "code": "BASIC_SECONDARY",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Basic Secondary Qualifications"
-    },
-    {
-      "code": "DEGREE_OR_HIGHER",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Degree Level Qualifications"
-    },
-    {
-      "code": "ENHANCED_SECONDARY",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Higher Secondary Qualifications"
-    },
-    {
-      "code": "NO_FORMAL",
-      "domain": "EDUCATION_LEVEL",
-      "title": "No Formal Qualifications"
-    },
-    {
-      "code": "O_LEVELS_CSE",
-      "domain": "EDUCATION_LEVEL",
-      "title": "O Levels and CSE Qualifications"
-    },
-    {
-      "code": "POLYTECHNIC_DIPLOMA",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Higher National Diploma / Poly"
-    },
-    {
-      "code": "PRE_UNI_SECONDARY",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Pre-University Secondary Qualifications"
-    },
-    {
-      "code": "UNIVERSITY_DEGREE",
-      "domain": "EDUCATION_LEVEL",
-      "title": "University Honours Degree"
-    },
-    {
       "code": "ACCOUNTANTS_PRACTICE",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Chartered Accountants & Auditors"

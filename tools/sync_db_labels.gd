@@ -5,26 +5,35 @@ const MANIFEST_MANAGER = preload("res://systems/scenario_manifest_manager.gd")
 const TAXONOMY_HARVESTER = preload("res://systems/taxonomy_harvester.gd")
 
 func _init() -> void:
+	var era_arg: String = ""
 	var flavours: Array[String] = []
-	var target_flavour: String = ""
+	var target_layer: String = ""
 	var prune_unharvested: bool = false
 
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--flavours="):
+		if arg.begins_with("--era="):
+			era_arg = arg.substr("--era=".length()).strip_edges().to_lower()
+		elif arg.begins_with("--flavours="):
 			var raw: String = arg.substr("--flavours=".length()).strip_edges()
 			for part in raw.split(","):
 				var slug: String = part.strip_edges().to_lower()
 				if not slug.is_empty() and slug != "core" and not flavours.has(slug):
 					flavours.append(slug)
 		elif arg.begins_with("--target-flavour="):
-			target_flavour = arg.substr("--target-flavour=".length()).strip_edges().to_lower()
+			target_layer = arg.substr("--target-flavour=".length()).strip_edges().to_lower()
+		elif arg.begins_with("--target-era="):
+			target_layer = arg.substr("--target-era=".length()).strip_edges().to_lower()
+		elif arg.begins_with("--target-layer="):
+			target_layer = arg.substr("--target-layer=".length()).strip_edges().to_lower()
 		elif arg == "--prune-unharvested" or arg == "--prune-unharvested=true":
 			prune_unharvested = true
 		elif arg == "--prune-unharvested=false":
 			prune_unharvested = false
 
-	if not target_flavour.is_empty() and target_flavour != "core" and not flavours.has(target_flavour):
-		flavours.append(target_flavour)
+	if not era_arg.is_empty() and era_arg != "core" and not flavours.has(era_arg):
+		flavours.append(era_arg)
+	if not target_layer.is_empty() and target_layer != "core" and not flavours.has(target_layer):
+		flavours.append(target_layer)
 
 	MANIFEST_MANAGER.reset_cache()
 	MANIFEST_MANAGER.set_active_flavours(flavours)
@@ -38,16 +47,17 @@ func _init() -> void:
 	var data_modules_root: String = MANIFEST_MANAGER.DATA_MODULES_ROOT
 
 	var all_label_files: Array[String] = [core_labels_path]
-	var active_flavours: Array[String] = MANIFEST_MANAGER.get_active_flavours()
+	var active_layers: Array[String] = MANIFEST_MANAGER.get_active_flavours()
 
-	for fl in active_flavours:
-		var fl_dir: String = data_modules_root.path_join(fl)
-		var fl_manifest_path: String = fl_dir.path_join("flavour_manifest.json")
-		assert(DirAccess.dir_exists_absolute(fl_dir) and FileAccess.file_exists(fl_manifest_path),
-			"FATAL: [sync_db_labels] Active flavour '%s' missing or invalid at: %s" % [fl, fl_manifest_path])
-		var fl_path: String = fl_dir.path_join("localization").path_join(labels_filename)
-		if FileAccess.file_exists(fl_path) and not all_label_files.has(fl_path):
-			all_label_files.append(fl_path)
+	for layer_slug in active_layers:
+		var layer_kind: String = _validate_layer_manifest(data_modules_root, layer_slug)
+		assert(not layer_kind.is_empty(),
+			"FATAL: [sync_db_labels] Active layer '%s' missing valid era_manifest.json or flavour_manifest.json in: %s" % [
+				layer_slug, data_modules_root.path_join(layer_slug)
+			])
+		var layer_labels_path: String = data_modules_root.path_join(layer_slug).path_join("localization").path_join(labels_filename)
+		if FileAccess.file_exists(layer_labels_path) and not all_label_files.has(layer_labels_path):
+			all_label_files.append(layer_labels_path)
 
 	# 1. Load existing db_labels files and normalize entries (domain, code, title)
 	var known_signatures: Dictionary = {} # "DOMAIN:CODE" -> source_path
@@ -82,18 +92,21 @@ func _init() -> void:
 	var harvested_signatures: Dictionary = {}
 
 	var write_target_path: String = core_labels_path
-	if not target_flavour.is_empty() and target_flavour != "core":
-		var target_dir: String = data_modules_root.path_join(target_flavour)
-		var target_manifest: String = target_dir.path_join("flavour_manifest.json")
-		assert(DirAccess.dir_exists_absolute(target_dir) and FileAccess.file_exists(target_manifest),
-			"FATAL: [sync_db_labels] Target flavour '%s' missing or invalid at: %s" % [target_flavour, target_manifest])
+	if not target_layer.is_empty() and target_layer != "core":
+		var target_kind: String = _validate_layer_manifest(data_modules_root, target_layer)
+		assert(not target_kind.is_empty(),
+			"FATAL: [sync_db_labels] Target layer '%s' missing valid era_manifest.json or flavour_manifest.json in: %s" % [
+				target_layer, data_modules_root.path_join(target_layer)
+			])
+		var target_dir: String = data_modules_root.path_join(target_layer)
 		write_target_path = target_dir.path_join("localization").path_join(labels_filename)
 		if not file_payloads.has(write_target_path):
+			var meta_block: Dictionary = {
+				"description": "Synchronized taxonomy labels for %s '%s'." % [target_kind, target_layer]
+			}
+			meta_block[target_kind] = target_layer
 			file_payloads[write_target_path] = {
-				"_meta": {
-					"flavour": target_flavour,
-					"description": "Synchronized taxonomy labels for flavour '%s'." % target_flavour
-				},
+				"_meta": meta_block,
 				"labels": []
 			}
 
@@ -269,6 +282,18 @@ func _parse_header_locales(header_line: String) -> PackedStringArray:
 	if result.size() < 2:
 		return PackedStringArray(["keys", "en", "en_gb", "en_us", "de_de", "fr_fr", "es_es", "es_us"])
 	return result
+
+func _validate_layer_manifest(data_modules_root: String, layer_slug: String) -> String:
+	var layer_dir: String = data_modules_root.path_join(layer_slug)
+	if not DirAccess.dir_exists_absolute(layer_dir):
+		return ""
+	var has_era: bool = FileAccess.file_exists(layer_dir.path_join(MANIFEST_MANAGER.ERA_MANIFEST_FILENAME))
+	var has_flavour: bool = FileAccess.file_exists(layer_dir.path_join(MANIFEST_MANAGER.FLAVOUR_MANIFEST_FILENAME))
+	if has_era and not has_flavour:
+		return "era"
+	if has_flavour and not has_era:
+		return "flavour"
+	return ""
 
 func _extract_first_csv_column(line: String) -> String:
 	var trimmed: String = line.strip_edges()

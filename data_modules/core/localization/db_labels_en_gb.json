@@ -240,49 +240,94 @@
       "title": "Industrial Accident"
     },
     {
-      "code": "A_LEVELS",
+      "code": "EDUCATION_LEVEL_0",
       "domain": "EDUCATION_LEVEL",
-      "title": "A-Levels Qualifications"
+      "title": "Pre-School Education"
     },
     {
-      "code": "BASIC_SECONDARY",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Basic Secondary Qualifications"
-    },
-    {
-      "code": "DEGREE_OR_HIGHER",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Degree Level Qualifications"
-    },
-    {
-      "code": "ENHANCED_SECONDARY",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Higher Secondary Qualifications"
-    },
-    {
-      "code": "NO_FORMAL",
+      "code": "EDUCATION_LEVEL_1",
       "domain": "EDUCATION_LEVEL",
       "title": "No Formal Qualifications"
     },
     {
-      "code": "O_LEVELS_CSE",
+      "code": "EDUCATION_LEVEL_10",
       "domain": "EDUCATION_LEVEL",
-      "title": "O Levels and CSE Qualifications"
+      "title": "Short-Cycle Tertiary"
     },
     {
-      "code": "POLYTECHNIC_DIPLOMA",
+      "code": "EDUCATION_LEVEL_11",
       "domain": "EDUCATION_LEVEL",
       "title": "Higher National Diploma / Poly"
     },
     {
-      "code": "PRE_UNI_SECONDARY",
+      "code": "EDUCATION_LEVEL_12",
       "domain": "EDUCATION_LEVEL",
-      "title": "Pre-University Secondary Qualifications"
+      "title": "Degree Level Qualifications"
     },
     {
-      "code": "UNIVERSITY_DEGREE",
+      "code": "EDUCATION_LEVEL_13",
       "domain": "EDUCATION_LEVEL",
       "title": "University Honours Degree"
+    },
+    {
+      "code": "EDUCATION_LEVEL_14",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Professional Qualification"
+    },
+    {
+      "code": "EDUCATION_LEVEL_15",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Master's or Equivalent"
+    },
+    {
+      "code": "EDUCATION_LEVEL_16",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Postgraduate"
+    },
+    {
+      "code": "EDUCATION_LEVEL_17",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Doctoral"
+    },
+    {
+      "code": "EDUCATION_LEVEL_2",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Lower Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_3",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Basic Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_4",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Upper Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_5",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Compulsory Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_6",
+      "domain": "EDUCATION_LEVEL",
+      "title": "AS Levels"
+    },
+    {
+      "code": "EDUCATION_LEVEL_7",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Post-Secondary Non-Tertiary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_8",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Pre-University Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_9",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Higher Apprenticeship"
     },
     {
       "code": "ACCOUNTANTS_PRACTICE",
@@ -343,6 +388,11 @@
       "code": "CAFE",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Greasy Spoon Cafe"
+    },
+    {
+      "code": "CARETAKERS_LOFT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Caretaker & Industrial Loft"
     },
     {
       "code": "CHEMIST_PHARMACY",
@@ -415,6 +465,11 @@
       "title": "Council Direct Labour & Cleansing Depot"
     },
     {
+      "code": "COUNCIL_FLAT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Municipal & High-Rise Flat"
+    },
+    {
       "code": "DAIRY_DEPOT",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Retail Dairy & Milk Rounds Depot"
@@ -463,6 +518,11 @@
       "code": "FISH_AND_CHIP_SHOP",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Fish and Chip Shop"
+    },
+    {
+      "code": "FLAT_ABOVE_SHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Flat Above Commercial Premises"
     },
     {
       "code": "FOUNDRY_CASTINGS",
@@ -595,6 +655,11 @@
       "title": "Joinery Works & Timber Yard"
     },
     {
+      "code": "LARGE_DETACHED",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Detached Residence"
+    },
+    {
       "code": "LAUNDERETTE_DRY_CLEANERS",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Coin-Op Launderette & Dry Cleaners"
@@ -628,6 +693,11 @@
       "code": "MAILHOUSE",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Mail house"
+    },
+    {
+      "code": "MAISONETTE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Maisonette & Duplex Unit"
     },
     {
       "code": "MEDIUM_DENSITY_RESIDENTIAL",
@@ -760,6 +830,11 @@
       "title": "Comprehensive School"
     },
     {
+      "code": "SEMI_DETACHED",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Semi-Detached House"
+    },
+    {
       "code": "SHEET_METAL_FABRICATION",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Sheet Metal Works & Light Engineering"
@@ -793,6 +868,11 @@
       "code": "SUPERMARKET",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Supermarket"
+    },
+    {
+      "code": "TERRACE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Rowhouse & Terrace Dwelling"
     },
     {
       "code": "TEXTILES",

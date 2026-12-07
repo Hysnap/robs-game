@@ -228,11 +228,11 @@
       "has_infant_under_5_multiplier": 0.35,
       "has_school_child_5_to_15_multiplier": 0.75,
       "education_boost": {
-        "NO_FORMAL": 0.9,
-        "O_LEVELS_CSE": 1.0,
-        "A_LEVELS": 1.1,
-        "POLYTECHNIC_DIPLOMA": 1.15,
-        "UNIVERSITY_DEGREE": 1.25
+        "EDUCATION_LEVEL_1": 0.9,
+        "EDUCATION_LEVEL_5": 1.0,
+        "EDUCATION_LEVEL_8": 1.1,
+        "EDUCATION_LEVEL_11": 1.15,
+        "EDUCATION_LEVEL_13": 1.25
       }
     },
     "kinship_weaving_rules": {
@@ -400,54 +400,99 @@
     }
   ],
   "education_attainment_model": {
-    "default_code": "NO_FORMAL",
+    "default_code": "EDUCATION_LEVEL_1",
     "tier_ranks": {
-      "NO_FORMAL": 0,
-      "BASIC_SECONDARY": 1,
-      "O_LEVELS_CSE": 2,
-      "ENHANCED_SECONDARY": 3,
-      "A_LEVELS": 4,
-      "PRE_UNI_SECONDARY": 4,
-      "POLYTECHNIC_DIPLOMA": 5,
-      "UNIVERSITY_DEGREE": 6,
-      "DEGREE_OR_HIGHER": 6
+      "EDUCATION_LEVEL_0": 0,
+      "EDUCATION_LEVEL_1": 1,
+      "EDUCATION_LEVEL_2": 2,
+      "EDUCATION_LEVEL_3": 3,
+      "EDUCATION_LEVEL_4": 4,
+      "EDUCATION_LEVEL_5": 5,
+      "EDUCATION_LEVEL_6": 6,
+      "EDUCATION_LEVEL_7": 7,
+      "EDUCATION_LEVEL_8": 8,
+      "EDUCATION_LEVEL_9": 9,
+      "EDUCATION_LEVEL_10": 10,
+      "EDUCATION_LEVEL_11": 11,
+      "EDUCATION_LEVEL_12": 12,
+      "EDUCATION_LEVEL_13": 13,
+      "EDUCATION_LEVEL_14": 14,
+      "EDUCATION_LEVEL_15": 15,
+      "EDUCATION_LEVEL_16": 16,
+      "EDUCATION_LEVEL_17": 17
     },
     "ocean_tier_nudges": {
-      "NO_FORMAL": {
+      "EDUCATION_LEVEL_0": {
+        "openness": -0.05,
+        "conscientiousness": -0.03
+      },
+      "EDUCATION_LEVEL_1": {
         "openness": -0.04,
         "conscientiousness": -0.02
       },
-      "BASIC_SECONDARY": {
+      "EDUCATION_LEVEL_2": {
         "openness": -0.02,
         "conscientiousness": 0.0
       },
-      "O_LEVELS_CSE": {
+      "EDUCATION_LEVEL_3": {
+        "openness": -0.01,
+        "conscientiousness": 0.01
+      },
+      "EDUCATION_LEVEL_4": {
         "openness": 0.0,
+        "conscientiousness": 0.01
+      },
+      "EDUCATION_LEVEL_5": {
+        "openness": 0.01,
         "conscientiousness": 0.02
       },
-      "ENHANCED_SECONDARY": {
+      "EDUCATION_LEVEL_6": {
+        "openness": 0.02,
+        "conscientiousness": 0.03
+      },
+      "EDUCATION_LEVEL_7": {
         "openness": 0.03,
         "conscientiousness": 0.03
       },
-      "A_LEVELS": {
+      "EDUCATION_LEVEL_8": {
         "openness": 0.04,
         "conscientiousness": 0.04
       },
-      "PRE_UNI_SECONDARY": {
+      "EDUCATION_LEVEL_9": {
         "openness": 0.05,
         "conscientiousness": 0.05
       },
-      "POLYTECHNIC_DIPLOMA": {
+      "EDUCATION_LEVEL_10": {
+        "openness": 0.06,
+        "conscientiousness": 0.05
+      },
+      "EDUCATION_LEVEL_11": {
         "openness": 0.06,
         "conscientiousness": 0.06
       },
-      "UNIVERSITY_DEGREE": {
+      "EDUCATION_LEVEL_12": {
+        "openness": 0.08,
+        "conscientiousness": 0.07
+      },
+      "EDUCATION_LEVEL_13": {
         "openness": 0.1,
         "conscientiousness": 0.08
       },
-      "DEGREE_OR_HIGHER": {
+      "EDUCATION_LEVEL_14": {
         "openness": 0.1,
         "conscientiousness": 0.08
+      },
+      "EDUCATION_LEVEL_15": {
+        "openness": 0.11,
+        "conscientiousness": 0.09
+      },
+      "EDUCATION_LEVEL_16": {
+        "openness": 0.12,
+        "conscientiousness": 0.09
+      },
+      "EDUCATION_LEVEL_17": {
+        "openness": 0.13,
+        "conscientiousness": 0.1
       }
     },
     "cohort_attainment_rates": [
@@ -456,16 +501,16 @@
         "age_max": 24,
         "high_density_penalty": 0.04,
         "male_probabilities": {
-          "UNIVERSITY_DEGREE": 0.02,
-          "POLYTECHNIC_DIPLOMA": 0.04,
-          "A_LEVELS": 0.06,
-          "O_LEVELS_CSE": 0.18
+          "EDUCATION_LEVEL_13": 0.02,
+          "EDUCATION_LEVEL_11": 0.04,
+          "EDUCATION_LEVEL_8": 0.06,
+          "EDUCATION_LEVEL_5": 0.18
         },
         "female_probabilities": {
-          "UNIVERSITY_DEGREE": 0.01,
-          "POLYTECHNIC_DIPLOMA": 0.02,
-          "A_LEVELS": 0.05,
-          "O_LEVELS_CSE": 0.16
+          "EDUCATION_LEVEL_13": 0.01,
+          "EDUCATION_LEVEL_11": 0.02,
+          "EDUCATION_LEVEL_8": 0.05,
+          "EDUCATION_LEVEL_5": 0.16
         }
       },
       {
@@ -473,16 +518,16 @@
         "age_max": 39,
         "high_density_penalty": 0.04,
         "male_probabilities": {
-          "UNIVERSITY_DEGREE": 0.02,
-          "POLYTECHNIC_DIPLOMA": 0.03,
-          "A_LEVELS": 0.05,
-          "O_LEVELS_CSE": 0.15
+          "EDUCATION_LEVEL_13": 0.02,
+          "EDUCATION_LEVEL_11": 0.03,
+          "EDUCATION_LEVEL_8": 0.05,
+          "EDUCATION_LEVEL_5": 0.15
         },
         "female_probabilities": {
-          "UNIVERSITY_DEGREE": 0.01,
-          "POLYTECHNIC_DIPLOMA": 0.015,
-          "A_LEVELS": 0.04,
-          "O_LEVELS_CSE": 0.13
+          "EDUCATION_LEVEL_13": 0.01,
+          "EDUCATION_LEVEL_11": 0.015,
+          "EDUCATION_LEVEL_8": 0.04,
+          "EDUCATION_LEVEL_5": 0.13
         }
       },
       {
@@ -490,16 +535,16 @@
         "age_max": 54,
         "high_density_penalty": 0.03,
         "male_probabilities": {
-          "UNIVERSITY_DEGREE": 0.015,
-          "POLYTECHNIC_DIPLOMA": 0.02,
-          "A_LEVELS": 0.04,
-          "O_LEVELS_CSE": 0.12
+          "EDUCATION_LEVEL_13": 0.015,
+          "EDUCATION_LEVEL_11": 0.02,
+          "EDUCATION_LEVEL_8": 0.04,
+          "EDUCATION_LEVEL_5": 0.12
         },
         "female_probabilities": {
-          "UNIVERSITY_DEGREE": 0.005,
-          "POLYTECHNIC_DIPLOMA": 0.01,
-          "A_LEVELS": 0.03,
-          "O_LEVELS_CSE": 0.1
+          "EDUCATION_LEVEL_13": 0.005,
+          "EDUCATION_LEVEL_11": 0.01,
+          "EDUCATION_LEVEL_8": 0.03,
+          "EDUCATION_LEVEL_5": 0.1
         }
       },
       {
@@ -507,16 +552,16 @@
         "age_max": 95,
         "high_density_penalty": 0.02,
         "male_probabilities": {
-          "UNIVERSITY_DEGREE": 0.01,
-          "POLYTECHNIC_DIPLOMA": 0.015,
-          "A_LEVELS": 0.03,
-          "O_LEVELS_CSE": 0.09
+          "EDUCATION_LEVEL_13": 0.01,
+          "EDUCATION_LEVEL_11": 0.015,
+          "EDUCATION_LEVEL_8": 0.03,
+          "EDUCATION_LEVEL_5": 0.09
         },
         "female_probabilities": {
-          "UNIVERSITY_DEGREE": 0.002,
-          "POLYTECHNIC_DIPLOMA": 0.005,
-          "A_LEVELS": 0.02,
-          "O_LEVELS_CSE": 0.07
+          "EDUCATION_LEVEL_13": 0.002,
+          "EDUCATION_LEVEL_11": 0.005,
+          "EDUCATION_LEVEL_8": 0.02,
+          "EDUCATION_LEVEL_5": 0.07
         }
       }
     ]

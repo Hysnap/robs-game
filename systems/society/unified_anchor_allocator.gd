@@ -200,7 +200,7 @@ static func _score_job_slot(
 	rng: RandomNumberGenerator
 ) -> float:
 	var role_code: String = str(slot["role_code"])
-	var req_edu_code: String = str(slot.get("min_education_code", "NO_FORMAL"))
+	var req_edu_code: String = str(slot.get("min_education_code", "EDUCATION_LEVEL_1"))
 	var req_edu_rank: int = int(edu_rank_map.get(req_edu_code, 0))
 	if cand_edu_rank < req_edu_rank:
 		return -1.0

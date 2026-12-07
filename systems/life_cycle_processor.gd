@@ -730,7 +730,7 @@ static func _resolve_birth(current_sim_day: int, payload: Dictionary) -> bool:
 	var gender_code: String = str(payload.get("child_gender_code", "F")).strip_edges().to_upper()
 	var is_male: bool = (gender_code == "M")
 	var gender_id: int = _DBManager.get_label_id("GENDER", gender_code)
-	var edu_id: int = _DBManager.get_label_id("EDUCATION_LEVEL", "NO_FORMAL")
+	var edu_id: int = _DBManager.get_label_id("EDUCATION_LEVEL", "EDUCATION_LEVEL_1")
 	var birth_reason_id: int = _DBManager.get_label_id("CHANGE_REASON", "BIRTH")
 	var eth_id: int = int(mother["ethnicity_id"])
 	var rel_id: int = int(mother["religion_id"])
@@ -778,14 +778,14 @@ static func _resolve_birth(current_sim_day: int, payload: Dictionary) -> bool:
 	var demographics_cfg: Dictionary = _ManifestManager.load_module("demographics")
 	var ocean_rules: Dictionary = _ManifestManager.load_module("ocean_personality")
 	var arch_nudges: Dictionary = _PersonalityHydrator.get_archetype_nudges(archetypes_cfg, str(mother["district_type"]))
-	var edu_nudges: Dictionary = _PersonalityHydrator.get_education_nudges(demographics_cfg, "NO_FORMAL")
+	var edu_nudges: Dictionary = _PersonalityHydrator.get_education_nudges(demographics_cfg, "EDUCATION_LEVEL_1")
 	var deprivation_ratio: float = clampf(float(mother["base_unemployment_rate"]) * 2.5, 0.0, 1.0)
 
 	var child_traits: Dictionary = _PersonalityHydrator.roll_child_traits(
 		mother_traits, spouse_traits, ocean_rules, arch_nudges, edu_nudges, rng
 	)
 	_PersonalityHydrator.populate_cognitive_and_clinical_profile(
-		child_traits, ocean_rules, 0.0, "NO_FORMAL", deprivation_ratio, rng
+		child_traits, ocean_rules, 0.0, "EDUCATION_LEVEL_1", deprivation_ratio, rng
 	)
 
 	var ok: bool = _DBManager.execute_batch([

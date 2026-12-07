@@ -57,7 +57,7 @@
     "RECTORY": {
       "role_title": "CLERGY",
       "contract_class": "FORMAL_LEGAL",
-      "education_required": "O_LEVELS_CSE",
+      "education_required": "EDUCATION_LEVEL_5",
       "require_unmarried": false,
       "relocates_family": true,
       "auto_fill_vacant": true,
@@ -67,7 +67,7 @@
     "CHURCH_CARETAKER_LODGE": {
       "role_title": "CARETAKER",
       "contract_class": "FORMAL_LEGAL",
-      "education_required": "NO_FORMAL",
+      "education_required": "EDUCATION_LEVEL_1",
       "require_unmarried": false,
       "relocates_family": true,
       "auto_fill_vacant": true,
@@ -77,7 +77,7 @@
     "CARETAKER_LODGE": {
       "role_title": "CARETAKER",
       "contract_class": "FORMAL_LEGAL",
-      "education_required": "NO_FORMAL",
+      "education_required": "EDUCATION_LEVEL_1",
       "require_unmarried": false,
       "relocates_family": true,
       "auto_fill_vacant": true,
@@ -87,7 +87,7 @@
     "NURSES_QUARTERS": {
       "role_title": "HOSPITAL_NURSE",
       "contract_class": "FORMAL_LEGAL",
-      "education_required": "POLYTECHNIC_DIPLOMA",
+      "education_required": "EDUCATION_LEVEL_11",
       "require_unmarried": true,
       "relocates_family": false,
       "auto_fill_vacant": true,
@@ -97,7 +97,7 @@
     "DOCTORS_QUARTERS": {
       "role_title": "HOSPITAL_RESIDENT_DOCTOR",
       "contract_class": "FORMAL_LEGAL",
-      "education_required": "DEGREE_OR_HIGHER",
+      "education_required": "EDUCATION_LEVEL_12",
       "require_unmarried": true,
       "relocates_family": false,
       "auto_fill_vacant": true,
@@ -107,7 +107,7 @@
     "STUDENT_HALLS": {
       "role_title": "HIGHER_ED_STUDENT",
       "contract_class": "ENCLAVE_STUDENT",
-      "education_required": "A_LEVELS",
+      "education_required": "EDUCATION_LEVEL_8",
       "require_unmarried": true,
       "relocates_family": false,
       "auto_fill_vacant": true,
@@ -117,7 +117,7 @@
     "STATION_HOUSE": {
       "role_title": "POLICE_CONSTABLE",
       "contract_class": "FORMAL_LEGAL",
-      "education_required": "O_LEVELS_CSE",
+      "education_required": "EDUCATION_LEVEL_5",
       "require_unmarried": true,
       "relocates_family": false,
       "auto_fill_vacant": true,
@@ -127,7 +127,7 @@
     "CELL_BLOCK": {
       "role_title": "PRISON_INMATE",
       "contract_class": "CUSTODIAL_INMATE",
-      "education_required": "NO_FORMAL",
+      "education_required": "EDUCATION_LEVEL_1",
       "require_unmarried": false,
       "relocates_family": false,
       "auto_fill_vacant": false,

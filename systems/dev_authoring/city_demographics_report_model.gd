@@ -776,29 +776,29 @@ static func _build_education_comparison(demographics: Dictionary, sim_day: int, 
 
 	var rates: Array = demographics.get("education_attainment_model", {}).get("cohort_attainment_rates", [])
 	var exp_accum: Dictionary = {
-		"UNIVERSITY_DEGREE": 0.0,
-		"POLYTECHNIC_DIPLOMA": 0.0,
-		"A_LEVELS": 0.0,
-		"O_LEVELS_CSE": 0.0,
-		"NO_FORMAL": 0.0
+		"EDUCATION_LEVEL_13": 0.0,
+		"EDUCATION_LEVEL_11": 0.0,
+		"EDUCATION_LEVEL_8": 0.0,
+		"EDUCATION_LEVEL_5": 0.0,
+		"EDUCATION_LEVEL_1": 0.0
 	}
 	var cohort_n: float = float(maxi(1, rates.size()))
 	for band in rates:
 		var mp: Dictionary = band.get("male_probabilities", {})
 		var fp: Dictionary = band.get("female_probabilities", {})
-		var u_p: float = (float(mp.get("UNIVERSITY_DEGREE", 0.0)) + float(fp.get("UNIVERSITY_DEGREE", 0.0))) * 0.5
-		var p_p: float = (float(mp.get("POLYTECHNIC_DIPLOMA", 0.0)) + float(fp.get("POLYTECHNIC_DIPLOMA", 0.0))) * 0.5
-		var a_p: float = (float(mp.get("A_LEVELS", 0.0)) + float(fp.get("A_LEVELS", 0.0))) * 0.5
-		var o_p: float = (float(mp.get("O_LEVELS_CSE", 0.0)) + float(fp.get("O_LEVELS_CSE", 0.0))) * 0.5
+		var u_p: float = (float(mp.get("EDUCATION_LEVEL_13", 0.0)) + float(fp.get("EDUCATION_LEVEL_13", 0.0))) * 0.5
+		var p_p: float = (float(mp.get("EDUCATION_LEVEL_11", 0.0)) + float(fp.get("EDUCATION_LEVEL_11", 0.0))) * 0.5
+		var a_p: float = (float(mp.get("EDUCATION_LEVEL_8", 0.0)) + float(fp.get("EDUCATION_LEVEL_8", 0.0))) * 0.5
+		var o_p: float = (float(mp.get("EDUCATION_LEVEL_5", 0.0)) + float(fp.get("EDUCATION_LEVEL_5", 0.0))) * 0.5
 		var sum_qual: float = minf(1.0, u_p + p_p + a_p + (o_p * 0.5))
-		exp_accum["UNIVERSITY_DEGREE"] += u_p / cohort_n
-		exp_accum["POLYTECHNIC_DIPLOMA"] += p_p / cohort_n
-		exp_accum["A_LEVELS"] += a_p / cohort_n
-		exp_accum["O_LEVELS_CSE"] += (o_p * 0.5) / cohort_n
-		exp_accum["NO_FORMAL"] += maxf(0.0, 1.0 - sum_qual) / cohort_n
+		exp_accum["EDUCATION_LEVEL_13"] += u_p / cohort_n
+		exp_accum["EDUCATION_LEVEL_11"] += p_p / cohort_n
+		exp_accum["EDUCATION_LEVEL_8"] += a_p / cohort_n
+		exp_accum["EDUCATION_LEVEL_5"] += (o_p * 0.5) / cohort_n
+		exp_accum["EDUCATION_LEVEL_1"] += maxf(0.0, 1.0 - sum_qual) / cohort_n
 
 	var out: Array[Dictionary] = []
-	for code in ["NO_FORMAL", "O_LEVELS_CSE", "A_LEVELS", "POLYTECHNIC_DIPLOMA", "UNIVERSITY_DEGREE"]:
+	for code in ["EDUCATION_LEVEL_1", "EDUCATION_LEVEL_5", "EDUCATION_LEVEL_8", "EDUCATION_LEVEL_11", "EDUCATION_LEVEL_13"]:
 		var exp_pct: float = float(exp_accum.get(code, 0.0)) * 100.0
 		var act_pct: float = (float(act_counts.get(code, 0)) / float(total_adults)) * 100.0
 		out.append({

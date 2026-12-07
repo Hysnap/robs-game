@@ -1558,7 +1558,7 @@ static func expand_staffing_slots(
 		var contract_type_id: int = DB_MANAGER.get_label_id("CONTRACT_TYPE", contract_type_code)
 		var contract_class: String = str(master.get("contract_class", "FORMAL_LEGAL"))
 		var formal_class_id: int = DB_MANAGER.get_label_id("CONTRACT_CLASS", contract_class)
-		var default_edu: String = str(master.get("education_required", "NO_FORMAL"))
+		var default_edu: String = str(master.get("education_required", "EDUCATION_LEVEL_1"))
 		var fallback_edu_id: int = DB_MANAGER.get_label_id("EDUCATION_LEVEL", default_edu)
 		var fallback_role_id: int = DB_MANAGER.get_label_id("ROLE_TITLE", fallback_job)
 

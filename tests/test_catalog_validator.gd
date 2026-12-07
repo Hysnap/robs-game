@@ -5,6 +5,7 @@ const CATALOG_VALIDATOR = preload("res://systems/catalog_validator.gd")
 const COMMODITY_MGR = preload("res://systems/commodity_manager.gd")
 const VERB_ROUTER = preload("res://systems/verb_router.gd")
 const IMPACT_ROUTER = preload("res://systems/impacts/impact_router.gd")
+const MANIFEST_MANAGER = preload("res://systems/scenario_manifest_manager.gd")
 
 func _init() -> void:
 	print("\n=======================================================")
@@ -15,6 +16,9 @@ func _init() -> void:
 	# TEST SUITE 1: AUDIT LIVE ON-DISK CATALOGS
 	# -------------------------------------------------------------
 	print("\n--- [SUITE 1] Auditing Live Disk Catalogs ---")
+	MANIFEST_MANAGER.reset_cache()
+	MANIFEST_MANAGER.set_active_flavours(["core_era", "core_flavour"])
+	var _active_manifest: Dictionary = MANIFEST_MANAGER.get_manifest()
 	VERB_ROUTER.initialize()
 	IMPACT_ROUTER.autoload_sinks("res://data_modules/core/impacts/")
 	

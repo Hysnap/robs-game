@@ -407,11 +407,11 @@
       "COMMUNITY_CENTRE"
     ],
     "fallback_establishment_id": 1,
-    "school_categories": [
-      "PRIMARY_SCHOOL",
-      "SECONDARY_SCHOOL",
-      "UNIVERSITY_OR_POLYTECHNIC"
-    ],
+    "school_categories": {
+      "CHILD": "PRIMARY_SCHOOL",
+      "STUDENT": "SECONDARY_SCHOOL",
+      "HIGHER_ED_STUDENT": "UNIVERSITY_OR_POLYTECHNIC"
+    },
     "category_aliases": {
       "CHURCH": ["PLACE_OF_WORSHIP", "CHURCH", "COMMUNITY_PARISH"],
       "PUB": ["LOCAL_PUB", "PUB", "PUBLIC_HOUSE", "SOCIAL_CLUB", "HOSPITALITY"]

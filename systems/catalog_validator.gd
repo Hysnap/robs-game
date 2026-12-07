@@ -741,7 +741,7 @@ static func validate_society_manifests() -> Dictionary:
 				report["errors"].append("job_definitions role '%s' references unknown CONTRACT_CLASS '%s'!" % [job_code, c_cls])
 				report["is_clean"] = false
 
-			var edu: String = str(job.get("education_required", "NO_FORMAL"))
+			var edu: String = str(job.get("education_required", "EDUCATION_LEVEL_1"))
 			if not has_label.call("EDUCATION_LEVEL", edu):
 				report["errors"].append("job_definitions role '%s' references unknown EDUCATION_LEVEL '%s'!" % [job_code, edu])
 				report["is_clean"] = false

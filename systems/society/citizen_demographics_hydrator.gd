@@ -758,7 +758,7 @@ static func allocate_roles_and_housing(
 			var days_old: int = int(round(float(migrant_age) * 365.25)) + rng.randi_range(0, 364)
 			var dob_day: int = sim_start_day - days_old
 
-			var edu_req: String = str(slot.get("min_education_code", "O_LEVELS_CSE"))
+			var edu_req: String = str(slot.get("min_education_code", "EDUCATION_LEVEL_5"))
 			var edu_id: int = DB_MANAGER.get_label_id("EDUCATION_LEVEL", edu_req)
 			var edu_nudges: Dictionary = PERSONALITY_HYDRATOR.get_education_nudges(demographics, edu_req)
 			var ocean_traits: Dictionary = PERSONALITY_HYDRATOR.roll_independent_adult_traits(ocean_rules, {}, edu_nudges, rng)
@@ -1538,11 +1538,18 @@ static func _collect_anchor_categories(building_classes_cfg: Dictionary, anchor_
 				var c_str: String = str(c_name)
 				if not result[t_str].has(c_str):
 					result[t_str].append(c_str)
-	var school_cfg: Array = anchor_controls.get("school_categories", [])
-	if not school_cfg.is_empty():
+	var school_cfg: Variant = anchor_controls.get("school_categories", {})
+	var school_entries: Array = []
+	if school_cfg is Dictionary:
+		school_entries = (school_cfg as Dictionary).values()
+	elif school_cfg is Array:
+		school_entries = school_cfg
+	else:
+		assert(false, "FATAL: [CitizenDemographicsHydrator] anchor_controls['school_categories'] must be a Dictionary or Array")
+	if not school_entries.is_empty():
 		if not result.has("SCHOOL"):
 			result["SCHOOL"] = []
-		for s_cat in school_cfg:
+		for s_cat in school_entries:
 			var s_str: String = str(s_cat)
 			if not result["SCHOOL"].has(s_str):
 				result["SCHOOL"].append(s_str)
