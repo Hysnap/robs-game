@@ -5,145 +5,13 @@
     "region": "United Kingdom",
     "description": "Victorian and Edwardian UK (1870-1914) map district archetypes, live-in domestic service residences, spatial footprints, and pre-1914 decimal GBP income targets."
   },
-  "setup": {
-    "default_fallback_archetype": "medium_density_residential",
-    "leftover_area_mode": "VACANT",
-    "initial_vacant_roll_probability": 0.09,
-    "vacant_avg_bldg_sqm": 800.0,
-    "persons_per_habitable_unit": 2.6,
-    "min_building_footprint_sqm": 50.0,
-    "default_building_footprint_sqm": 1600.0,
-    "multi_block_area_threshold_ratio": 1.05,
-    "whole_block_campus_min_ratio": 0.7,
-    "sub_block_max_carveout_ratio": 0.25,
-    "quota_variance_range": [0.9, 1.1],
-    "default_travel_dist_m": 750.0,
-    "default_overall_10000m2_pop_density_estimate": 75,
-    "default_residential_10000m2_pop_density_estimate": 125,
-    "default_commercial_10000m2_pop_density_estimate": 60,
-    "default_industrial_10000m2_pop_density_estimate": 5,
-    "concentric_bands": [
-      {
-        "weight_key": "core_weight"
-      },
-      {
-        "weight_key": "inner_weight"
-      },
-      {
-        "weight_key": "mid_weight"
-      },
-      {
-        "weight_key": "outer_weight"
-      }
-    ],
-    "density_profiles": {
-      "default_profile": "balanced",
-      "profiles": {
-        "suburban": {
-          "label": "Predominantly Suburban (Low Density)",
-          "multipliers": {
-            "LOW": 2.5,
-            "MEDIUM": 1.2,
-            "HIGH": 0.25
-          }
-        },
-        "balanced": {
-          "label": "Balanced Town (Mixed Low/Med/High)",
-          "multipliers": {
-            "LOW": 1.0,
-            "MEDIUM": 0.75,
-            "HIGH": 0.5
-          }
-        },
-        "dense": {
-          "label": "Dense Urban Core (Terraces & High-Rise)",
-          "multipliers": {
-            "LOW": 0.2,
-            "MEDIUM": 2.0,
-            "HIGH": 1.5
-          }
-        }
-      }
-    }
-  },
   "commercial": {
-    "display_name": "Commercial Core & Retail Precinct",
-    "sector_class": "COMMERCIAL",
-    "is_eligible_home": false,
-    "is_public_landmark": false,
-    "footprint_size": 1600.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [3, 4],
-    "commercial_units_per_building": [1, 2],
-    "industrial_units_per_building": [0, 1],
-    "res_com_ind_perc": [100, 100, 10],
-    "typical_population_density": 57,
-    "visual_profile": {
-      "color": "#D97706",
-      "roughness": 0.85
-    },
-    "spatial_placement": {
-      "normalized_distance_min": 0.0,
-      "normalized_distance_max": 1.0,
-      "core_weight": 85,
-      "inner_weight": 40,
-      "mid_weight": 20,
-      "outer_weight": 10
-    },
     "population_range": [8, 12],
     "unemployment_rate_range": [0.06, 0.1],
-    "avg_disposable_income_range": [1.6, 2.5],
-    "zone_health_index_range": [70.0, 80.0],
-    "consumer_desperation_index": 0.3,
-    "actual_police_heat": 45.0,
-    "corruption_tolerance": 35.0,
-    "ocean_nudges": {
-      "openness": 0.04,
-      "conscientiousness": 0.02,
-      "extraversion": 0.05,
-      "agreeableness": 0.0,
-      "neuroticism": 0.01
-    }
-  },
-  "municipal_allotments": {
-    "display_name": "Municipal Allotments & Green",
-    "sector_class": "RESIDENTIAL",
-    "is_vacant_plot": true,
-    "use_proprietor_name": false,
-    "is_public_landmark": true,
-    "is_eligible_home": false,
-    "footprint_size": 1600.0,
-    "buildings": [0, 0],
-    "habitable_units_per_building": [0, 0],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [0, 0, 0],
-    "typical_population_density": 0,
-    "population_range": [0, 0],
-    "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [0.0, 0.0],
-    "zone_health_index_range": [70.0, 85.0],
-    "actual_police_heat": 5.0
+    "avg_disposable_income_range": [1.6, 2.5]
   },
   "demolition_cleared_site": {
-    "display_name": "Cleared Site & Open Parking",
-    "sector_class": "COMMERCIAL",
-    "is_vacant_plot": true,
-    "use_proprietor_name": false,
-    "is_eligible_home": false,
-    "is_public_landmark": true,
-    "footprint_size": 1600.0,
-    "buildings": [0, 0],
-    "habitable_units_per_building": [0, 0],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [0, 0, 0],
-    "typical_population_density": 0,
-    "population_range": [0, 0],
-    "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [0.0, 0.0],
-    "zone_health_index_range": [30.0, 45.0],
-    "actual_police_heat": 25.0
+    "display_name": "Cleared Site & Open Parking"
   },
   "railway_sidings_and_scrap": {
     "display_name": "Disused Sidings & Scrap Yard",
@@ -167,43 +35,15 @@
   },
   "high_density_low_rise": {
     "display_name": "Back-to-Back Terraces & Tenement Courts",
-    "sector_class": "RESIDENTIAL",
-    "density_tier": "HIGH",
-    "is_eligible_home": true,
-    "is_public_landmark": false,
-    "footprint_size": 1200.0,
-    "buildings": [1, 1],
     "habitable_units_per_building": [6, 12],
-    "commercial_units_per_building": [0, 1],
-    "industrial_units_per_building": [0, 1],
-    "res_com_ind_perc": [100, 10, 10],
     "typical_population_density": 180,
-    "visual_profile": {
-      "color": "#B91C1C",
-      "roughness": 0.9
-    },
     "spatial_placement": {
-      "normalized_distance_min": 0.1,
-      "normalized_distance_max": 0.8,
       "core_weight": 20,
-      "inner_weight": 75,
-      "mid_weight": 20,
-      "outer_weight": 5
+      "inner_weight": 75
     },
     "population_range": [16, 36],
     "unemployment_rate_range": [0.12, 0.2],
-    "avg_disposable_income_range": [0.85, 1.35],
-    "zone_health_index_range": [50.0, 60.0],
-    "consumer_desperation_index": 0.6,
-    "actual_police_heat": 25.0,
-    "corruption_tolerance": 50.0,
-    "ocean_nudges": {
-      "openness": -0.01,
-      "conscientiousness": 0.01,
-      "extraversion": 0.03,
-      "agreeableness": 0.02,
-      "neuroticism": 0.03
-    }
+    "avg_disposable_income_range": [0.85, 1.35]
   },
   "high_density_high_rise": {
     "display_name": "Model Dwellings & Artisans' Tenements",
@@ -247,43 +87,15 @@
   },
   "suburban_low_density": {
     "display_name": "Victorian Villa Suburb",
-    "sector_class": "RESIDENTIAL",
-    "density_tier": "LOW",
-    "is_eligible_home": false,
-    "is_public_landmark": false,
-    "footprint_size": 400.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [2, 2],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 0, 0],
     "typical_population_density": 90,
-    "visual_profile": {
-      "color": "#15803D",
-      "roughness": 0.95
-    },
     "spatial_placement": {
-      "normalized_distance_min": 0.4,
-      "normalized_distance_max": 1.0,
-      "core_weight": 0,
       "inner_weight": 10,
-      "mid_weight": 30,
-      "outer_weight": 45
+      "mid_weight": 30
     },
     "population_range": [5, 7],
     "unemployment_rate_range": [0.02, 0.05],
     "avg_disposable_income_range": [3.2, 5.5],
-    "zone_health_index_range": [80.0, 92.0],
-    "consumer_desperation_index": 0.12,
-    "actual_police_heat": 5.0,
-    "corruption_tolerance": 20.0,
-    "ocean_nudges": {
-      "openness": 0.02,
-      "conscientiousness": 0.05,
-      "extraversion": -0.01,
-      "agreeableness": 0.02,
-      "neuroticism": -0.04
-    }
+    "consumer_desperation_index": 0.12
   },
   "victorian_low_density": {
     "display_name": "Large Victorian Townhouse & Mansion",
@@ -328,43 +140,14 @@
   },
   "medium_density_residential": {
     "display_name": "By-Law Terraced & Bay-Windowed Houses",
-    "sector_class": "RESIDENTIAL",
-    "density_tier": "MEDIUM",
-    "is_eligible_home": false,
-    "is_public_landmark": false,
-    "footprint_size": 800.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [3, 5],
-    "commercial_units_per_building": [0, 1],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 5, 0],
     "typical_population_density": 145,
-    "visual_profile": {
-      "color": "#EA580C",
-      "roughness": 0.85
-    },
     "spatial_placement": {
-      "normalized_distance_min": 0.25,
-      "normalized_distance_max": 0.9,
       "core_weight": 5,
-      "inner_weight": 80,
-      "mid_weight": 60,
-      "outer_weight": 15
+      "inner_weight": 80
     },
     "population_range": [10, 18],
     "unemployment_rate_range": [0.07, 0.13],
-    "avg_disposable_income_range": [1.4, 2.2],
-    "zone_health_index_range": [65.0, 78.0],
-    "consumer_desperation_index": 0.35,
-    "actual_police_heat": 15.0,
-    "corruption_tolerance": 35.0,
-    "ocean_nudges": {
-      "openness": 0.0,
-      "conscientiousness": 0.03,
-      "extraversion": 0.0,
-      "agreeableness": 0.02,
-      "neuroticism": -0.01
-    }
+    "avg_disposable_income_range": [1.4, 2.2]
   },
   "medium_density_victorian_residential": {
     "display_name": "Victorian Semi-Detached Villas",
@@ -408,108 +191,20 @@
   },
   "industrial": {
     "display_name": "Canal-Side Manufactories & Works",
-    "sector_class": "INDUSTRIAL",
-    "is_public_landmark": false,
-    "is_eligible_home": false,
-    "footprint_size": 2600.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [0, 1],
-    "commercial_units_per_building": [0, 1],
-    "industrial_units_per_building": [1, 3],
-    "res_com_ind_perc": [10, 10, 100],
-    "typical_population_density": 5,
-    "visual_profile": {
-      "color": "#4B5563",
-      "roughness": 0.6
-    },
     "spatial_placement": {
-      "normalized_distance_min": 0.15,
-      "normalized_distance_max": 1.0,
       "core_weight": 10,
       "inner_weight": 35,
-      "mid_weight": 45,
       "outer_weight": 30
     },
     "population_range": [0, 4],
     "unemployment_rate_range": [0.03, 0.07],
-    "avg_disposable_income_range": [1.1, 1.8],
-    "zone_health_index_range": [55.0, 65.0],
-    "consumer_desperation_index": 0.4,
-    "actual_police_heat": 10.0,
-    "corruption_tolerance": 40.0,
-    "ocean_nudges": {
-      "openness": -0.02,
-      "conscientiousness": 0.02,
-      "extraversion": 0.01,
-      "agreeableness": -0.01,
-      "neuroticism": 0.02
-    }
+    "avg_disposable_income_range": [1.1, 1.8]
   },
   "place_of_worship": {
-    "display_name": "Parish Church & Nonconformist Chapel",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_eligible_home": false,
-    "is_public_landmark": true,
-    "establishment_category": "PLACE_OF_WORSHIP",
-    "footprint_size": 1600.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [0, 1],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 0, 0],
-    "typical_population_density": 8,
-    "spatial_rules": {
-      "placement_mode": "CADENCE",
-      "min_city_population": 0,
-      "norm_distance_range": [0.1, 0.85],
-      "pop_ratio": 3000.0,
-      "travel_dist_m": 1600.0
-    },
-    "visual_profile": {
-      "color": "#A855F7",
-      "roughness": 0.85
-    },
-    "population_range": [0, 3],
-    "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [65.0, 90.0],
-    "zone_health_index_range": [80.0, 90.0],
-    "consumer_desperation_index": 0.15,
-    "actual_police_heat": 10.0,
-    "corruption_tolerance": 15.0
+    "display_name": "Parish Church & Nonconformist Chapel"
   },
   "primary_school": {
-    "display_name": "Board School & Elementary School",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_public_landmark": true,
-    "establishment_category": "PRIMARY_SCHOOL",
-    "is_eligible_home": false,
-    "footprint_size": 1600.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [0, 1],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 0, 0],
-    "typical_population_density": 8,
-    "spatial_rules": {
-      "placement_mode": "CADENCE",
-      "min_city_population": 0,
-      "norm_distance_range": [0.1, 0.85],
-      "travel_dist_m": 2400.0,
-      "pop_ratio": 2000.0
-    },
-    "visual_profile": {
-      "color": "#FBBF24",
-      "roughness": 0.7
-    },
-    "population_range": [0, 3],
-    "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [70.0, 95.0],
-    "zone_health_index_range": [75.0, 85.0],
-    "consumer_desperation_index": 0.2,
-    "actual_police_heat": 15.0,
-    "corruption_tolerance": 20.0
+    "display_name": "Board School & Elementary School"
   },
   "industrial_automotive_works": {
     "display_name": "Steam Locomotive, Carriage & Engineering Works",
@@ -547,37 +242,7 @@
     "corruption_tolerance": 20.0
   },
   "secondary_school": {
-    "display_name": "Grammar School & Mechanics' Institute",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_eligible_home": false,
-    "is_public_landmark": true,
-    "establishment_category": "SECONDARY_SCHOOL",
-    "footprint_size": 6400.0,
-    "buildings": [2, 4],
-    "habitable_units_per_building": [0, 1],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 0, 0],
-    "typical_population_density": 6,
-    "spatial_rules": {
-      "placement_mode": "CADENCE",
-      "min_city_population": 0,
-      "norm_distance_range": [0.1, 0.85],
-      "travel_dist_m": 2500.0,
-      "pop_ratio": 8000.0
-    },
-    "visual_profile": {
-      "color": "#F59E0B",
-      "roughness": 0.7
-    },
-    "population_range": [0, 10],
-    "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [70.0, 95.0],
-    "zone_health_index_range": [70.0, 80.0],
-    "consumer_desperation_index": 0.3,
-    "actual_police_heat": 25.0,
-    "corruption_tolerance": 25.0
+    "display_name": "Grammar School & Mechanics' Institute"
   },
   "jobcentre_block": {
     "display_name": "Poor Law Union Workhouse & Relieving Office",
@@ -613,117 +278,13 @@
     "corruption_tolerance": 40.0
   },
   "local_government": {
-    "display_name": "Town Hall & Municipal Corporation",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_public_landmark": true,
-    "establishment_category": "LOCAL_GOVERNMENT",
-    "is_eligible_home": false,
-    "footprint_size": 40000.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [0, 0],
-    "commercial_units_per_building": [0, 2],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [0, 50, 0],
-    "typical_population_density": 0,
-    "spatial_rules": {
-      "placement_mode": "EXACT_CORE",
-      "min_city_population": 0,
-      "norm_distance_range": [0.0, 0.05],
-      "max_per_city": 1,
-      "travel_dist_m": 15000.0,
-      "pop_ratio": 120000.0
-    },
-    "visual_profile": {
-      "color": "#4338CA",
-      "roughness": 0.5
-    },
-    "population_range": [0, 0],
-    "unemployment_rate_range": [0.0, 0.02],
-    "avg_disposable_income_range": [120.0, 160.0],
-    "zone_health_index_range": [85.0, 95.0],
-    "consumer_desperation_index": 0.1,
-    "actual_police_heat": 40.0,
-    "corruption_tolerance": 20.0
+    "display_name": "Town Hall & Municipal Corporation"
   },
   "hospital_site": {
-    "display_name": "Voluntary General Infirmary & Dispensary",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_eligible_home": false,
-    "is_public_landmark": true,
-    "establishment_category": "HOSPITAL",
-    "footprint_size": 40000.0,
-    "buildings": [1, 2],
-    "habitable_units_per_building": [1, 2],
-    "commercial_units_per_building": [1, 2],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [50, 100, 0],
-    "typical_population_density": 1,
-    "visual_profile": {
-      "color": "#0284C7",
-      "roughness": 0.6
-    },
-    "spatial_rules": {
-      "placement_mode": "CONCENTRIC_RADIAL",
-      "min_city_population": 0,
-      "pop_ratio": 30000.0,
-      "max_per_city": 3,
-      "norm_distance_range": [0.25, 0.65],
-      "travel_dist_m": 3500.0,
-      "repel_sectors": ["INDUSTRIAL"],
-      "prefer_sectors": ["COMMERCIAL", "RESIDENTIAL"]
-    },
-    "population_range": [90, 175],
-    "unemployment_rate_range": [0.01, 0.03],
-    "avg_disposable_income_range": [110.0, 140.0],
-    "zone_health_index_range": [85.0, 95.0],
-    "consumer_desperation_index": 0.1,
-    "actual_police_heat": 30.0,
-    "corruption_tolerance": 15.0
+    "display_name": "Voluntary General Infirmary & Dispensary"
   },
   "university_campus": {
-    "display_name": "University College & Technical Institute",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_public_landmark": true,
-    "is_eligible_home": false,
-    "establishment_category": "UNIVERSITY_OR_POLYTECHNIC",
-    "footprint_size": 40000.0,
-    "buildings": [1, 2],
-    "habitable_units_per_building": [10, 30],
-    "commercial_units_per_building": [1, 2],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 50, 0],
-    "typical_population_density": 20,
-    "visual_profile": {
-      "color": "#7E22CE",
-      "roughness": 0.7
-    },
-    "spatial_rules": {
-      "placement_mode": "CONCENTRIC_RADIAL",
-      "min_city_population": 50000,
-      "pop_ratio": 60000.0,
-      "max_per_city": 2,
-      "norm_distance_range": [0.35, 0.7],
-      "travel_dist_m": 4500.0,
-      "repel_sectors": ["INDUSTRIAL"],
-      "prefer_sectors": ["RESIDENTIAL", "COMMERCIAL"]
-    },
-    "population_range": [26, 156],
-    "unemployment_rate_range": [0.05, 0.1],
-    "avg_disposable_income_range": [45.0, 70.0],
-    "zone_health_index_range": [80.0, 90.0],
-    "consumer_desperation_index": 0.25,
-    "actual_police_heat": 20.0,
-    "corruption_tolerance": 30.0,
-    "ocean_nudges": {
-      "openness": 0.12,
-      "conscientiousness": 0.04,
-      "extraversion": 0.04,
-      "agreeableness": 0.02,
-      "neuroticism": 0.01
-    }
+    "display_name": "University College & Technical Institute"
   },
   "sports_arena": {
     "display_name": "County Cricket & Football Ground",
@@ -762,223 +323,21 @@
     "corruption_tolerance": 35.0
   },
   "municipal_park": {
-    "display_name": "Public Pleasure Ground & Arboretum",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_eligible_home": false,
-    "is_public_landmark": true,
-    "establishment_category": "MUNICIPAL_PARK",
-    "footprint_size": 40000.0,
-    "buildings": [0, 1],
-    "habitable_units_per_building": [0, 1],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 0, 0],
-    "typical_population_density": 0,
-    "spatial_rules": {
-      "placement_mode": "CONCENTRIC_RADIAL",
-      "min_city_population": 25000,
-      "pop_ratio": 25000.0,
-      "max_per_city": 20,
-      "norm_distance_range": [0.1, 0.9],
-      "travel_dist_m": 2000.0,
-      "repel_sectors": [],
-      "prefer_sectors": ["RESIDENTIAL"]
-    },
-    "visual_profile": {
-      "color": "#22C55E",
-      "roughness": 0.95
-    },
-    "population_range": [0, 4],
-    "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [90.0, 120.0],
-    "zone_health_index_range": [90.0, 98.0],
-    "consumer_desperation_index": 0.05,
-    "actual_police_heat": 10.0,
-    "corruption_tolerance": 10.0
+    "display_name": "Public Pleasure Ground & Arboretum"
   },
   "civic_penal_block": {
-    "display_name": "County Gaol & House of Correction",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_eligible_home": false,
-    "is_public_landmark": true,
-    "establishment_category": "PRISON",
-    "footprint_size": 25000.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [45, 100],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 0, 0],
-    "typical_population_density": 75,
-    "spatial_rules": {
-      "placement_mode": "OUTER_FRINGE",
-      "min_city_population": 50000,
-      "max_per_city": 1,
-      "norm_distance_range": [0.7, 0.95],
-      "travel_dist_m": 5000.0,
-      "repel_sectors": ["RESIDENTIAL", "COMMERCIAL"],
-      "prefer_sectors": ["INDUSTRIAL"]
-    },
-    "visual_profile": {
-      "color": "#374151",
-      "roughness": 0.5
-    },
-    "population_range": [117, 260],
-    "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [10.0, 25.0],
-    "zone_health_index_range": [60.0, 70.0],
-    "consumer_desperation_index": 0.5,
-    "actual_police_heat": 70.0,
-    "corruption_tolerance": 40.0,
-    "ocean_nudges": {
-      "openness": -0.03,
-      "conscientiousness": -0.08,
-      "extraversion": 0.04,
-      "agreeableness": -0.1,
-      "neuroticism": 0.08
-    }
+    "display_name": "County Gaol & House of Correction"
   },
   "police_headquarters": {
-    "display_name": "Central Police Office & Bridewell",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_eligible_home": false,
-    "is_public_landmark": true,
-    "establishment_category": "POLICE_HQ",
-    "footprint_size": 40000.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [0, 0],
-    "commercial_units_per_building": [0, 2],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [0, 50, 0],
-    "typical_population_density": 0,
-    "spatial_rules": {
-      "placement_mode": "CONCENTRIC_RADIAL",
-      "min_city_population": 0,
-      "pop_ratio": 40000.0,
-      "max_per_city": 1,
-      "norm_distance_range": [0.0, 0.75],
-      "travel_dist_m": 5000.0
-    },
-    "visual_profile": {
-      "color": "#4338CA",
-      "roughness": 0.5
-    },
-    "population_range": [0, 0],
-    "unemployment_rate_range": [0.0, 0.02],
-    "avg_disposable_income_range": [120.0, 160.0],
-    "zone_health_index_range": [85.0, 95.0],
-    "consumer_desperation_index": 0.1,
-    "actual_police_heat": 40.0,
-    "corruption_tolerance": 20.0
+    "display_name": "Central Police Office & Bridewell"
   },
   "police_station": {
-    "display_name": "Ward Police Station",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_eligible_home": false,
-    "is_public_landmark": true,
-    "establishment_category": "POLICE_STATION",
-    "footprint_size": 20000.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [0, 0],
-    "commercial_units_per_building": [0, 2],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [0, 50, 0],
-    "typical_population_density": 0,
-    "spatial_rules": {
-      "placement_mode": "CONCENTRIC_RADIAL",
-      "min_city_population": 60000,
-      "pop_ratio": 50000.0,
-      "max_per_city": 10,
-      "norm_distance_range": [0.0, 0.99],
-      "travel_dist_m": 5000.0
-    },
-    "visual_profile": {
-      "color": "#4338CA",
-      "roughness": 0.5
-    },
-    "population_range": [0, 0],
-    "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [120.0, 160.0],
-    "zone_health_index_range": [85.0, 95.0],
-    "consumer_desperation_index": 0.1,
-    "actual_police_heat": 40.0,
-    "corruption_tolerance": 20.0
+    "display_name": "Ward Police Station"
   },
   "fire_station_depot": {
-    "display_name": "Corporation Fire Engine House",
-    "sector_class": "CIVIC",
-    "use_proprietor_name": false,
-    "is_eligible_home": false,
-    "is_public_landmark": true,
-    "establishment_category": "FIRE_STATION",
-    "footprint_size": 6400.0,
-    "buildings": [1, 2],
-    "habitable_units_per_building": [0, 0],
-    "commercial_units_per_building": [0, 0],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [0, 0, 0],
-    "typical_population_density": 0,
-    "spatial_rules": {
-      "placement_mode": "CONCENTRIC_RADIAL",
-      "min_city_population": 15000,
-      "pop_ratio": 35000.0,
-      "max_per_city": 5,
-      "norm_distance_range": [0.15, 0.7],
-      "travel_dist_m": 5000.0,
-      "prefer_sectors": ["COMMERCIAL", "INDUSTRIAL"]
-    },
-    "visual_profile": {
-      "color": "#DC2626",
-      "roughness": 0.6
-    },
-    "population_range": [0, 0],
-    "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [95.0, 130.0],
-    "zone_health_index_range": [80.0, 92.0],
-    "consumer_desperation_index": 0.15,
-    "actual_police_heat": 20.0,
-    "corruption_tolerance": 15.0
+    "display_name": "Corporation Fire Engine House"
   },
   "traditional_market_square": {
-    "display_name": "Corn Exchange, Market Hall & High Street",
-    "sector_class": "COMMERCIAL",
-    "is_eligible_home": true,
-    "is_public_landmark": true,
-    "footprint_size": 1600.0,
-    "buildings": [1, 1],
-    "habitable_units_per_building": [3, 5],
-    "commercial_units_per_building": [2, 3],
-    "industrial_units_per_building": [0, 0],
-    "res_com_ind_perc": [100, 100, 0],
-    "typical_population_density": 65,
-    "visual_profile": {
-      "color": "#B45309",
-      "roughness": 0.85
-    },
-    "spatial_placement": {
-      "normalized_distance_min": 0.0,
-      "normalized_distance_max": 0.4,
-      "core_weight": 90,
-      "inner_weight": 40,
-      "mid_weight": 10,
-      "outer_weight": 0
-    },
-    "population_range": [8, 13],
-    "unemployment_rate_range": [0.06, 0.1],
-    "avg_disposable_income_range": [85.0, 115.0],
-    "zone_health_index_range": [72.0, 84.0],
-    "consumer_desperation_index": 0.25,
-    "actual_police_heat": 35.0,
-    "corruption_tolerance": 30.0,
-    "ocean_nudges": {
-      "openness": 0.03,
-      "conscientiousness": 0.02,
-      "extraversion": 0.06,
-      "agreeableness": 0.01,
-      "neuroticism": 0.0
-    }
+    "display_name": "Corn Exchange, Market Hall & High Street"
   }
 }

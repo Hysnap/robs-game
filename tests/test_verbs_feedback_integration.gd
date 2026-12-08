@@ -9,11 +9,16 @@ const COMMODITY_MGR = preload("res://systems/commodity_manager.gd")
 const FEEDBACK_TRANSLATOR = preload("res://scenes/ui/feedback/feedback_translator.gd")
 const DB_MANAGER = preload("res://systems/db_manager.gd")
 const CALENDAR_HELPER = preload("res://systems/calendar_helper.gd")
+const MANIFEST_MANAGER = preload("res://systems/scenario_manifest_manager.gd")
 
 func _init() -> void:
 	print("\n=======================================================")
 	print("    TESTING REAL ACTIONS + MODULAR FEEDBACK PIPELINE   ")
 	print("=======================================================")
+
+	MANIFEST_MANAGER.reset_cache()
+	MANIFEST_MANAGER.set_active_flavours(["core_era", "core_flavour"])
+	var _active_manifest: Dictionary = MANIFEST_MANAGER.get_manifest()
 
 	assert(DB_MANAGER.initialize_database(true, ":memory:"), "Failed to initialize in-memory DB!")
 	VERB_ROUTER.initialize()

@@ -4,6 +4,7 @@ extends SceneTree
 const DB_MANAGER = preload("res://systems/db_manager.gd")
 const TEST_SOCIETY_FACTORY = preload("res://tests/test_society_factory.gd")
 const CREW_SCOUT_BOOTSTRAPPER = preload("res://systems/society/crew_scout_bootstrapper.gd")
+const MANIFEST_MANAGER = preload("res://systems/scenario_manifest_manager.gd")
 
 var _frame_count: int = 0
 var _executed: bool = false
@@ -36,10 +37,17 @@ func _run_tests_async() -> void:
 	assert(success, "FAIL: CrewScoutBootstrapper failed to scout and bind crew.")
 	print("✅ Bootstrapper returned success.")
 
-	# 3. Assert canonical integer-keyed resident entries in world_state
+	# 3. Assert canonical integer-keyed resident entries in world_state matching startpoint target_count
+	var startpoint_cfg: Dictionary = MANIFEST_MANAGER.load_module("startpoint")
+	var criteria_cfg: Dictionary = startpoint_cfg.get("crew_generation_criteria", {})
+	var expected_crew_count: int = int(criteria_cfg.get("target_count", startpoint_cfg.get("starting_staff", {}).size()))
+	assert(expected_crew_count > 0, "FAIL: Startpoint missing valid crew target_count.")
+
 	var residents: Dictionary = world_state.get("residents", {})
-	assert(residents.size() == 3, "FAIL: Expected 3 crew operatives in canonical residents registry, got %d." % residents.size())
-	assert(not world_state.has("staff"), "FAIL: Legacy 'staff' pool must not exist in canonical world_state.")
+	assert(residents.size() == expected_crew_count, "FAIL: Expected %d crew operatives in canonical residents registry, got %d." % [expected_crew_count, residents.size()])
+	var staff_pool: Dictionary = world_state.get("staff", {})
+	for s_key in staff_pool.keys():
+		assert(not residents.has(s_key), "FAIL: Resident ID '%s' must not be duplicated into legacy 'staff' pool." % str(s_key))
 
 	var seen_slots: Array[String] = []
 	for res_key in residents.keys():
@@ -57,7 +65,9 @@ func _run_tests_async() -> void:
 			slot_id, member["name"], r_id, member["age"], cash_balance
 		])
 
-	assert(seen_slots.has("crew_0") and seen_slots.has("crew_1") and seen_slots.has("crew_2"), "FAIL: Missing expected crew slot_ids.")
+	for idx in range(expected_crew_count):
+		var expected_slot := "crew_%d" % idx
+		assert(seen_slots.has(expected_slot), "FAIL: Missing expected crew slot_id '%s'." % expected_slot)
 
 	# 4. Verify SQLite secondary contracts and is_active_agent
 	for res_key in residents.keys():

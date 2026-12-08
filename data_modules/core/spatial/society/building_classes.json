@@ -29,7 +29,7 @@
       "tenure_type": "PRIVATE_COMMERCIAL_LEASE",
       "is_public_landmark": false,
       "use_proprietor_name": false,
-      "spawns_in_archetypes": ["commercial"],
+      "spawns_in_archetypes": ["commercial", "traditional_market_square"],
       "footprint_sqm": 160.0,
       "default_capacity": 4
     },
@@ -146,6 +146,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density",
         "local_government",
         "hospital_site",
@@ -176,6 +177,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density",
         "local_government",
         "hospital_site",
@@ -228,6 +230,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density"
       ],
       "default_capacity": 60,
@@ -256,6 +259,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density"
       ],
       "default_capacity": 8,
@@ -280,6 +284,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density"
       ],
       "default_capacity": 8,
@@ -304,6 +309,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density"
       ],
       "default_capacity": 8,
@@ -327,6 +333,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density"
       ],
       "default_capacity": 10,
@@ -349,6 +356,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density"
       ],
       "default_capacity": 8,
@@ -373,6 +381,7 @@
         "commercial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density",
         "hospital_site"
       ],
@@ -399,6 +408,7 @@
         "commercial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density"
       ],
       "default_capacity": 8,
@@ -416,7 +426,11 @@
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
-      "spawns_in_archetypes": ["commercial", "local_government"],
+      "spawns_in_archetypes": [
+        "commercial",
+        "traditional_market_square",
+        "local_government"
+      ],
       "default_capacity": 10,
       "customer_travel_distance_m": 4000.0,
       "required_customer_threshold": 9500,
@@ -440,6 +454,7 @@
       "spawns_in_archetypes": [
         "commercial",
         "suburban_low_density",
+        "traditional_market_square",
         "local_government"
       ],
       "default_capacity": 8,
@@ -456,7 +471,11 @@
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": true,
-      "spawns_in_archetypes": ["commercial", "suburban_low_density"],
+      "spawns_in_archetypes": [
+        "commercial",
+        "traditional_market_square",
+        "suburban_low_density"
+      ],
       "default_capacity": 6,
       "customer_travel_distance_m": 2500.0,
       "required_customer_threshold": 3200,
@@ -475,6 +494,7 @@
       "spawns_in_archetypes": [
         "commercial",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density"
       ],
       "default_capacity": 6,
@@ -491,7 +511,11 @@
       "sector": "COMMERCIAL",
       "is_public_landmark": false,
       "use_proprietor_name": false,
-      "spawns_in_archetypes": ["commercial", "local_government"],
+      "spawns_in_archetypes": [
+        "commercial",
+        "traditional_market_square",
+        "local_government"
+      ],
       "default_capacity": 12,
       "footprint_sqm": 800.0,
       "customer_travel_distance_m": 6000.0,
@@ -745,6 +769,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density",
         "university_campus"
       ],
@@ -774,6 +799,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density",
         "university_campus"
       ],
@@ -801,6 +827,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density",
         "local_government",
         "hospital_site",
@@ -854,6 +881,7 @@
         "industrial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "suburban_low_density",
         "local_government"
       ],
@@ -905,6 +933,7 @@
         "commercial",
         "high_density_low_rise",
         "medium_density_residential",
+        "traditional_market_square",
         "local_government"
       ],
       "default_capacity": 40,
@@ -926,7 +955,11 @@
       "sector": "CIVIC_SERVICE",
       "is_public_landmark": true,
       "use_proprietor_name": false,
-      "spawns_in_archetypes": ["local_government", "commercial"],
+      "spawns_in_archetypes": [
+        "local_government",
+        "traditional_market_square",
+        "commercial"
+      ],
       "default_capacity": 50,
       "customer_travel_distance_m": 8000.0,
       "required_customer_threshold": 50000,
