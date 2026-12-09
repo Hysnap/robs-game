@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "verb_token": "CREATE_OBLIGATION"
+  },
+  "SUCCESS": [
+    "Set up that {obligation_type} obligation for {amount} with {counterparty_id} at {target_node_id}. All {done}, {boss}.",
+    "Recorded {amount} under {obligation_type} for {counterparty_id}—no bother at all.",
+    "Issued the {amount} {obligation_type} claim with {counterparty_id} at {target_node_id}, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to set up a {amount} {obligation_type} obligation with {counterparty_id}, {boss}, but I didn't have enough {wedge} on me to cover the outlay.",
+    "Came up short on {wedge} when trying to open that {obligation_type} obligation with {counterparty_id}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to put that {obligation_type} obligation in place with {counterparty_id}, {boss}.",
+    "Wasn't lined up at {target_node_id} with {counterparty_id} when I went to draw up the {obligation_type} obligation."
+  ]
+}

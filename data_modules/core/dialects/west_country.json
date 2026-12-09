@@ -1,0 +1,17 @@
+{
+  "id": "west_country",
+  "name": "West Country",
+  "replacements": {
+    "boss": ["gaffer", "boss", "my lover"],
+    "wedge": ["brass", "coin", "cash", "money"],
+    "done": ["sorted", "settled", "put to bed", "done"],
+    "shut": ["shut up", "closed", "barred up"],
+    "tired": ["wore out", "dog-tired", "done in"],
+    "waiting": ["biding my time", "hanging about", "waiting"],
+    "night": ["nightfall", "late", "night"]
+  },
+  "affixes": {
+    "openers": ["Ah well,", "Now then,", "Look,"],
+    "closers": ["proper job.", "no bother at all.", "just as you said."]
+  }
+}

@@ -4,14 +4,19 @@ extends SceneTree
 const DB_MANAGER = preload("res://systems/db_manager.gd")
 const CATALOG_VALIDATOR = preload("res://systems/catalog_validator.gd")
 const SYSTEM_AUDITOR = preload("res://systems/system_auditor.gd")
-const MANIFEST_MGR = preload("res://systems/scenario_manifest_manager.gd")
-const PREMISES_BUILDER = preload("res://systems/society/premises_workplace_builder.gd")
-const CITIZEN_HYDRATOR = preload("res://systems/society/citizen_demographics_hydrator.gd")
 const COMMODITY_MGR = preload("res://systems/commodity_manager.gd")
 const VERB_ROUTER = preload("res://systems/verb_router.gd")
 const IMPACT_ROUTER = preload("res://systems/impacts/impact_router.gd")
 
-func _init() -> void:
+const AUDIT_RADIUS: int = 2
+const AUDIT_SEED: String = "test-full-system-audit-seed"
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+func _run_audit() -> void:
+	await process_frame
+
 	print("\n=======================================================")
 	print("       STARTING FULL SYSTEM & CATALOG AUDIT HARNESS    ")
 	print("=======================================================")
@@ -26,12 +31,12 @@ func _init() -> void:
 	var commodities: Dictionary = COMMODITY_MGR.load_hierarchical_commodities("res://data_modules/core/commodities/")
 	var recipes: Dictionary = COMMODITY_MGR.load_hierarchical_commodities("res://data_modules/core/recipes/")
 
-	var world_state := {
+	var catalog_world_state := {
 		"commodity_registry": commodities,
 		"recipe_registry": recipes
 	}
 
-	var catalog_report: Dictionary = CATALOG_VALIDATOR.validate_catalogs(world_state, true)
+	var catalog_report: Dictionary = CATALOG_VALIDATOR.validate_catalogs(catalog_world_state, true)
 	print("  ✓ Commodities Surfaced: %d" % catalog_report.get("commodity_count", 0))
 	print("  ✓ Recipes Surfaced:     %d" % catalog_report.get("recipe_count", 0))
 	assert(catalog_report["is_clean"], "FAILED: CatalogValidator found corrupt commodities or recipes!")
@@ -55,96 +60,32 @@ func _init() -> void:
 	print("  ✓ PASS: All job definitions, archetypes, tenancies, and labels cross-resolve cleanly.")
 
 	# -----------------------------------------------------------------
-	# STAGE 3: DATABASE GENERATION & RELATIONAL INTEGRITY
+	# STAGE 3: SHARED PIPELINE GENERATION VIA TEST_SOCIETY_FACTORY
 	# -----------------------------------------------------------------
-	print("\n[STAGE 3] Rebuilding Database & Running Population Passes...")
-	var db_ok := DB_MANAGER.initialize_database(true)
-	assert(db_ok, "FAILED: DBManager failed to initialize SQLite connection!")
-
-	var archetypes: Dictionary = MANIFEST_MGR.load_module("archetypes")
-	var building_classes: Dictionary = MANIFEST_MGR.load_module("building_classes")
-	var job_defs: Dictionary = MANIFEST_MGR.load_module("job_definitions")
-	var cultural: Dictionary = MANIFEST_MGR.load_module("cultural_demographics")
-	var demographics: Dictionary = MANIFEST_MGR.load_module("demographics")
-	var lexicon: Dictionary = MANIFEST_MGR.load_module("lexicon").duplicate(true)
-	var spatial_lexicon: Dictionary = MANIFEST_MGR.load_module("spatial_lexicon")
-	for k in spatial_lexicon.keys():
-		if k != "_meta":
-			lexicon[k] = spatial_lexicon[k]
-
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1984
-
-	# Controlled multi-district test world
-	var test_world := {
-		"districts": {
-			"dist_civic_core": {
-				"display_name": "Council House Precinct",
-				"district_type": "local_government",
-				"grid_coords": Vector2i(0, 0),
-				"grid_size": Vector2i(1, 1),
-				"actual_building_count": 1,
-				"expected_pop_min": 0,
-				"expected_pop_max": 0,
-				"unemployment_rate": 5.0,
-				"spatial_anchor": Vector2.ZERO
-			},
-			"dist_market_parade": {
-				"display_name": "Market Parade",
-				"district_type": "commercial",
-				"grid_coords": Vector2i(1, 0),
-				"grid_size": Vector2i(1, 1),
-				"actual_building_count": 2,
-				"expected_pop_min": 40,
-				"expected_pop_max": 80,
-				"unemployment_rate": 8.0,
-				"spatial_anchor": Vector2(250.0, 0.0),
-				"building_allocations": [
-					{"building_index": 0, "habitable_units": 6, "commercial_units": 2, "industrial_units": 0},
-					{"building_index": 1, "habitable_units": 6, "commercial_units": 2, "industrial_units": 0}
-				]
-			},
-			"dist_foundry_works": {
-				"display_name": "Canal Works",
-				"district_type": "industrial",
-				"grid_coords": Vector2i(0, 1),
-				"grid_size": Vector2i(1, 1),
-				"actual_building_count": 1,
-				"expected_pop_min": 0,
-				"expected_pop_max": 0,
-				"unemployment_rate": 12.0,
-				"spatial_anchor": Vector2(0.0, 250.0),
-				"building_allocations": [
-					{"building_index": 0, "habitable_units": 0, "commercial_units": 0, "industrial_units": 2}
-				]
-			}
-		}
-	}
-
-	# Run Pass 2: Workplace & Premises Generation (authoritatively populates districts, establishments, and job slots)
-	var physical_state: Dictionary = await PREMISES_BUILDER.run(
-		test_world, archetypes, building_classes, job_defs, cultural, lexicon, rng, Callable()
+	print("\n[STAGE 3] Generating World & Society via TestSocietyFactory (radius=%d, force_rebuild=true)..." % AUDIT_RADIUS)
+	var ws: Dictionary = await TestSocietyFactory.create_test_world(
+		AUDIT_RADIUS, AUDIT_RADIUS, AUDIT_SEED, true
 	)
-	var slots: Array = physical_state.get("available_job_slots", [])
-	print("  ✓ Pass 2 Workplace Positions Generated: %d" % slots.size())
+	assert(not ws.is_empty(), "FAILED: TestSocietyFactory returned an empty world_state!")
 
-	# Run Pass 3: Citizen Demographics & Job Hydration
-	var master_roles: Dictionary = job_defs.get("roles", job_defs)
-	await CITIZEN_HYDRATOR.run(
-		physical_state, demographics, lexicon, master_roles, cultural, rng, Callable()
-	)
+	var metrics: Dictionary = TestSocietyFactory.get_last_build_metrics()
+	print("  ✓ Districts Generated: %d (total build: %d ms)" % [
+		int(metrics.get("district_count", ws.get("districts", {}).size())),
+		int(metrics.get("total_ms", 0))
+	])
 
 	# -----------------------------------------------------------------
 	# STAGE 4: SYSTEM AUDITOR RUNTIME & RELATIONAL HEALTH CHECK
 	# -----------------------------------------------------------------
 	print("\n[STAGE 4] Executing SystemAuditor...")
-	for dist_id in test_world["districts"].keys():
+	var districts: Dictionary = ws.get("districts", {})
+	for dist_id in districts.keys():
 		var res_rows: Array = DB_MANAGER.query_rows(
-			"SELECT COUNT(*) AS pop FROM residents r JOIN households h ON r.household_id = h.household_id JOIN establishments e ON h.establishment_id = e.establishment_id WHERE e.district_id = '%s';" % dist_id
+			"SELECT COUNT(*) AS pop FROM residents r JOIN households h ON r.household_id = h.household_id JOIN establishments e ON h.establishment_id = e.establishment_id WHERE e.district_id = '%s';" % str(dist_id).replace("'", "''")
 		)
-		test_world["districts"][dist_id]["population"] = int(res_rows[0]["pop"]) if not res_rows.is_empty() else 0
+		districts[dist_id]["population"] = int(res_rows[0]["pop"]) if not res_rows.is_empty() else 0
 
-	var auditor_report: Dictionary = SYSTEM_AUDITOR.audit_generation_health(test_world, DB_MANAGER)
+	var auditor_report: Dictionary = SYSTEM_AUDITOR.audit_generation_health(ws, DB_MANAGER)
 	print("  ✓ Total Districts Audited:    %s" % str(auditor_report["metrics"].get("total_districts", 0)))
 	print("  ✓ Total Living Population:    %s" % str(auditor_report["metrics"].get("active_population", 0)))
 	print("  ✓ Total Establishments in DB: %s" % str(auditor_report["metrics"].get("total_establishments", 0)))
@@ -178,4 +119,5 @@ func _init() -> void:
 	print("\n=======================================================")
 	print("     ALL FULL-SYSTEM & AUDIT CHECKS PASSED (100%)      ")
 	print("=======================================================")
-	quit()
+	DB_MANAGER.close_database()
+	quit(0)

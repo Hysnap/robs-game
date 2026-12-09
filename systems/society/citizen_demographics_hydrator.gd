@@ -62,6 +62,7 @@ static func hydrate_households_and_residents(
 	var profiles_cfg: Dictionary = ocean_rules.get("neurodivergence_and_clinical_profiles", {})
 	for tag_code in profiles_cfg.keys():
 		behavioral_tag_label_ids[str(tag_code)] = DB_MANAGER.get_label_id("BEHAVIORAL_TAG", str(tag_code))
+	var personality_flag_label_ids: Dictionary = _resolve_personality_flag_label_ids(ocean_rules)
 
 	var resident_inserts: Array[String] = []
 	var behavioral_tag_inserts: Array[String] = []
@@ -212,12 +213,12 @@ static func hydrate_households_and_residents(
 					ethnicity_id, religion_id, church_id, local_pub_id,
 					openness, conscientiousness, extraversion, agreeableness, neuroticism,
 					iq_score, mental_agility, machiavellianism, empathy_affective, power_entitlement,
-					is_active_agent, valid_from, valid_to, change_reason_id
+					available_hours_week, is_active_agent, valid_from, valid_to, change_reason_id
 				) VALUES (
 					%d, %d, '%s', '%s', '%s', %d, NULL, NULL, %d, %d, %d, %d, NULL, NULL,
 					%.3f, %.3f, %.3f, %.3f, %.3f,
 					%.1f, %.3f, %.3f, %.3f, %.3f,
-					0, %d, NULL, %d
+					NULL, 0, %d, NULL, %d
 				);
 			""" % [
 				r_id, hh_id, first_name, member_surname, member_surname,
@@ -231,14 +232,11 @@ static func hydrate_households_and_residents(
 				sim_start_day, reason_world_gen_id
 			])
 
-			for tag_entry in ocean_traits.get("behavioral_tags", []):
-				var t_code: String = str(tag_entry["code"])
-				var t_label_id: int = int(behavioral_tag_label_ids[t_code])
-				behavioral_tag_inserts.append("""
-					INSERT INTO resident_behavioral_tags (
-						resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
-					) VALUES (%d, %d, %.2f, 0, %d, NULL, %d);
-				""" % [r_id, t_label_id, float(tag_entry["severity"]), sim_start_day, reason_world_gen_id])
+			_append_resident_tag_inserts(
+				behavioral_tag_inserts, r_id, ocean_traits,
+				behavioral_tag_label_ids, personality_flag_label_ids,
+				sim_start_day, reason_world_gen_id
+			)
 
 		household_members_by_hh[hh_id] = hh_member_records
 
@@ -285,6 +283,7 @@ static func hydrate_households_and_residents(
 		"next_household_id": total_hh + 1,
 		"pass3_start_ms": pass3_start_ms,
 		"behavioral_tag_label_ids": behavioral_tag_label_ids,
+		"personality_flag_label_ids": personality_flag_label_ids,
 		"hh_flush_batch": hh_flush_batch
 	}
 
@@ -308,6 +307,15 @@ static func allocate_roles_and_housing(
 
 	var ocean_rules: Dictionary = MANIFEST_MANAGER.load_module("ocean_personality")
 	var civic_cfg: Dictionary = MANIFEST_MANAGER.load_module("civic_hierarchy")
+	var building_classes_cfg: Dictionary = MANIFEST_MANAGER.load_module("building_classes")
+	assert(civic_cfg.has("anchor_controls") and civic_cfg["anchor_controls"] is Dictionary,
+		"FATAL: [CitizenDemographicsHydrator] civic_hierarchy missing 'anchor_controls'")
+	assert(civic_cfg.has("wealth_bracket_rules") and civic_cfg["wealth_bracket_rules"] is Dictionary,
+		"FATAL: [CitizenDemographicsHydrator] civic_hierarchy missing 'wealth_bracket_rules'")
+	var anchor_controls: Dictionary = civic_cfg["anchor_controls"]
+	var wealth_rules: Dictionary = civic_cfg["wealth_bracket_rules"]
+	var majority_age: int = int(demographics.get("legal_and_pension_thresholds", {}).get("majority_head_of_household_age", 18))
+	var hh_wealth_stats: Dictionary = {}
 	var kinship_rules: Dictionary = FAMILY_WEAVER.get_kinship_rules(demographics)
 	var edu_rank_map: Dictionary = HOUSEHOLD_COMPOSER.get_education_rank_map(demographics)
 	var job_roles_cfg: Dictionary = job_definitions.get("roles", job_definitions)
@@ -333,6 +341,7 @@ static func allocate_roles_and_housing(
 	var next_household_id: int = int(hydration_ctx["next_household_id"])
 	var pass3_start_ms: int = int(hydration_ctx["pass3_start_ms"])
 	var behavioral_tag_label_ids: Dictionary = hydration_ctx["behavioral_tag_label_ids"]
+	var personality_flag_label_ids: Dictionary = hydration_ctx["personality_flag_label_ids"]
 	var hh_flush_batch: int = int(hydration_ctx.get("hh_flush_batch", 250))
 
 	# Build spatial position, capacity, and category ID indexes
@@ -358,15 +367,23 @@ static func allocate_roles_and_housing(
 			estab_positions[est_id] = d_pos
 			estab_capacities[est_id] = int(item.get("capacity", 250))
 
+	var anchor_cats_by_type: Dictionary = _collect_anchor_categories(building_classes_cfg, anchor_controls)
+	var church_cats: Array = anchor_cats_by_type.get("CHURCH", [])
+	var pub_cats: Array = anchor_cats_by_type.get("PUB", [])
+	var school_cats: Array = anchor_cats_by_type.get("SCHOOL", [])
+	assert(anchor_controls.has("default_spatial_radius_m"),
+		"FATAL: [CitizenDemographicsHydrator] anchor_controls missing 'default_spatial_radius_m'")
+	var anchor_radius_m: float = float(anchor_controls["default_spatial_radius_m"])
+
 	var church_estabs: Array = []
-	for ch_cat in ["PLACE_OF_WORSHIP", "CHURCH", "COMMUNITY_PARISH"]:
+	for ch_cat in church_cats:
 		if cat_estab_ids.has(ch_cat):
 			for cid in cat_estab_ids[ch_cat]:
 				if not church_estabs.has(cid):
 					church_estabs.append(cid)
 
 	var pub_estabs: Array = []
-	for pb_cat in ["LOCAL_PUB", "PUB", "PUBLIC_HOUSE", "SOCIAL_CLUB", "HOSPITALITY"]:
+	for pb_cat in pub_cats:
 		if cat_estab_ids.has(pb_cat):
 			for pid in cat_estab_ids[pb_cat]:
 				if not pub_estabs.has(pid):
@@ -380,17 +397,21 @@ static func allocate_roles_and_housing(
 			slot["role_code"] = str(slot["role_title"])
 		if not slot.has("min_education_code"):
 			var r_code: String = str(slot.get("role_code", ""))
-			var r_def: Dictionary = job_roles_cfg.get(r_code, {})
-			slot["min_education_code"] = str(slot.get("edu_req", r_def.get("education_required", "NO_FORMAL")))
+			assert(job_roles_cfg.has(r_code) and job_roles_cfg[r_code] is Dictionary,
+				"FATAL: [CitizenDemographicsHydrator] Unknown role '%s' in job_definitions" % r_code)
+			var r_def: Dictionary = job_roles_cfg[r_code]
+			assert(r_def.has("education_required"),
+				"FATAL: [CitizenDemographicsHydrator] Role '%s' missing 'education_required'" % r_code)
+			slot["min_education_code"] = str(slot.get("edu_req", r_def["education_required"]))
 
-	var job_slot_index: SpatialRadiusIndex = ANCHOR_ALLOCATOR.build_job_slot_spatial_index(open_job_slots, estab_positions, 1500.0)
-	var church_spatial_index: SpatialRadiusIndex = ANCHOR_ALLOCATOR.build_establishment_spatial_index(church_estabs, estab_positions, 1500.0)
-	var pub_spatial_index: SpatialRadiusIndex = ANCHOR_ALLOCATOR.build_establishment_spatial_index(pub_estabs, estab_positions, 1500.0)
+	var job_slot_index: SpatialRadiusIndex = ANCHOR_ALLOCATOR.build_job_slot_spatial_index(open_job_slots, estab_positions, anchor_radius_m)
+	var church_spatial_index: SpatialRadiusIndex = ANCHOR_ALLOCATOR.build_establishment_spatial_index(church_estabs, estab_positions, anchor_radius_m)
+	var pub_spatial_index: SpatialRadiusIndex = ANCHOR_ALLOCATOR.build_establishment_spatial_index(pub_estabs, estab_positions, anchor_radius_m)
 	var school_spatial_indexes: Dictionary = {}
-	for s_cat in ["PRIMARY_SCHOOL", "SECONDARY_SCHOOL", "UNIVERSITY_OR_POLYTECHNIC"]:
+	for s_cat in school_cats:
 		var s_ids: Array = cat_estab_ids.get(s_cat, [])
 		if not s_ids.is_empty():
-			school_spatial_indexes[s_cat] = ANCHOR_ALLOCATOR.build_establishment_spatial_index(s_ids, estab_positions, 1500.0)
+			school_spatial_indexes[s_cat] = ANCHOR_ALLOCATOR.build_establishment_spatial_index(s_ids, estab_positions, anchor_radius_m)
 
 	var contract_inserts: Array[String] = []
 	var org_member_inserts: Array[String] = []
@@ -542,7 +563,6 @@ static func allocate_roles_and_housing(
 								var tied_est_id: int = int(tied_unit["establishment_id"])
 								var tied_res_type_id: int = int(tied_unit["residence_type_id"])
 								h_meta["relocated_to_tied"] = true
-								# Move entire household (or single person if solo) into tied accommodation; old home remains vacant
 								resident_updates.append("UPDATE households SET establishment_id = %d, residence_type_id = %d WHERE household_id = %d;" % [
 									tied_est_id, tied_res_type_id, hh_id
 								])
@@ -574,6 +594,7 @@ static func allocate_roles_and_housing(
 									tied_h_id, tied_est_id, r_id, tied_res_type_id,
 									tied_wealth_id, int(h_meta["ethnicity_id"]), int(h_meta["religion_id"]), sim_start_day, reason_world_gen_id
 								])
+								res_record["household_id"] = tied_h_id
 								resident_updates.append("UPDATE residents SET household_id = %d WHERE resident_id = %d;" % [tied_h_id, r_id])
 								resident_updates.append("UPDATE establishments SET is_vacant = 0 WHERE establishment_id = %d;" % tied_est_id)
 								tied_occupants.append({
@@ -585,12 +606,12 @@ static func allocate_roles_and_housing(
 								})
 								local_tied_relocated_count += 1
 				else:
-					assigned_est_id = _transition_to_dole(by_cat, home_estab_id, rng)
+					assigned_est_id = _transition_to_dole(by_cat, anchor_controls, home_estab_id, rng)
 					occ_title = "UNEMPLOYED"
 					contract_class = "INFORMAL_GREY"
 					weekly_hours = 0.0
 					compensation_rate = 0.0
-			elif contract_class == "ENCLAVE_STUDENT" or anchor_cat in ["PRIMARY_SCHOOL", "SECONDARY_SCHOOL", "UNIVERSITY_OR_POLYTECHNIC"]:
+			elif contract_class == "ENCLAVE_STUDENT" or anchor_cat in school_cats:
 				var school_candidates: Array = cat_estab_ids.get(anchor_cat, [])
 				var pref_sib_school: int = int(hh_sibling_school_by_cat.get(anchor_cat, -1))
 				assigned_est_id = ANCHOR_ALLOCATOR.allocate_school_or_enclave_anchor(
@@ -600,14 +621,14 @@ static func allocate_roles_and_housing(
 				if assigned_est_id > 0 and role_in_home == "CHILD":
 					hh_sibling_school_by_cat[anchor_cat] = assigned_est_id
 				if assigned_est_id <= 0:
-					assigned_est_id = pick_anchor(demographics, by_cat, by_cat_and_district, anchor_cat, hh_dist_id, rng)
+					assigned_est_id = pick_anchor(demographics, anchor_controls, by_cat, by_cat_and_district, anchor_cat, hh_dist_id, rng)
 				if job_roles_cfg.has(occ_title):
 					var comp: Dictionary = PremisesWorkplaceBuilder.resolve_standardized_compensation(job_roles_cfg[occ_title], job_definitions, 0.0)
 					weekly_hours = float(comp["weekly_hours"])
 					compensation_rate = float(comp["hourly_rate"])
 					active_sched_id = DB_MANAGER.get_label_id("SCHEDULE_WINDOW", str(comp["schedule_window"]))
 			else:
-				assigned_est_id = pick_anchor(demographics, by_cat, by_cat_and_district, anchor_cat, hh_dist_id, rng)
+				assigned_est_id = pick_anchor(demographics, anchor_controls, by_cat, by_cat_and_district, anchor_cat, hh_dist_id, rng)
 				if job_roles_cfg.has(occ_title):
 					var comp: Dictionary = PremisesWorkplaceBuilder.resolve_standardized_compensation(job_roles_cfg[occ_title], job_definitions, 0.0)
 					weekly_hours = float(comp["weekly_hours"])
@@ -615,10 +636,23 @@ static func allocate_roles_and_housing(
 					active_sched_id = DB_MANAGER.get_label_id("SCHEDULE_WINDOW", str(comp["schedule_window"]))
 
 			if assigned_est_id <= 0:
-				assigned_est_id = _transition_to_dole(by_cat, home_estab_id, rng)
+				assigned_est_id = _transition_to_dole(by_cat, anchor_controls, home_estab_id, rng)
 
 			res_record["employer_establishment_id"] = assigned_est_id
 			res_record["role_code"] = occ_title
+
+			var active_hh_id: int = int(res_record["household_id"])
+			if not hh_wealth_stats.has(active_hh_id):
+				hh_wealth_stats[active_hh_id] = {"weekly_earnings": 0.0, "adults": 0, "dependents": 0}
+			var h_stat: Dictionary = hh_wealth_stats[active_hh_id]
+			h_stat["weekly_earnings"] = float(h_stat["weekly_earnings"]) + (weekly_hours * compensation_rate)
+			if age_years < majority_age:
+				h_stat["dependents"] = int(h_stat["dependents"]) + 1
+			else:
+				h_stat["adults"] = int(h_stat["adults"]) + 1
+
+			var avail_week: String = _compute_available_hours_week(weekly_hours, occ_title, age_years, ocean_traits)
+			resident_updates.append("UPDATE residents SET available_hours_week = '%s' WHERE resident_id = %d;" % [avail_week, r_id])
 
 			# 3. Social-Cohort Pub Anchor
 			var local_pub_id: int = ANCHOR_ALLOCATOR.resolve_individual_pub_id(
@@ -724,7 +758,7 @@ static func allocate_roles_and_housing(
 			var days_old: int = int(round(float(migrant_age) * 365.25)) + rng.randi_range(0, 364)
 			var dob_day: int = sim_start_day - days_old
 
-			var edu_req: String = str(slot.get("min_education_code", "O_LEVELS_CSE"))
+			var edu_req: String = str(slot.get("min_education_code", "EDUCATION_LEVEL_5"))
 			var edu_id: int = DB_MANAGER.get_label_id("EDUCATION_LEVEL", edu_req)
 			var edu_nudges: Dictionary = PERSONALITY_HYDRATOR.get_education_nudges(demographics, edu_req)
 			var ocean_traits: Dictionary = PERSONALITY_HYDRATOR.roll_independent_adult_traits(ocean_rules, {}, edu_nudges, rng)
@@ -772,6 +806,8 @@ static func allocate_roles_and_housing(
 
 			var church_sql_str: String = "NULL" if church_id <= 0 else str(church_id)
 			var pub_sql_str: String = "NULL" if local_pub_id <= 0 else str(local_pub_id)
+			var slot_hours: float = float(slot["hours"])
+			var avail_week: String = _compute_available_hours_week(slot_hours, role_key, migrant_age, ocean_traits)
 
 			influx_hh_inserts.append("""
 				INSERT INTO households (
@@ -791,12 +827,12 @@ static func allocate_roles_and_housing(
 					ethnicity_id, religion_id, church_id, local_pub_id,
 					openness, conscientiousness, extraversion, agreeableness, neuroticism,
 					iq_score, mental_agility, machiavellianism, empathy_affective, power_entitlement,
-					is_active_agent, valid_from, valid_to, change_reason_id
+					available_hours_week, is_active_agent, valid_from, valid_to, change_reason_id
 				) VALUES (
 					%d, %d, '%s', '%s', '%s', %d, NULL, NULL, %d, %d, %d, %d, %s, %s,
 					%.3f, %.3f, %.3f, %.3f, %.3f,
 					%.1f, %.3f, %.3f, %.3f, %.3f,
-					0, %d, NULL, %d
+					'%s', 0, %d, NULL, %d
 				);
 			""" % [
 				r_id, tied_h_id, first_name, migrant_surname, migrant_surname,
@@ -808,17 +844,14 @@ static func allocate_roles_and_housing(
 				float(ocean_traits["iq_score"]), float(ocean_traits["mental_agility"]),
 				float(ocean_traits["machiavellianism"]), float(ocean_traits["empathy_affective"]),
 				float(ocean_traits["power_entitlement"]),
-				sim_start_day, reason_world_gen_id
+				avail_week, sim_start_day, reason_world_gen_id
 			])
 
-			for tag_entry in ocean_traits.get("behavioral_tags", []):
-				var t_code: String = str(tag_entry["code"])
-				var t_label_id: int = int(behavioral_tag_label_ids[t_code])
-				influx_tag_inserts.append("""
-					INSERT INTO resident_behavioral_tags (
-						resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
-					) VALUES (%d, %d, %.2f, 0, %d, NULL, %d);
-				""" % [r_id, t_label_id, float(tag_entry["severity"]), sim_start_day, reason_world_gen_id])
+			_append_resident_tag_inserts(
+				influx_tag_inserts, r_id, ocean_traits,
+				behavioral_tag_label_ids, personality_flag_label_ids,
+				sim_start_day, reason_world_gen_id
+			)
 
 			var class_id: int = int(slot["contract_class_id"])
 			var role_id: int = int(slot["role_title_id"])
@@ -834,7 +867,7 @@ static func allocate_roles_and_housing(
 				);
 			""" % [
 				r_id, influx_est_id, influx_est_id, class_id, role_id, contract_std_id, slot_sched_id,
-				float(slot["hours"]), float(slot["rate"]), sim_start_day, reason_world_gen_id
+				slot_hours, float(slot["rate"]), sim_start_day, reason_world_gen_id
 			])
 
 			var slot_tier: String = str(slot.get("social_tier", "STAFF"))
@@ -855,6 +888,11 @@ static func allocate_roles_and_housing(
 					r_id, int(slot["slot_id"])
 				])
 			influx_slot_updates.append("UPDATE establishments SET is_vacant = 0 WHERE establishment_id = %d;" % tied_est_id)
+			hh_wealth_stats[tied_h_id] = {
+				"weekly_earnings": slot_hours * float(slot["rate"]),
+				"adults": 0 if migrant_age < majority_age else 1,
+				"dependents": 1 if migrant_age < majority_age else 0
+			}
 
 			tied_occupants.append({
 				"resident_id": r_id,
@@ -870,31 +908,36 @@ static func allocate_roles_and_housing(
 	open_job_slots.clear()
 	open_job_slots.append_array(remaining_unfilled_slots)
 
-	# Stage 2B: Guarantee zero vacancies in non-custodial tied housing
-	var tied_role_defaults: Dictionary = {
-		"STUDENT_HALLS": {"role": "HIGHER_ED_STUDENT", "class": "ENCLAVE_STUDENT", "edu": "A_LEVELS"},
-		"RECTORY": {"role": "CLERGY", "class": "FORMAL_LEGAL", "edu": "O_LEVELS_CSE"},
-		"CARETAKER_LODGE": {"role": "CARETAKER", "class": "FORMAL_LEGAL", "edu": "NO_FORMAL"},
-		"CHURCH_CARETAKER_LODGE": {"role": "CLERGY_OR_CARETAKER", "class": "FORMAL_LEGAL", "edu": "O_LEVELS_CSE"},
-		"NURSES_QUARTERS": {"role": "HOSPITAL_NURSE", "class": "FORMAL_LEGAL", "edu": "POLYTECHNIC_DIPLOMA"},
-		"DOCTORS_QUARTERS": {"role": "HOSPITAL_RESIDENT_DOCTOR", "class": "FORMAL_LEGAL", "edu": "DEGREE_OR_HIGHER"},
-		"STATION_HOUSE": {"role": "POLICE_CONSTABLE", "class": "FORMAL_LEGAL", "edu": "O_LEVELS_CSE"}
-	}
+	# Stage 2B: Guarantee zero vacancies in auto-fillable tied housing per building_classes
+	assert(building_classes_cfg.has("tied_accommodations") and building_classes_cfg["tied_accommodations"] is Dictionary,
+		"FATAL: [CitizenDemographicsHydrator] building_classes missing 'tied_accommodations'")
+	var tied_accomms_cfg: Dictionary = building_classes_cfg["tied_accommodations"]
 	for tied_type in available_tied_housing.keys():
-		if str(tied_type) == "CELL_BLOCK":
+		var tied_key: String = str(tied_type)
+		assert(tied_accomms_cfg.has(tied_key) and tied_accomms_cfg[tied_key] is Dictionary,
+			"FATAL: [CitizenDemographicsHydrator] Unknown tied accommodation '%s' in building_classes" % tied_key)
+		var tied_spec: Dictionary = tied_accomms_cfg[tied_key]
+		assert(tied_spec.has("auto_fill_vacant"),
+			"FATAL: [CitizenDemographicsHydrator] tied_accommodations['%s'] missing 'auto_fill_vacant'" % tied_key)
+		if not bool(tied_spec["auto_fill_vacant"]):
 			continue
 		var unit_queue: Array = available_tied_housing[tied_type]
-		var fallback_spec: Dictionary = tied_role_defaults.get(str(tied_type), {"role": "CARETAKER", "class": "FORMAL_LEGAL", "edu": "NO_FORMAL"})
-		var role_key: String = str(fallback_spec["role"])
-		var c_class_code: String = str(fallback_spec["class"])
-		var master_def: Dictionary = job_roles_cfg.get(role_key, {})
-		var comp: Dictionary = PremisesWorkplaceBuilder.resolve_standardized_compensation(master_def, job_definitions, 0.0) if not master_def.is_empty() else {"weekly_hours": 37.5, "hourly_rate": 3.5, "schedule_window": "DAYTIME"}
+		assert(tied_spec.has("role_title") and tied_spec.has("contract_class") and tied_spec.has("education_required"),
+			"FATAL: [CitizenDemographicsHydrator] tied_accommodations['%s'] missing role_title/contract_class/education_required" % tied_key)
+		var role_key: String = str(tied_spec["role_title"])
+		var c_class_code: String = str(tied_spec["contract_class"])
+		assert(job_roles_cfg.has(role_key) and job_roles_cfg[role_key] is Dictionary,
+			"FATAL: [CitizenDemographicsHydrator] Tied role '%s' not found in job_definitions" % role_key)
+		var master_def: Dictionary = job_roles_cfg[role_key]
+		var comp: Dictionary = PremisesWorkplaceBuilder.resolve_standardized_compensation(master_def, job_definitions, 0.0)
 		var class_id: int = DB_MANAGER.get_label_id("CONTRACT_CLASS", c_class_code)
 		var role_id: int = DB_MANAGER.get_label_id("ROLE_TITLE", role_key)
-		var slot_sched_id: int = DB_MANAGER.get_label_id("SCHEDULE_WINDOW", str(comp.get("schedule_window", "DAYTIME")))
-		var age_min: int = int(master_def.get("age_min", 18))
-		var age_max: int = int(master_def.get("age_max", 35))
-		var edu_req: String = str(master_def.get("education_required", fallback_spec["edu"]))
+		var slot_sched_id: int = DB_MANAGER.get_label_id("SCHEDULE_WINDOW", str(comp["schedule_window"]))
+		assert(master_def.has("age_min") and master_def.has("age_max"),
+			"FATAL: [CitizenDemographicsHydrator] Tied role '%s' missing age_min/age_max" % role_key)
+		var age_min: int = int(master_def["age_min"])
+		var age_max: int = int(master_def["age_max"])
+		var edu_req: String = str(tied_spec["education_required"])
 		var edu_id: int = DB_MANAGER.get_label_id("EDUCATION_LEVEL", edu_req)
 		var edu_nudges: Dictionary = PERSONALITY_HYDRATOR.get_education_nudges(demographics, edu_req)
 
@@ -961,6 +1004,8 @@ static func allocate_roles_and_housing(
 
 			var church_sql_str: String = "NULL" if church_id <= 0 else str(church_id)
 			var pub_sql_str: String = "NULL" if local_pub_id <= 0 else str(local_pub_id)
+			var comp_hours: float = float(comp["weekly_hours"])
+			var avail_week: String = _compute_available_hours_week(comp_hours, role_key, migrant_age, ocean_traits)
 
 			influx_hh_inserts.append("""
 				INSERT INTO households (
@@ -980,12 +1025,12 @@ static func allocate_roles_and_housing(
 					ethnicity_id, religion_id, church_id, local_pub_id,
 					openness, conscientiousness, extraversion, agreeableness, neuroticism,
 					iq_score, mental_agility, machiavellianism, empathy_affective, power_entitlement,
-					is_active_agent, valid_from, valid_to, change_reason_id
+					available_hours_week, is_active_agent, valid_from, valid_to, change_reason_id
 				) VALUES (
 					%d, %d, '%s', '%s', '%s', %d, NULL, NULL, %d, %d, %d, %d, %s, %s,
 					%.3f, %.3f, %.3f, %.3f, %.3f,
 					%.1f, %.3f, %.3f, %.3f, %.3f,
-					0, %d, NULL, %d
+					'%s', 0, %d, NULL, %d
 				);
 			""" % [
 				r_id, tied_h_id, first_name, migrant_surname, migrant_surname,
@@ -997,17 +1042,14 @@ static func allocate_roles_and_housing(
 				float(ocean_traits["iq_score"]), float(ocean_traits["mental_agility"]),
 				float(ocean_traits["machiavellianism"]), float(ocean_traits["empathy_affective"]),
 				float(ocean_traits["power_entitlement"]),
-				sim_start_day, reason_world_gen_id
+				avail_week, sim_start_day, reason_world_gen_id
 			])
 
-			for tag_entry in ocean_traits.get("behavioral_tags", []):
-				var t_code: String = str(tag_entry["code"])
-				var t_label_id: int = int(behavioral_tag_label_ids[t_code])
-				influx_tag_inserts.append("""
-					INSERT INTO resident_behavioral_tags (
-						resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
-					) VALUES (%d, %d, %.2f, 0, %d, NULL, %d);
-				""" % [r_id, t_label_id, float(tag_entry["severity"]), sim_start_day, reason_world_gen_id])
+			_append_resident_tag_inserts(
+				influx_tag_inserts, r_id, ocean_traits,
+				behavioral_tag_label_ids, personality_flag_label_ids,
+				sim_start_day, reason_world_gen_id
+			)
 
 			influx_contract_inserts.append("""
 				INSERT INTO livelihood_contracts (
@@ -1019,10 +1061,15 @@ static func allocate_roles_and_housing(
 				);
 			""" % [
 				r_id, influx_est_id, influx_est_id, class_id, role_id, contract_std_id, slot_sched_id,
-				float(comp["weekly_hours"]), float(comp["hourly_rate"]), sim_start_day, reason_world_gen_id
+				comp_hours, float(comp["hourly_rate"]), sim_start_day, reason_world_gen_id
 			])
 
 			influx_slot_updates.append("UPDATE establishments SET is_vacant = 0 WHERE establishment_id = %d;" % tied_est_id)
+			hh_wealth_stats[tied_h_id] = {
+				"weekly_earnings": comp_hours * float(comp["hourly_rate"]),
+				"adults": 0 if migrant_age < majority_age else 1,
+				"dependents": 1 if migrant_age < majority_age else 0
+			}
 			tied_occupants.append({
 				"resident_id": r_id,
 				"establishment_id": tied_est_id,
@@ -1047,6 +1094,8 @@ static func allocate_roles_and_housing(
 			DB_MANAGER.execute_batch(influx_org_member_inserts)
 		DB_MANAGER.execute_batch(influx_slot_updates)
 
+	_recalculate_household_wealth_brackets(hh_wealth_stats, wealth_rules)
+	hh_wealth_stats.clear()
 	_backfill_seeded_org_leadership(sim_start_day, reason_world_gen_id)
 
 	for res_key in residents_by_id.keys():
@@ -1118,6 +1167,91 @@ static func allocate_roles_and_housing(
 	])
 	GENERATION_AUDITOR.log_tied_housing_audit(available_tied_housing, local_tied_relocated_count, external_tied_influx_count)
 	GENERATION_AUDITOR.audit_generated_jobs_by_education()
+
+## Computes compact 28-char weekly discretionary hours string in 15-minute sector lots (00-96; 97-99 reserved)
+static func _compute_available_hours_week(
+	weekly_hours: float,
+	role_code: String,
+	age_years: int,
+	ocean_traits: Dictionary
+) -> String:
+	var conc: float = float(ocean_traits.get("conscientiousness", 0.5))
+	var neur: float = float(ocean_traits.get("neuroticism", 0.5))
+	# Base awake discretionary budget in 15m sectors (~16h = 64 sectors/day), nudged by OCEAN
+	var ocean_lot_delta: int = int(round(((conc - 0.5) * 4.0) - ((neur - 0.5) * 4.0)))
+	var weekday_lots: int = 64 + ocean_lot_delta
+	var weekend_lots: int = 68 + ocean_lot_delta
+
+	var norm_role: String = role_code.to_upper()
+	if weekly_hours > 0.0:
+		var work_days: float = 5.0
+		var per_day_hours: float = weekly_hours / work_days
+		var work_lots_per_day: int = int(round(per_day_hours * 4.0))
+		weekday_lots -= work_lots_per_day
+	elif norm_role in ["CHILD", "STUDENT", "PRIMARY_PUPIL", "SECONDARY_PUPIL", "HIGHER_ED_STUDENT"]:
+		weekday_lots -= 24 # ~6h schooling/study in 15m lots on weekdays
+
+	if age_years >= 65:
+		weekday_lots += 4
+		weekend_lots += 4
+
+	weekday_lots = clampi(weekday_lots, 0, 96)
+	weekend_lots = clampi(weekend_lots, 0, 96)
+
+	var prefixes: PackedStringArray = ["mo", "tu", "we", "th", "fr", "sa", "su"]
+	var out: String = ""
+	for i in range(7):
+		var lots: int = weekend_lots if i >= 5 else weekday_lots
+		out += "%s%02d" % [prefixes[i], lots]
+	return out
+
+## Recalculates household wealth_bracket_id post-allocation from resident earnings and dependents per civic_hierarchy
+static func _recalculate_household_wealth_brackets(hh_wealth_stats: Dictionary, wealth_rules: Dictionary) -> void:
+	if hh_wealth_stats.is_empty():
+		return
+	assert(wealth_rules.has("dependent_weight") and wealth_rules.has("brackets") and wealth_rules["brackets"] is Array,
+		"FATAL: [CitizenDemographicsHydrator] wealth_bracket_rules missing 'dependent_weight' or 'brackets'")
+	var dep_weight: float = float(wealth_rules["dependent_weight"])
+	var brackets_raw: Array = wealth_rules["brackets"]
+	assert(not brackets_raw.is_empty(),
+		"FATAL: [CitizenDemographicsHydrator] wealth_bracket_rules['brackets'] must not be empty")
+
+	var sorted_brackets: Array[Dictionary] = []
+	for b in brackets_raw:
+		if b is Dictionary:
+			assert(b.has("bracket_id") and b.has("min_effective_income"),
+				"FATAL: [CitizenDemographicsHydrator] wealth_bracket_rules entry missing bracket_id or min_effective_income")
+			sorted_brackets.append({
+				"bracket_id": int(b["bracket_id"]),
+				"min_effective_income": float(b["min_effective_income"])
+			})
+	sorted_brackets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a["min_effective_income"]) < float(b["min_effective_income"])
+	)
+
+	var default_bracket: int = int(sorted_brackets[0]["bracket_id"])
+	var updates: Array[String] = []
+	for hh_id in hh_wealth_stats.keys():
+		var stat: Dictionary = hh_wealth_stats[hh_id]
+		var earnings: float = float(stat["weekly_earnings"])
+		var adults: int = int(stat["adults"])
+		var deps: int = int(stat["dependents"])
+		var equiv_members: float = maxf(1.0, float(adults) + (dep_weight * float(deps)))
+		var effective_income: float = earnings / equiv_members
+
+		var chosen_bracket: int = default_bracket
+		for br in sorted_brackets:
+			if effective_income >= float(br["min_effective_income"]):
+				chosen_bracket = int(br["bracket_id"])
+			else:
+				break
+		updates.append("UPDATE households SET wealth_bracket_id = %d WHERE household_id = %d;" % [chosen_bracket, int(hh_id)])
+		if updates.size() >= 1000:
+			DB_MANAGER.execute_batch(updates)
+			updates.clear()
+
+	if not updates.is_empty():
+		DB_MANAGER.execute_batch(updates)
 
 ## Ensures seeded organizations have senior contracted staff registered in organization_members
 static func _backfill_seeded_org_leadership(sim_start_day: int, reason_id: int) -> void:
@@ -1291,6 +1425,52 @@ static func _next_day_for_weekday(base_day: int, target_dow: int) -> int:
 	var delta: int = posmod(target_dow - current_dow, 7)
 	return base_day + delta
 
+static func _resolve_personality_flag_label_ids(ocean_rules: Dictionary) -> Dictionary:
+	assert(ocean_rules.has("personality_flag_rules") and ocean_rules["personality_flag_rules"] is Dictionary,
+		"FATAL: [CitizenDemographicsHydrator] ocean_rules missing 'personality_flag_rules'!")
+	var rules: Dictionary = ocean_rules["personality_flag_rules"]
+	assert(rules.has("label_domain") and rules.has("axis_flags") and rules["axis_flags"] is Dictionary,
+		"FATAL: [CitizenDemographicsHydrator] personality_flag_rules missing 'label_domain' or 'axis_flags'!")
+	var label_domain: String = str(rules["label_domain"]).strip_edges()
+	var axis_flags: Dictionary = rules["axis_flags"]
+	var label_ids: Dictionary = {}
+	for raw_axis in axis_flags.keys():
+		var axis_def: Dictionary = axis_flags[raw_axis]
+		for key_name in ["high_code", "low_code"]:
+			var code: String = str(axis_def[key_name]).strip_edges()
+			var label_id: int = DB_MANAGER.get_label_id(label_domain, code)
+			assert(label_id > 0, "FATAL: [CitizenDemographicsHydrator] Missing system_labels entry for (%s, %s)!" % [label_domain, code])
+			label_ids[code] = label_id
+	return label_ids
+
+static func _append_resident_tag_inserts(
+	target_inserts: Array[String],
+	r_id: int,
+	ocean_traits: Dictionary,
+	behavioral_tag_label_ids: Dictionary,
+	personality_flag_label_ids: Dictionary,
+	sim_start_day: int,
+	reason_world_gen_id: int
+) -> void:
+	for tag_entry in ocean_traits.get("behavioral_tags", []):
+		var t_code: String = str(tag_entry["code"])
+		var t_label_id: int = int(behavioral_tag_label_ids[t_code])
+		target_inserts.append("""
+			INSERT INTO resident_behavioral_tags (
+				resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
+			) VALUES (%d, %d, %.2f, 0, %d, NULL, %d);
+		""" % [r_id, t_label_id, float(tag_entry["severity"]), sim_start_day, reason_world_gen_id])
+
+	for flag_entry in ocean_traits.get("personality_flags", []):
+		var p_code: String = str(flag_entry["code"])
+		var p_label_id: int = int(personality_flag_label_ids[p_code])
+		var is_obs: int = int(flag_entry["is_diagnosed"])
+		target_inserts.append("""
+			INSERT INTO resident_behavioral_tags (
+				resident_id, tag_label_id, severity, is_diagnosed, valid_from, valid_to, change_reason_id
+			) VALUES (%d, %d, %.2f, %d, %d, NULL, %d);
+		""" % [r_id, p_label_id, float(flag_entry["severity"]), is_obs, sim_start_day, reason_world_gen_id])
+
 static func _flush_stage1_batches(
 	resident_inserts: Array[String],
 	behavioral_tag_inserts: Array[String],
@@ -1326,24 +1506,75 @@ static func _flush_stage1_batches(
 		DB_MANAGER.execute_batch(resident_updates)
 		resident_updates.clear()
 
-static func _transition_to_dole(by_cat: Dictionary, fallback_estab_id: int, rng: RandomNumberGenerator) -> int:
+static func _collect_anchor_categories(building_classes_cfg: Dictionary, anchor_controls: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for top_key in building_classes_cfg.keys():
+		if str(top_key).begins_with("_") or str(top_key).begins_with("default_"):
+			continue
+		var group = building_classes_cfg[top_key]
+		if not (group is Dictionary):
+			continue
+		for class_key in group.keys():
+			var class_def = group[class_key]
+			if not (class_def is Dictionary):
+				continue
+			var class_str: String = str(class_key)
+			var types_raw = class_def.get("anchor_types", [])
+			if types_raw is Array:
+				for a_type in types_raw:
+					var t_str: String = str(a_type)
+					if not result.has(t_str):
+						result[t_str] = []
+					if not result[t_str].has(class_str):
+						result[t_str].append(class_str)
+	var aliases: Dictionary = anchor_controls.get("category_aliases", {})
+	for alias_type in aliases.keys():
+		var t_str: String = str(alias_type)
+		if not result.has(t_str):
+			result[t_str] = []
+		var alias_list = aliases[alias_type]
+		if alias_list is Array:
+			for c_name in alias_list:
+				var c_str: String = str(c_name)
+				if not result[t_str].has(c_str):
+					result[t_str].append(c_str)
+	var school_cfg: Variant = anchor_controls.get("school_categories", {})
+	var school_entries: Array = []
+	if school_cfg is Dictionary:
+		school_entries = (school_cfg as Dictionary).values()
+	elif school_cfg is Array:
+		school_entries = school_cfg
+	else:
+		assert(false, "FATAL: [CitizenDemographicsHydrator] anchor_controls['school_categories'] must be a Dictionary or Array")
+	if not school_entries.is_empty():
+		if not result.has("SCHOOL"):
+			result["SCHOOL"] = []
+		for s_cat in school_entries:
+			var s_str: String = str(s_cat)
+			if not result["SCHOOL"].has(s_str):
+				result["SCHOOL"].append(s_str)
+	return result
+
+static func _transition_to_dole(by_cat: Dictionary, anchor_controls: Dictionary, fallback_estab_id: int, rng: RandomNumberGenerator) -> int:
 	if by_cat.has("JOBCENTRE") and not by_cat["JOBCENTRE"].is_empty():
 		var jc_list: Array = by_cat["JOBCENTRE"]
 		return int(jc_list[rng.randi() % jc_list.size()]["id"])
 
-	for civic_key in ["LOCAL_GOVERNMENT", "CIVIC", "TOWN_HALL", "COMMUNITY_CENTRE"]:
-		if by_cat.has(civic_key) and not by_cat[civic_key].is_empty():
-			var c_list: Array = by_cat[civic_key]
+	assert(anchor_controls.has("dole_civic_categories") and anchor_controls["dole_civic_categories"] is Array,
+		"FATAL: [CitizenDemographicsHydrator] anchor_controls missing 'dole_civic_categories'")
+	for civic_key in anchor_controls["dole_civic_categories"]:
+		var key_str: String = str(civic_key)
+		if by_cat.has(key_str) and not by_cat[key_str].is_empty():
+			var c_list: Array = by_cat[key_str]
 			return int(c_list[rng.randi() % c_list.size()]["id"])
 
-	if by_cat.has("CIVIC") and not by_cat["CIVIC"].is_empty():
-		var civ_all: Array = by_cat["CIVIC"]
-		return int(civ_all[rng.randi() % civ_all.size()]["id"])
-
-	return maxi(1, fallback_estab_id)
+	assert(fallback_estab_id > 0 or anchor_controls.has("fallback_establishment_id"),
+		"FATAL: [CitizenDemographicsHydrator] No dole/civic anchor found and no valid fallback establishment")
+	return fallback_estab_id if fallback_estab_id > 0 else int(anchor_controls["fallback_establishment_id"])
 
 static func pick_anchor(
 	demographics: Dictionary,
+	anchor_controls: Dictionary,
 	by_cat: Dictionary,
 	by_cat_and_district: Dictionary,
 	requested_category: String,
@@ -1351,10 +1582,14 @@ static func pick_anchor(
 	rng: RandomNumberGenerator
 ) -> int:
 	if requested_category == "JOBCENTRE":
-		return _transition_to_dole(by_cat, 1, rng)
+		assert(anchor_controls.has("fallback_establishment_id"),
+			"FATAL: [CitizenDemographicsHydrator] anchor_controls missing 'fallback_establishment_id'")
+		return _transition_to_dole(by_cat, anchor_controls, int(anchor_controls["fallback_establishment_id"]), rng)
 
 	var target_cat: String = requested_category
-	var fallbacks: Dictionary = demographics.get("anchor_category_fallbacks", {})
+	assert(demographics.has("anchor_category_fallbacks") and demographics["anchor_category_fallbacks"] is Dictionary,
+		"FATAL: [CitizenDemographicsHydrator] demographics missing 'anchor_category_fallbacks'")
+	var fallbacks: Dictionary = demographics["anchor_category_fallbacks"]
 	var visited: Dictionary = {}
 
 	while not by_cat.has(target_cat) or by_cat[target_cat].is_empty():
@@ -1366,7 +1601,8 @@ static func pick_anchor(
 		else:
 			break
 
-	if by_cat_and_district.has(target_cat) and by_cat_and_district[target_cat].has(dist_id):
+	var prefer_district: bool = bool(anchor_controls.get("prefer_same_district", true))
+	if prefer_district and by_cat_and_district.has(target_cat) and by_cat_and_district[target_cat].has(dist_id):
 		var local_matches: Array = by_cat_and_district[target_cat][dist_id]
 		if not local_matches.is_empty():
 			return int(local_matches[rng.randi() % local_matches.size()]["id"])
@@ -1375,4 +1611,6 @@ static func pick_anchor(
 		var list: Array = by_cat[target_cat]
 		return int(list[rng.randi() % list.size()]["id"])
 
-	return 1
+	assert(anchor_controls.has("fallback_establishment_id"),
+		"FATAL: [CitizenDemographicsHydrator] Anchor category '%s' unresolved and missing 'fallback_establishment_id'" % requested_category)
+	return int(anchor_controls["fallback_establishment_id"])

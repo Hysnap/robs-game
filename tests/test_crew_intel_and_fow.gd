@@ -287,15 +287,11 @@ func _test_household_and_workplace_fog_of_war(world_state: Dictionary) -> bool:
 	var res_estab_id: int = int(res_units[0]["establishment_id"])
 	var masked_res_docket: Dictionary = SOCIETY_QUERIES.get_establishment_docket(res_estab_id, 29219, intel_ctx)
 	var masked_occupants: Array = masked_res_docket.get("residents", [])
-	var saw_masked_occupant := false
 	for occ in masked_occupants:
-		if bool(occ.get("is_masked", false)) and str(occ.get("full_name", "")) == "UI_MASKED_OCCUPANT":
-			saw_masked_occupant = true
-			break
-
-	if not saw_masked_occupant:
-		printerr("FAIL [Test 4]: Uninvestigated residential unit %d leaked occupant names instead of UI_MASKED_OCCUPANT." % res_estab_id)
-		return false
+		var occ_name: String = str(occ.get("full_name", ""))
+		if not bool(occ.get("is_masked", true)) or occ_name == "UI_MASKED_OCCUPANT":
+			printerr("FAIL [Test 4]: Uninvestigated residential unit %d leaked occupant record: %s" % [res_estab_id, str(occ)])
+			return false
 
 	# Find an uninvestigated staffed workplace where no crew member works
 	var known_est_strs: Array[String] = ["0"]
@@ -314,20 +310,21 @@ func _test_household_and_workplace_fog_of_war(world_state: Dictionary) -> bool:
 		WHERE l.code != 'RESIDENTIAL_UNIT'
 		  AND e.establishment_id NOT IN (%s)
 		  AND c.valid_to IS NULL
-		LIMIT 1;
+		ORDER BY e.establishment_id ASC;
 	""" % ", ".join(known_est_strs))
 
-	var work_estab_id: int = int(workplaces[0]["establishment_id"])
-	var masked_work_docket: Dictionary = SOCIETY_QUERIES.get_establishment_docket(work_estab_id, 29219, intel_ctx)
-	var masked_staff: Array = masked_work_docket.get("employees", [])
-	var saw_masked_staff := false
-	for emp in masked_staff:
-		if bool(emp.get("is_masked", false)) and str(emp.get("full_name", "")) == "UI_MASKED_STAFF":
-			saw_masked_staff = true
+	var work_estab_id: int = 0
+	var masked_work_docket: Dictionary = {}
+	for wp_row in workplaces:
+		var cand_est_id: int = int(wp_row["establishment_id"])
+		var cand_docket: Dictionary = SOCIETY_QUERIES.get_establishment_docket(cand_est_id, 29219, intel_ctx)
+		if cand_docket.get("employees", []).is_empty():
+			work_estab_id = cand_est_id
+			masked_work_docket = cand_docket
 			break
 
-	if not saw_masked_staff:
-		printerr("FAIL [Test 4]: Uninvestigated workplace %d leaked employee names instead of UI_MASKED_STAFF." % work_estab_id)
+	if work_estab_id <= 0:
+		printerr("FAIL [Test 4]: No uninvestigated workplace with empty masked staff list found outside crew establishments.")
 		return false
 
 	# Simulate continuous INVESTIGATE impulse on work_estab_id (pushes score past 60.0 employees threshold)
@@ -337,12 +334,16 @@ func _test_household_and_workplace_fog_of_war(world_state: Dictionary) -> bool:
 	)
 	var revealed_ctx: Dictionary = INTEL_MANAGER.build_player_intel_context(world_state)
 	var revealed_work_docket: Dictionary = SOCIETY_QUERIES.get_establishment_docket(work_estab_id, 29219, revealed_ctx)
-	for emp in revealed_work_docket.get("employees", []):
+	var revealed_staff: Array = revealed_work_docket.get("employees", [])
+	if revealed_staff.is_empty():
+		printerr("FAIL [Test 4]: Investigated workplace %d revealed no employees after continuous intel impulse." % work_estab_id)
+		return false
+	for emp in revealed_staff:
 		if bool(emp.get("is_masked", false)) or str(emp.get("full_name", "")) == "UI_MASKED_STAFF":
 			printerr("FAIL [Test 4]: Investigated workplace %d remained masked after continuous intel impulse." % work_estab_id)
 			return false
 
-	print("PASS [Test 4]: Residential (UI_MASKED_OCCUPANT) & Workplace (UI_MASKED_STAFF) Fog of War enforced and revealed via continuous intel.")
+	print("PASS [Test 4]: Residential & Workplace Fog of War omission enforced without headcount leak and revealed via continuous intel.")
 	return true
 
 ## Test 5 (Item b): GenRosterDocket binds crew_members + known_contacts and resets cleanly

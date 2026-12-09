@@ -3,7 +3,6 @@ class_name TargetDomainRegistry
 extends RefCounted
 
 const FileSystemCrawlerScript = preload("res://systems/file_system_crawler.gd")
-const VERBS_BASE_DIR := "res://data_modules/core/verbs/"
 const RESOLVERS_BASE_DIR := "res://systems/target_resolvers/"
 
 static var _cached_scopes: Dictionary = {} # "VERB_CODE" -> Dictionary
@@ -47,12 +46,15 @@ static func _ensure_initialized() -> void:
 		if DirAccess.dir_exists_absolute(verbs_dir):
 			_scan_and_mount_scopes(verbs_dir)
 
+	assert(DirAccess.dir_exists_absolute(RESOLVERS_BASE_DIR),
+		"[TargetDomainRegistry FATAL] Resolver directory missing on disk: %s" % RESOLVERS_BASE_DIR)
 	var resolver_files := FileSystemCrawlerScript.find_files_recursive(RESOLVERS_BASE_DIR, "", ".gd")
 	for res_path in resolver_files:
 		var res_script = load(res_path)
 		if res_script == null:
-			push_error("[TargetDomainRegistry FATAL] Failed to load target resolver script: %s" % res_path)
-			continue
+			var load_err := "[TargetDomainRegistry FATAL] Failed to load target resolver script: %s" % res_path
+			push_error(load_err)
+			assert(false, load_err)
 		var const_map: Dictionary = res_script.get_script_constant_map()
 		var primary_token: String = str(const_map.get("DOMAIN_TOKEN", "")).strip_edges().to_upper()
 		if not primary_token.is_empty():
@@ -75,16 +77,25 @@ static func _scan_and_mount_scopes(verbs_root_dir: String) -> void:
 	for file_path in scope_files:
 		var file := FileAccess.open(file_path, FileAccess.READ)
 		if file == null:
-			push_warning("[TargetDomainRegistry] Unable to open target_scope.json at: %s" % file_path)
-			continue
+			var open_err := "[TargetDomainRegistry FATAL] Unable to open target_scope.json at: %s (error=%d)" % [
+				file_path, FileAccess.get_open_error()
+			]
+			push_error(open_err)
+			assert(false, open_err)
 
-		var parsed = JSON.parse_string(file.get_as_text())
+		var raw_text := file.get_as_text()
 		file.close()
 
-		if not (parsed is Dictionary):
-			push_error("[TargetDomainRegistry FATAL] Malformed JSON in target_scope.json at: %s" % file_path)
-			continue
+		var json := JSON.new()
+		var parse_err := json.parse(raw_text)
+		if parse_err != OK or not (json.data is Dictionary):
+			var json_err := "[TargetDomainRegistry FATAL] Malformed or non-Dictionary JSON in target_scope.json at: %s (line=%d, err=%s)" % [
+				file_path, json.get_error_line(), json.get_error_message()
+			]
+			push_error(json_err)
+			assert(false, json_err)
 
+		var parsed: Dictionary = json.data
 		var meta: Dictionary = parsed.get("_meta", {}) if parsed.get("_meta") is Dictionary else {}
 		var verb_token: String = str(meta.get("verb_token", "")).strip_edges().to_upper()
 		if verb_token.is_empty():
@@ -235,18 +246,16 @@ static func resolve_targets(verb_code: String, world_state: Dictionary, category
 			if str(cat.get("id", "")).to_upper() == requested_cat:
 				cats_to_process.append(cat)
 				break
-		if cats_to_process.is_empty():
-			push_warning("[TargetDomainRegistry] Category '%s' not found for verb '%s'." % [category_id, verb_code])
-			return []
+		assert(not cats_to_process.is_empty(),
+			"[TargetDomainRegistry FATAL] Category '%s' not found for verb '%s'." % [category_id, verb_code])
 	else:
 		cats_to_process = categories
 
 	var aggregated_results: Array[Dictionary] = []
 	for target_cat in cats_to_process:
 		var domain: String = str(target_cat.get("domain", target_cat.get("id", ""))).strip_edges().to_upper()
-		if not _cached_resolvers.has(domain):
-			push_error("[TargetDomainRegistry FATAL] No pluggable target resolver mounted for domain '%s' on verb '%s'." % [domain, verb_code])
-			continue
+		assert(_cached_resolvers.has(domain),
+			"[TargetDomainRegistry FATAL] No pluggable target resolver mounted for domain '%s' on verb '%s'." % [domain, verb_code])
 
 		var resolver_script = _cached_resolvers[domain]
 		var resolved: Array[Dictionary] = resolver_script.resolve(target_cat, world_state, verb_code)

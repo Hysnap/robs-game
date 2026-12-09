@@ -1,12 +1,33 @@
 # res://systems/impacts/impact_calculator.gd
 class_name ImpactCalculator extends RefCounted
 
+const SUPPORTED_MODELS: Array[String] = [
+	"LINEAR_PER_UNIT",
+	"WEIGHTED_PER_UNIT",
+	"EXP_PER_UNIT",
+	"LOG_PER_UNIT",
+	"STEPPED_PER_UNIT"
+]
+
+## Canonical single source of truth for supported impact calculation archetypes
+static func get_supported_models() -> Array[String]:
+	return SUPPORTED_MODELS.duplicate()
+
 ## Evaluates quantitative impact deltas based on standardized calculation archetypes
 static func calculate(calc_type: String, quantity: float, factor: float, params: Dictionary = {}) -> float:
+	var clean_type: String = calc_type.strip_edges().to_upper()
+	if not SUPPORTED_MODELS.has(clean_type):
+		var err_msg := "[IMPACT CALCULATOR FATAL] Unknown calculation model '%s'. Supported: %s" % [
+			calc_type, str(SUPPORTED_MODELS)
+		]
+		push_error(err_msg)
+		assert(false, err_msg)
+		return 0.0
+
 	if quantity <= 0.0 or factor == 0.0:
 		return 0.0
 
-	match calc_type:
+	match clean_type:
 		"LINEAR_PER_UNIT":
 			return quantity * factor
 
@@ -34,6 +55,4 @@ static func calculate(calc_type: String, quantity: float, factor: float, params:
 			var completed_steps: int = floori(quantity / step_size)
 			return float(completed_steps) * factor
 
-		_:
-			push_warning("[IMPACT CALCULATOR] Unknown calculation model '%s'. Defaulting to 0.0" % calc_type)
-			return 0.0
+	return 0.0

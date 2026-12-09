@@ -11,8 +11,11 @@ func _init() -> void:
 	print("       TESTING WORKPLACE JOB SLOTS & ALLOCATION        ")
 	print("=======================================================")
 
-	# 1. Reset Database with New Schema
+# 1. Mount Active Era/Flavour Chain & Reset Database with New Schema
 	print("\n[STEP 1] Initializing Clean Database Schema...")
+	MANIFEST_MGR.reset_cache()
+	MANIFEST_MGR.set_active_flavours(["core_era", "core_flavour"])
+	var _active_manifest: Dictionary = MANIFEST_MGR.get_manifest()
 	var db_ok := DB_MANAGER.initialize_database(true)
 	assert(db_ok, "FATAL: DBManager failed to initialize.")
 	print("  ✓ SQLite database re-initialized with new workplace_job_slots table.")
@@ -21,14 +24,17 @@ func _init() -> void:
 	print("\n[STEP 2] Loading Scenario Manifest Modules...")
 	var archetypes: Dictionary = MANIFEST_MGR.load_module("archetypes")
 	var building_classes: Dictionary = MANIFEST_MGR.load_module("building_classes")
-	var job_defs: Dictionary = MANIFEST_MGR.load_module("job_definitions").get("roles", {})
+	var job_defs: Dictionary = MANIFEST_MGR.load_module("job_definitions")
 	var cultural: Dictionary = MANIFEST_MGR.load_module("cultural_demographics")
 	var demographics: Dictionary = MANIFEST_MGR.load_module("demographics")
 	var lexicon: Dictionary = MANIFEST_MGR.load_module("lexicon").duplicate(true)
-	var spatial_lexicon: Dictionary = MANIFEST_MGR.load_module("spatial_lexicon")
-	for k in spatial_lexicon.keys():
-		if k != "_meta":
-			lexicon[k] = spatial_lexicon[k]
+	if MANIFEST_MGR.has_module("spatial_lexicon"):
+		var spatial_lexicon: Dictionary = MANIFEST_MGR.load_module("spatial_lexicon")
+		for k in spatial_lexicon.keys():
+			if k != "_meta":
+				lexicon[k] = spatial_lexicon[k]
+	if not lexicon.has("street_names"):
+		lexicon["street_names"] = ["High Street", "Market Road", "Station Lane", "Mill Street"]
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1984
@@ -58,8 +64,8 @@ func _init() -> void:
 				"unemployment_rate": 8.0,
 				"spatial_anchor": Vector2(250.0, 0.0),
 				"building_allocations": [
-					{"building_index": 0, "habitable_units": 6, "commercial_units": 2, "industrial_units": 0},
-					{"building_index": 1, "habitable_units": 6, "commercial_units": 2, "industrial_units": 0}
+					{"building_index": 0, "residential_class": "FLAT_ABOVE_SHOP", "habitable_units": 2, "commercial_units": 2, "industrial_units": 0},
+					{"building_index": 1, "residential_class": "FLAT_ABOVE_SHOP", "habitable_units": 2, "commercial_units": 2, "industrial_units": 0}
 				]
 			},
 			"dist_industrial_works": {

@@ -1,0 +1,55 @@
+{
+  "id": "london_irish",
+  "name": "London Irish (18th-Century UK)",
+  "replacements": {
+    "boss": [
+      "guv",
+      "master",
+      "mate"
+    ],
+    "wedge": [
+      "silver",
+      "coin",
+      "brass",
+      "money"
+    ],
+    "done": [
+      "sorted",
+      "settled",
+      "squared away",
+      "done"
+    ],
+    "shut": [
+      "bolted",
+      "shut up",
+      "closed for the night"
+    ],
+    "tired": [
+      "knackered",
+      "wore out",
+      "dog-tired"
+    ],
+    "waiting": [
+      "hanging about",
+      "biding my time",
+      "waiting"
+    ],
+    "night": [
+      "after dark",
+      "nightfall",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Sure now,",
+      "Listen,",
+      "Faith,"
+    ],
+    "closers": [
+      "no bother at all.",
+      "just like you said.",
+      "all proper."
+    ]
+  }
+}

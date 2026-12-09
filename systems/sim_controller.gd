@@ -17,6 +17,7 @@ const _DBManager = preload("res://systems/db_manager.gd")
 const _ObligationLedger = preload("res://systems/economy/obligation_ledger.gd")
 const _MacroEconomyProcessor = preload("res://systems/economy/macro_economy_processor.gd")
 const _LifeCycleProcessor = preload("res://systems/life_cycle_processor.gd")
+const _SkimProcessor = preload("res://systems/impacts/skim_processor.gd")
 
 const WINDOW_ANCHOR_HOURS := {
 	"EARLY_MORNING": 6.0,
@@ -44,10 +45,10 @@ static func execute_directive(world_state: Dictionary, action_directive: Diction
 		for metric_key in deltas.keys():
 			var delta_val: float = float(deltas[metric_key])
 			var scope: String = _ImpactRouter.get_metric_scope(metric_key)
-			var recipient_id: String = initiator_id if scope == "ACTOR" else target_node_id
+			var recipient_id: String = initiator_id if (scope in ["RESIDENT", "OPERATIONAL_TIME"]) else target_node_id
 			_ImpactRouter.dispatch_delta(world_state, recipient_id, metric_key, delta_val)
 
-		var verb_impacts_meta: Dictionary = _dispatch_verb_impacts(world_state, action_directive, verb_token, initiator_id, target_node_id)
+		var verb_impacts_meta: Dictionary = _dispatch_verb_impacts(world_state, action_directive, verb_token, initiator_id, target_node_id, result)
 		if not verb_impacts_meta.is_empty():
 			result["verb_impacts"] = verb_impacts_meta
 
@@ -79,26 +80,64 @@ static func _matches_impact_conditions(world_state: Dictionary, directive: Dicti
 		var gates: Array = []
 		for cond in impact_cfg["conditions"]:
 			if cond is Dictionary:
-				var metric_expr: String = str(cond.get("metric", ""))
-				var curr: Variant = _ActionPipelineHelpers.resolve_param_value(metric_expr, directive, world_state)
-				var targ: Variant = _ActionPipelineHelpers.resolve_param_value(cond.get("value", ""), directive, world_state)
+				var op: String = str(cond.get("operator", "==")).strip_edges()
+				var curr: Variant = _resolve_condition_operand(cond.get("metric", ""), op, directive, world_state)
+				var targ: Variant = _resolve_condition_operand(cond.get("value", ""), op, directive, world_state)
 				gates.append({
 					"current": curr,
 					"target": targ,
-					"operator": str(cond.get("operator", "=="))
+					"operator": op
 				})
 		if not _ConditionEvaluator.evaluate_logic_block(logic_gate, gates):
 			return false
 
 	return true
 
-## Loads and executes declarative JSON impact configs from the verb's mounted core + active flavour impacts_dirs
+static func _resolve_condition_operand(raw_expr: Variant, operator: String, directive: Dictionary, world_state: Dictionary) -> Variant:
+	if raw_expr is int or raw_expr is float:
+		return float(raw_expr)
+	if raw_expr is Array:
+		return raw_expr
+
+	var expr_str: String = str(raw_expr).strip_edges()
+	if expr_str.is_empty():
+		return 0.0
+	if expr_str.is_valid_float():
+		return float(expr_str)
+
+	var is_symbolic: bool = (
+		expr_str.begins_with("PARAM.")
+		or expr_str in ["ORDER_ACTOR", "TARGET_NODE", "CALCULATED_TOTAL_COST"]
+	)
+	if is_symbolic:
+		return _ActionPipelineHelpers.resolve_param_value(expr_str, directive, world_state)
+
+	var numeric_ops := ["<", "<=", ">", ">=", "BETWEEN", "NOT_BETWEEN"]
+	var entity_id: String = str(directive.get("target_resident_id", directive.get("target_node_id", directive.get("assigned_to", "")))).strip_edges()
+	if not entity_id.is_empty() and (operator.to_upper() in numeric_ops or _entity_has_metric(world_state, entity_id, expr_str)):
+		return _read_zero_baseline_metric(world_state, entity_id, expr_str)
+
+	return _ActionPipelineHelpers.resolve_param_value(expr_str, directive, world_state)
+
+static func _entity_has_metric(world_state: Dictionary, entity_id: String, field_name: String) -> bool:
+	var rec: Dictionary = _lookup_resident_record(world_state.get("residents", {}), entity_id)
+	if not rec.is_empty() and rec.has(field_name):
+		return true
+	for pool_key in ["districts", "establishments", "caches"]:
+		var pool: Dictionary = world_state.get(pool_key, {})
+		if pool.has(entity_id) and pool[entity_id] is Dictionary and pool[entity_id].has(field_name):
+			return true
+		if entity_id.is_valid_int() and pool.has(int(entity_id)) and pool[int(entity_id)] is Dictionary and pool[int(entity_id)].has(field_name):
+			return true
+	return false
+
 static func _dispatch_verb_impacts(
 	world_state: Dictionary,
 	directive: Dictionary,
 	verb_token: String,
 	actor_id: String,
-	target_node_id: String
+	target_node_id: String,
+	action_result: Dictionary = {}
 ) -> Dictionary:
 	var applied: Dictionary = {}
 	if verb_token.is_empty():
@@ -121,12 +160,17 @@ static func _dispatch_verb_impacts(
 			continue
 
 		var metric_id: String = str(parsed.get("metric_id", full_path.get_file().get_basename())).to_upper().strip_edges()
+		parsed["metric_id"] = metric_id
 		if metric_id == "OBLIGATION":
 			var obl_outcome: Dictionary = _ObligationLedger.process_verb_impact(world_state, directive, parsed)
 			if not obl_outcome.is_empty():
 				applied[metric_id] = obl_outcome
 				if obl_outcome.has("impacts") and obl_outcome["impacts"] is Array:
 					_apply_calendar_event_impacts(world_state, obl_outcome["impacts"], target_node_id, actor_id)
+		elif _SkimProcessor.is_skim_metric(metric_id):
+			var skim_outcome: Dictionary = _SkimProcessor.process_verb_impact(world_state, directive, parsed, action_result)
+			if not skim_outcome.is_empty():
+				applied[metric_id] = skim_outcome
 		elif parsed.has("rules_module") or parsed.has("model"):
 			var target_scope: String = str(parsed.get("target_scope", directive.get("target_scope", "DISTRICT"))).to_upper().strip_edges()
 			var resolved_target_id: String = target_node_id
@@ -154,11 +198,15 @@ static func _dispatch_verb_impacts(
 		elif parsed.has("delta"):
 			var delta_val: float = float(parsed["delta"])
 			var scope: String = _ImpactRouter.get_metric_scope(metric_id)
-			var target_role: String = str(parsed.get("target_role", "ACTOR")).to_upper().strip_edges()
+			var target_role: String = str(parsed.get("target_role", "RESIDENT")).to_upper().strip_edges()
 			var recipient_id: String = target_node_id
-			if scope == "ACTOR" or scope == "RESIDENT":
+			if scope in ["RESIDENT", "OPERATIONAL_TIME"]:
 				if target_role == "COUNTERPARTY":
-					recipient_id = str(directive.get("target_resident_id", directive.get("counterparty_id", directive.get("source_id", actor_id))))
+					recipient_id = str(directive.get("target_resident_id", directive.get("counterparty_id", actor_id)))
+				elif target_role == "ESTABLISHMENT":
+					recipient_id = str(directive.get("target_entity_id", target_node_id))
+				elif target_role == "ORGANIZATION":
+					recipient_id = str(directive.get("target_org_id", directive.get("org_id", target_node_id)))
 				else:
 					recipient_id = actor_id
 			elif scope == "OPERATIONS_STAMP" and target_node_id.is_empty():
@@ -184,13 +232,17 @@ static func _apply_calendar_event_impacts(
 		var scope := str(entry.get("target_scope", _ImpactRouter.get_metric_scope(metric_id))).to_upper().strip_edges()
 		var recipient_id := str(entry.get("target_id", "")).strip_edges()
 		if recipient_id.is_empty():
-			recipient_id = default_actor_id if (scope == "ACTOR" and not default_actor_id.is_empty()) else default_location_id
+			recipient_id = default_actor_id if (scope == "RESIDENT" and not default_actor_id.is_empty()) else default_location_id
 		if not recipient_id.is_empty():
 			_ImpactRouter.dispatch_delta(world_state, recipient_id, metric_id, delta_val)
 
 ## Processes complete operational cycle across adaptive horizons (day/shift/week/month/quarter)
 ## with 1-hour continuous timeline scheduling and witness/ownership feedback slip filtering.
-static func process_turn_cycle(world_state: Dictionary, staged_directives: Array) -> Dictionary:
+static func process_turn_cycle(
+	world_state: Dictionary,
+	staged_directives: Array,
+	progress_callback: Callable = Callable()
+) -> Dictionary:
 	SystemLogger.log_info("[SimController] Processing turn cycle with %d staged directives." % staged_directives.size())
 	_ImpactRouter.dispatch_cycle_start(world_state)
 	var meta: Dictionary = world_state.get("metadata", {})
@@ -200,6 +252,7 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 	var horizon: String = str(meta.get("time_horizon", "day")).to_lower().strip_edges()
 	var executed_events: Array = []
 	var diary_memos: Array[String] = []
+	var residents_dict: Dictionary = world_state.get("residents", {})
 
 	var strict_halt := false
 	if FileAccess.file_exists(BUSINESS_RULES_PATH):
@@ -219,6 +272,8 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 
 	var day_queue: Array[Dictionary] = _build_day_execution_queue(world_state, staged_directives, start_day, diary_memos)
 	var halted_agents: Dictionary = {}
+	var total_steps: int = maxi(1, day_queue.size() + int(horizon_preview.get("days", 1)))
+	var emitted_steps: int = 0
 
 	if not day_queue.is_empty():
 		for i in range(day_queue.size()):
@@ -226,6 +281,10 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			var author_str: String = _resolve_directive_author(world_state, directive)
 			var agent_key: String = str(directive.get("assigned_to", directive.get("assigned_agent", directive.get("initiator_id", "PLAYER"))))
 			var sched_hour: float = float(directive.get("scheduled_hour", 9.0))
+			var actor_rec: Dictionary = _lookup_resident_record(residents_dict, agent_key)
+			var from_dist: String = str(actor_rec.get("current_district_id", "")).strip_edges()
+			var to_dist: String = str(directive.get("destination_district_id", directive.get("target_node_id", from_dist))).strip_edges()
+			var verb_tok: String = str(directive.get("verb", TranslationServer.translate("DEFAULT_VERB_TOKEN"))).to_upper().strip_edges()
 
 			if strict_halt and halted_agents.has(agent_key):
 				executed_events.append({
@@ -245,10 +304,13 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 					"directive_snapshot": directive.duplicate(true)
 				})
 				diary_memos.append(TranslationServer.translate("DIARY_TASK_ABORTED_PIPELINE_HALTED"))
+				emitted_steps += 1
+				_emit_slice_progress(progress_callback, current_day, sched_hour, "ACTION_ABORTED", agent_key, author_str, verb_tok, from_dist, to_dist, emitted_steps, total_steps)
 				continue
 
 			var res: Dictionary = execute_directive(world_state, directive)
 			var success: bool = res.get("success", false)
+			var after_loc: String = str(_lookup_resident_record(residents_dict, agent_key).get("current_district_id", to_dist)).strip_edges()
 
 			var event_record := {
 				"trigger_type": "ACTION_RESOLUTION",
@@ -268,6 +330,8 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			}
 			executed_events.append(event_record)
 			diary_memos.append(res.get("message", TranslationServer.translate("DIARY_TASK_GENERIC_SUCCESS_MESSAGE")))
+			emitted_steps += 1
+			_emit_slice_progress(progress_callback, current_day, sched_hour, "TIMELINE_SLICE", agent_key, author_str, verb_tok, from_dist, after_loc, emitted_steps, total_steps)
 
 			if not success and strict_halt:
 				halted_agents[agent_key] = true
@@ -285,10 +349,11 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			"success": true
 		})
 		diary_memos.append(TranslationServer.translate("FEEDBACK_CYCLE_IDLE"))
+		emitted_steps += 1
+		_emit_slice_progress(progress_callback, current_day, 9.0, "IDLE", "PLAYER", "Station Log", "IDLE", "", "", emitted_steps, total_steps)
 
 	# 1b. Per-Operative Auto Return-to-Base (runs regardless of shift directive failures/halts)
 	var default_base_id: String = str(world_state.get("operations", {}).get("home_district_id", "")).strip_edges()
-	var residents_dict: Dictionary = world_state.get("residents", {})
 	var seen_return_ids: Dictionary = {}
 
 	for res_key in residents_dict.keys():
@@ -345,6 +410,7 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			"directive_snapshot": return_directive.duplicate(true)
 		})
 		diary_memos.append(ret_res.get("message", TranslationServer.translate("FEEDBACK_TASK_GENERIC_SUCCESS")))
+		_emit_slice_progress(progress_callback, current_day, 18.0, "AUTO_RETURN", agent_str, author_str, "TRAVEL", current_loc, target_base_id, emitted_steps, total_steps)
 
 	# 2. Resolve Adaptive Horizon Span (with 4-week staggered checkpoints for 'month') & Partition Districts
 	var horizon_step: Dictionary = _resolve_horizon_step(meta, horizon)
@@ -391,7 +457,7 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			life_cycle_rollover["scheduled_outbreaks"] += int(sched_res.get("scheduled_outbreaks", 0))
 			meta["lifecycle_last_scheduled_month"] = tick_month_key
 		if step > 1:
-			_execute_standing_orders_for_rollover_day(world_state, day_tick, executed_events, diary_memos)
+			_execute_standing_orders_for_rollover_day(world_state, day_tick, executed_events, diary_memos, progress_callback)
 		var daily_res: Dictionary = _ObligationLedger.process_daily_tick(day_tick)
 		var lc_daily: Dictionary = _LifeCycleProcessor.process_daily_resolution(
 			world_state,
@@ -418,6 +484,8 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 					_apply_calendar_event_impacts(world_state, parsed_imp, str(ev.get("location_id", "")))
 		if step == days_to_advance:
 			obligation_rollover["overdue_obligations"] = daily_res.get("overdue_obligations", [])
+		emitted_steps += 1
+		_emit_slice_progress(progress_callback, day_tick, 23.0, "DAILY_ROLLOVER", "", "", "ROLLOVER", "", "", emitted_steps, total_steps)
 
 	current_day = start_day + days_to_advance
 
@@ -430,6 +498,7 @@ static func process_turn_cycle(world_state: Dictionary, staged_directives: Array
 			is_month_close
 		)
 		_evaluate_active_mandates_and_collisions(world_state, current_day, horizon, is_month_close, executed_events, diary_memos)
+		_emit_slice_progress(progress_callback, current_day, 23.0, "BOUNDARY_ROLLOVER", "", "", "BOUNDARY_ROLLOVER", "", "", total_steps, total_steps)
 
 	_append_ledger_rollover_events(obligation_rollover, current_day, executed_events, diary_memos)
 
@@ -602,7 +671,8 @@ static func _execute_standing_orders_for_rollover_day(
 	world_state: Dictionary,
 	day_tick: int,
 	executed_events: Array,
-	diary_memos: Array[String]
+	diary_memos: Array[String],
+	progress_callback: Callable = Callable()
 ) -> void:
 	var due_tasks: Array[Dictionary] = _StandingOrderProcessor.hydrate_for_day(
 		world_state,
@@ -657,6 +727,9 @@ static func _execute_standing_orders_for_rollover_day(
 			"directive_snapshot": task.duplicate(true)
 		})
 		diary_memos.append(msg)
+		var st_actor: String = str(task.get("assigned_to", "PLAYER"))
+		var st_loc: String = str(task.get("target_node_id", ""))
+		_emit_slice_progress(progress_callback, day_tick, float(task.get("scheduled_hour", 9.0)), "STANDING_ORDER", st_actor, _resolve_directive_author(world_state, task), str(task.get("verb", "STANDING_ORDER")).to_upper(), st_loc, st_loc, 1, 1)
 
 ## Resolves step length and staggered 4-week checkpoint state for 'month' horizons
 static func _resolve_horizon_step(meta: Dictionary, horizon: String) -> Dictionary:
@@ -1171,6 +1244,8 @@ static func _evaluate_cascade_impacts(
 	executed_events: Array,
 	diary_memos: Array[String]
 ) -> void:
+	_SkimProcessor.refresh_turn_willingness(world_state)
+
 	var order_keys: Array[String] = []
 	var layer_keys: Array[String] = ["core"]
 
@@ -1227,7 +1302,12 @@ static func _evaluate_cascade_impacts(
 
 	for file_path in ordered_files:
 		var doc: Dictionary = ScenarioManifestManager.load_json_file(file_path)
-		var rules_arr: Array = doc.get("cascades", []) if doc.get("cascades", null) is Array else ([doc] if not doc.is_empty() else [])
+		var raw_cascades: Variant = doc.get("cascades", null)
+		var rules_arr: Array = []
+		if raw_cascades is Array:
+			rules_arr = raw_cascades
+		elif not doc.is_empty():
+			rules_arr = [doc]
 
 		for rule_raw in rules_arr:
 			if not (rule_raw is Dictionary):
@@ -1237,7 +1317,7 @@ static func _evaluate_cascade_impacts(
 			var eval_scope := str(rule.get("scope", _ImpactRouter.get_metric_scope(rule_id))).to_upper().strip_edges()
 
 			var candidate_ids: Array[String] = []
-			if eval_scope in ["ACTOR", "RESIDENT"]:
+			if eval_scope in ["RESIDENT"]:
 				for r_key in residents_dict.keys():
 					candidate_ids.append(str(r_key))
 			elif eval_scope == "DISTRICT":
@@ -1250,6 +1330,8 @@ static func _evaluate_cascade_impacts(
 				candidate_ids.append(leader_id if not leader_id.is_empty() else "PLAYER")
 
 			for cand_id in candidate_ids:
+				if eval_scope in ["RESIDENT"]:
+					_hydrate_actor_daily_lot_thresholds(world_state, cand_id, sim_day)
 				var ctx_directive: Dictionary = {
 					"target_resident_id": cand_id,
 					"assigned_to": cand_id,
@@ -1267,7 +1349,7 @@ static func _evaluate_cascade_impacts(
 					var scale_by_horizon: bool = bool(rule.get("scale_by_horizon", false))
 					var applied_delta: float = (base_delta * horizon_scale) if scale_by_horizon else base_delta
 					var rec_scope := str(rule.get("target_scope", _ImpactRouter.get_metric_scope(target_metric))).to_upper().strip_edges()
-					var rec_id := cand_id if rec_scope in ["ACTOR", "RESIDENT"] else str(rule.get("target_id", cand_id))
+					var rec_id := cand_id if rec_scope in ["RESIDENT"] else str(rule.get("target_id", cand_id))
 					_ImpactRouter.dispatch_delta(world_state, rec_id, target_metric, applied_delta)
 
 				# 2. Optional follow-on action trigger (Leader never forced; non-Leader evaluated via OCEAN/probability)
@@ -1315,7 +1397,8 @@ static func _matches_cascade_gate(
 	if not _matches_impact_conditions(world_state, directive, rule):
 		return false
 
-	var gate: Dictionary = rule.get("metric_gate", {}) if rule.get("metric_gate", null) is Dictionary else {}
+	var raw_gate: Variant = rule.get("metric_gate", null)
+	var gate: Dictionary = raw_gate if raw_gate is Dictionary else {}
 	if gate.is_empty():
 		return true
 
@@ -1325,6 +1408,9 @@ static func _matches_cascade_gate(
 
 	var curr_val: float = _read_zero_baseline_metric(world_state, entity_id, metric_field)
 	var target_val: float = float(gate.get("value", 0.0))
+	var value_field := str(gate.get("value_field", "")).strip_edges()
+	if not value_field.is_empty():
+		target_val = _read_zero_baseline_metric(world_state, entity_id, value_field)
 	var op := str(gate.get("operator", ">=")).strip_edges()
 	return _ConditionEvaluator.evaluate_gate({
 		"current": curr_val,
@@ -1332,18 +1418,62 @@ static func _matches_cascade_gate(
 		"operator": op
 	})
 
+static func _hydrate_actor_daily_lot_thresholds(world_state: Dictionary, actor_id: String, sim_day: int) -> void:
+	var residents_dict: Dictionary = world_state.get("residents", {})
+	var rec: Dictionary = _lookup_resident_record(residents_dict, actor_id)
+	if rec.is_empty():
+		return
+
+	var avail_lots: int = 0
+	var is_unavailable: bool = false
+	var ops: Dictionary = world_state.get("operations", {})
+	for op_key in ops.keys():
+		var k_str := str(op_key)
+		if k_str == "paused_standing_orders_day" or not k_str.ends_with("_day"):
+			continue
+		var stamp_map = ops[op_key]
+		if stamp_map is Dictionary:
+			if stamp_map.has(actor_id) and sim_day <= int(stamp_map[actor_id]):
+				is_unavailable = true
+				break
+			if actor_id.is_valid_int() and stamp_map.has(int(actor_id)) and sim_day <= int(stamp_map[int(actor_id)]):
+				is_unavailable = true
+				break
+
+	if not is_unavailable:
+		var week_str: String = str(rec.get("available_hours_week", "")).strip_edges()
+		if week_str.is_empty() and _DBManager.is_database_open() and actor_id.is_valid_int():
+			var rows: Array = _DBManager.query_rows(
+				"SELECT available_hours_week FROM residents WHERE resident_id = %d LIMIT 1;" % int(actor_id)
+			)
+			if not rows.is_empty() and rows[0] is Dictionary:
+				week_str = str(rows[0].get("available_hours_week", "")).strip_edges()
+				if not week_str.is_empty():
+					rec["available_hours_week"] = week_str
+		if not week_str.is_empty():
+			avail_lots = _CalendarHelper.get_day_lots_for_day(week_str, sim_day)
+		else:
+			avail_lots = _CalendarHelper.hours_to_lots(float(rec.get("daily_operational_limit_hours", 8.0)))
+
+	rec["available_lots_today"] = float(avail_lots)
+	rec["available_lots_today_plus_8"] = float(avail_lots + 8)
+
 static func _read_zero_baseline_metric(world_state: Dictionary, entity_id: String, field_name: String) -> float:
 	var residents_dict: Dictionary = world_state.get("residents", {})
 	var rec: Dictionary = _lookup_resident_record(residents_dict, entity_id)
 	if not rec.is_empty():
 		return float(rec.get(field_name, 0.0))
 
+	var lookup_key: Variant = entity_id
+	if entity_id.is_valid_int():
+		lookup_key = int(entity_id)
+
 	for pool_key in ["districts", "establishments", "caches"]:
 		var pool: Dictionary = world_state.get(pool_key, {})
+		if pool.has(lookup_key) and pool[lookup_key] is Dictionary:
+			return float(pool[lookup_key].get(field_name, 0.0))
 		if pool.has(entity_id) and pool[entity_id] is Dictionary:
 			return float(pool[entity_id].get(field_name, 0.0))
-		if entity_id.is_valid_int() and pool.has(int(entity_id)) and pool[int(entity_id)] is Dictionary:
-			return float(pool[int(entity_id)].get(field_name, 0.0))
 
 	return 0.0
 
@@ -1367,8 +1497,46 @@ static func _should_non_leader_act(
 	return rng.randf() <= clamped_prob
 
 static func _lookup_resident_record(residents_dict: Dictionary, entity_id: String) -> Dictionary:
+	var lookup_key: Variant = entity_id
+	if entity_id.is_valid_int():
+		lookup_key = int(entity_id)
+	if residents_dict.has(lookup_key) and residents_dict[lookup_key] is Dictionary:
+		return residents_dict[lookup_key]
 	if residents_dict.has(entity_id) and residents_dict[entity_id] is Dictionary:
 		return residents_dict[entity_id]
-	if entity_id.is_valid_int() and residents_dict.has(int(entity_id)) and residents_dict[int(entity_id)] is Dictionary:
-		return residents_dict[int(entity_id)]
 	return {}
+
+static func _emit_slice_progress(
+	progress_callback: Callable,
+	sim_day: int,
+	hour_of_day: float,
+	phase: String,
+	actor_id: String,
+	actor_name: String,
+	verb: String,
+	from_district_id: String,
+	to_district_id: String,
+	step_index: int,
+	total_steps: int
+) -> void:
+	if not progress_callback.is_valid():
+		return
+	var wrapped_hour: float = fposmod(hour_of_day, 24.0)
+	var ratio: float = clampf(float(step_index) / float(maxi(1, total_steps)), 0.0, 1.0)
+	progress_callback.call({
+		"sim_day": sim_day,
+		"calendar_date": _CalendarHelper.day_to_calendar_date(sim_day),
+		"week": _CalendarHelper.day_to_week(sim_day),
+		"day_of_week": _CalendarHelper.day_of_week(sim_day),
+		"hour_of_day": wrapped_hour,
+		"hour_bucket": int(floor(wrapped_hour)),
+		"phase": phase,
+		"actor_id": actor_id,
+		"actor_name": actor_name,
+		"verb": verb,
+		"from_district_id": from_district_id,
+		"to_district_id": to_district_id,
+		"step_index": step_index,
+		"total_steps": total_steps,
+		"progress_ratio": ratio
+	})

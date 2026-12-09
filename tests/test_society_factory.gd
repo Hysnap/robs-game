@@ -3,6 +3,7 @@ class_name TestSocietyFactory
 extends RefCounted
 
 const DB_MANAGER = preload("res://systems/db_manager.gd")
+const FILE_CRAWLER = preload("res://systems/file_system_crawler.gd")
 const SOCIAL_NETWORK_GENERATOR = preload("res://systems/social_network_generator.gd")
 const CalendarHelperScript = preload("res://systems/calendar_helper.gd")
 const CREW_SCOUT_BOOTSTRAPPER = preload("res://systems/society/crew_scout_bootstrapper.gd")
@@ -10,7 +11,13 @@ const CREW_SCOUT_BOOTSTRAPPER = preload("res://systems/society/crew_scout_bootst
 const DEFAULT_TEST_RADIUS: int = 4
 const WORKING_SLOT_ID := "test_active_working_slot"
 
-## Generates (or mounts a copy-on-write cached baseline of) a ~40-district concentric radial city
+static var _last_build_metrics: Dictionary = {}
+
+## Returns timing and cache telemetry from the most recent create_test_world* invocation.
+static func get_last_build_metrics() -> Dictionary:
+	return _last_build_metrics.duplicate(true)
+
+## Generates (or mounts a copy-on-write cached baseline of) a concentric radial city
 ## using the live CustomCityCrafter + CitySpatialAdapter + SocialNetworkGenerator pipeline.
 static func create_test_world(
 	radius_a: int = DEFAULT_TEST_RADIUS,
@@ -26,11 +33,23 @@ static func create_test_world(
 	var fingerprint: String = _compute_baseline_fingerprint(radius, seed_id, false, flavours_tag)
 
 	if not force_rebuild and _is_baseline_cache_valid(baseline_slot, fingerprint):
-		return _mount_working_copy_from_baseline(baseline_slot)
+		var t0_mount: int = Time.get_ticks_msec()
+		var ws: Dictionary = _mount_working_copy_from_baseline(baseline_slot)
+		_last_build_metrics = {
+			"used_cache": true,
+			"radius": radius,
+			"seed_id": seed_id,
+			"district_count": ws.get("districts", {}).size(),
+			"streets_ms": 0,
+			"districts_ms": 0,
+			"society_stage_ms": {},
+			"total_ms": Time.get_ticks_msec() - t0_mount
+		}
+		return ws
 
 	return await _build_and_cache_radial_world(radius, seed_id, false, baseline_slot, fingerprint)
 
-## Generates (or mounts a copy-on-write cached baseline of) a ~40-district radial society
+## Generates (or mounts a copy-on-write cached baseline of) a radial society
 ## with starting crew scouted, SQLite cognitive/OCEAN columns hydrated, and ORG:CREW_ENTERPRISE persisted.
 static func create_test_world_with_crew(
 	radius_a: int = DEFAULT_TEST_RADIUS,
@@ -48,7 +67,18 @@ static func create_test_world_with_crew(
 
 	var ws: Dictionary
 	if not force_rebuild and _is_baseline_cache_valid(baseline_slot, fingerprint):
+		var t0_mount: int = Time.get_ticks_msec()
 		ws = _mount_working_copy_from_baseline(baseline_slot)
+		_last_build_metrics = {
+			"used_cache": true,
+			"radius": radius,
+			"seed_id": seed_id,
+			"district_count": ws.get("districts", {}).size(),
+			"streets_ms": 0,
+			"districts_ms": 0,
+			"society_stage_ms": {},
+			"total_ms": Time.get_ticks_msec() - t0_mount
+		}
 	else:
 		ws = await _build_and_cache_radial_world(radius, seed_id, true, baseline_slot, fingerprint)
 
@@ -77,10 +107,23 @@ static func _build_and_cache_radial_world(
 	baseline_slot: String,
 	fingerprint: String
 ) -> Dictionary:
+	var total_t0: int = Time.get_ticks_msec()
+
+	var gs := ScenarioManifestManager.get_game_state()
+	assert(gs != null and "world_state" in gs, "FATAL: [TestSocietyFactory] GameState autoload unavailable.")
+	var requested_flavours: Array = ScenarioManifestManager.get_active_flavours()
+	gs.initialize_fresh_state()
+	ScenarioManifestManager.set_active_flavours(requested_flavours)
+
 	DB_MANAGER.close_database()
 	SaveManager.delete_save_slot(baseline_slot)
 	var prep_ok: bool = SaveManager.prepare_new_slot(baseline_slot)
 	assert(prep_ok, "FATAL: [TestSocietyFactory] Failed to prepare baseline slot: %s" % baseline_slot)
+
+	var ws: Dictionary = gs.world_state
+	assert(ws.has("metadata") and ws["metadata"] is Dictionary, "FATAL: [TestSocietyFactory] GameState.initialize_fresh_state() did not initialize world_state['metadata'].")
+	ws["metadata"]["active_seed"] = seed_id
+	ws["metadata"]["current_sim_day"] = CalendarHelperScript.get_simulation_start_day()
 
 	var city_crafter := CustomCityCrafter.new()
 	city_crafter.name = "TestRadialCityCrafter"
@@ -98,42 +141,30 @@ static func _build_and_cache_radial_world(
 		tree.root.add_child(city_crafter)
 		await tree.process_frame
 
+	var t0_streets: int = Time.get_ticks_msec()
 	await city_crafter.generate_city_async(seed_id)
+	var streets_ms: int = Time.get_ticks_msec() - t0_streets
 
-	var start_sim_day: int = CalendarHelperScript.get_simulation_start_day()
-	var ws: Dictionary = {
-		"metadata": {
-			"current_sim_day": start_sim_day,
-			"current_week_tick": 1,
-			"calendar_year": 1975,
-			"active_seed": seed_id
-		},
-		"operations": {},
-		"knowledge_pools": {},
-		"districts": {},
-		"residents": {},
-		"establishments": {},
-		"caches": {}
-	}
-
-	var gs = ScenarioManifestManager.get_game_state()
-	if gs != null and "world_state" in gs:
-		gs.world_state = ws
-
+	var t0_districts: int = Time.get_ticks_msec()
 	CitySpatialAdapter.ingest_citycrafter_generation(city_crafter, ws, seed_id)
+	var districts_ms: int = Time.get_ticks_msec() - t0_districts
+	var district_count: int = ws.get("districts", {}).size()
+
 	await SOCIAL_NETWORK_GENERATOR.generate_city_society(ws, seed_id, false, Callable(), true)
+	var society_stage_ms: Dictionary = SOCIAL_NETWORK_GENERATOR.get_last_stage_durations_ms()
 
 	var home_district: String = CitySpatialAdapter.resolve_verified_home_district(ws, seed_id)
 	assert(not home_district.is_empty(), "FATAL: [TestSocietyFactory] Failed to resolve verified home district.")
 	ws["operations"]["home_district_id"] = home_district
-	if gs != null and gs.has_method("set_home_district"):
+	if gs.has_method("set_home_district"):
 		gs.set_home_district(home_district)
 
 	if with_crew:
 		var crew_ok: bool = CREW_SCOUT_BOOTSTRAPPER.scout_and_bind_starting_crew(ws, home_district)
 		assert(crew_ok, "FATAL: [TestSocietyFactory] CrewScoutBootstrapper failed in %s." % home_district)
 		_hydrate_crew_sql_traits(ws)
-		ws["organizations"] = {}
+		if not ws.has("organizations") or not (ws["organizations"] is Dictionary):
+			ws["organizations"] = {}
 		ensure_test_organization(ws, "ORG:CREW_ENTERPRISE", "Crew Enterprise", "", "DIRECT", 1.0)
 
 	if city_crafter.has_method("export_visual_layout"):
@@ -146,7 +177,18 @@ static func _build_and_cache_radial_world(
 		city_crafter.get_parent().remove_child(city_crafter)
 	_deep_free_node(city_crafter)
 
-	return _mount_working_copy_from_baseline(baseline_slot)
+	var mounted_ws: Dictionary = _mount_working_copy_from_baseline(baseline_slot)
+	_last_build_metrics = {
+		"used_cache": false,
+		"radius": radius,
+		"seed_id": seed_id,
+		"district_count": district_count,
+		"streets_ms": streets_ms,
+		"districts_ms": districts_ms,
+		"society_stage_ms": society_stage_ms,
+		"total_ms": Time.get_ticks_msec() - total_t0
+	}
+	return mounted_ws
 
 static func _hydrate_crew_sql_traits(ws: Dictionary) -> void:
 	var residents: Dictionary = ws.get("residents", {})
@@ -209,7 +251,7 @@ static func _get_baseline_slot_id(radius: int, seed_id: String, with_crew: bool,
 
 static func _compute_baseline_fingerprint(radius: int, seed_id: String, with_crew: bool, flavours_tag: String = "core") -> String:
 	var parts: PackedStringArray = PackedStringArray([
-		"v2",
+		"v3",
 		"r=%d" % radius,
 		"seed=%s" % seed_id,
 		"crew=%s" % str(with_crew),
@@ -227,21 +269,38 @@ static func _compute_baseline_fingerprint(radius: int, seed_id: String, with_cre
 		"res://systems/society/citizen_demographics_hydrator.gd",
 		"res://systems/society/dunbar_graph_weaver.gd"
 	]
+
+	# Dynamically track core + active flavour db_labels dictionaries
+	if ScenarioManifestManager.has_module("db_labels"):
+		var core_labels_path: String = ScenarioManifestManager.get_module_path("db_labels").strip_edges()
+		if not core_labels_path.is_empty() and not watch_paths.has(core_labels_path):
+			watch_paths.append(core_labels_path)
+		var labels_filename: String = core_labels_path.get_file()
+		for fl_slug in ScenarioManifestManager.get_active_flavours():
+			var fl_labels_path: String = ScenarioManifestManager.DATA_MODULES_ROOT.path_join(fl_slug).path_join("localization").path_join(labels_filename)
+			if FileAccess.file_exists(fl_labels_path) and not watch_paths.has(fl_labels_path):
+				watch_paths.append(fl_labels_path)
+
 	for p in watch_paths:
 		if FileAccess.file_exists(p):
 			parts.append("%s:%d" % [p, FileAccess.get_modified_time(p)])
 
-	for schema_dir: String in ["res://data_modules/core/schema", "res://data_modules/crime/schema"]:
-		var da := DirAccess.open(schema_dir)
-		if da != null:
-			da.list_dir_begin()
-			var f: String = da.get_next()
-			while f != "":
-				if not da.current_is_dir() and f.ends_with(".sql"):
-					var full_p: String = schema_dir.path_join(f)
-					parts.append("%s:%d" % [full_p, FileAccess.get_modified_time(full_p)])
-				f = da.get_next()
-			da.list_dir_end()
+	# Dynamically resolve active schema directories from ScenarioManifestManager
+	var schema_dirs: Array[String] = []
+	for schema_mod_key in ["db_schema", "extra_schema_dir"]:
+		if ScenarioManifestManager.has_module(schema_mod_key):
+			var s_dir: String = ScenarioManifestManager.get_module_path(schema_mod_key).strip_edges()
+			if not s_dir.is_empty() and DirAccess.dir_exists_absolute(s_dir) and not schema_dirs.has(s_dir):
+				schema_dirs.append(s_dir)
+
+	var sql_paths: Array[String] = []
+	for schema_dir in schema_dirs:
+		for full_p in FILE_CRAWLER.find_files_recursive(schema_dir, "", ".sql"):
+			if not sql_paths.has(full_p):
+				sql_paths.append(full_p)
+	sql_paths.sort()
+	for full_p in sql_paths:
+		parts.append("%s:%d" % [full_p, FileAccess.get_modified_time(full_p)])
 
 	return "|".join(parts).sha256_text()
 
@@ -290,7 +349,9 @@ static func ensure_test_organization(
 	parent_org_id: String = "",
 	autonomy_mode: String = "DIRECT",
 	loyalty: float = 1.0,
-	police_heat: float = 0.0
+	police_heat: float = 0.0,
+	org_type: String = "CORPORATION",
+	legal_status: String = "FORMAL"
 ) -> void:
 	if not world_state.has("organizations") or not (world_state["organizations"] is Dictionary):
 		world_state["organizations"] = {}
@@ -299,6 +360,8 @@ static func ensure_test_organization(
 		"parent_org_id": parent_org_id,
 		"display_name": display_name,
 		"autonomy_mode": autonomy_mode,
+		"org_type": org_type,
+		"legal_status": legal_status,
 		"loyalty": loyalty,
 		"police_heat": police_heat
 	}
@@ -311,14 +374,16 @@ static func ensure_test_organization(
 				org_id, parent_org_id, autonomy_mode, display_name, org_type,
 				legal_status, institution_rail_class, valid_from, valid_to, change_reason_id
 			) VALUES (
-				'%s', %s, '%s', '%s', 'SYNDICATE',
-				'INFORMAL', 'STANDARD', %d, NULL, %d
+				'%s', %s, '%s', '%s', '%s',
+				'%s', 'STANDARD', %d, NULL, %d
 			);
 		""" % [
 			org_id.replace("'", "''"),
 			parent_sql,
 			autonomy_mode.replace("'", "''"),
 			display_name.replace("'", "''"),
+			org_type.replace("'", "''"),
+			legal_status.replace("'", "''"),
 			start_day,
 			reason_id
 		])

@@ -1,0 +1,55 @@
+{
+  "id": "america",
+  "name": "North American",
+  "replacements": {
+    "boss": [
+      "boss",
+      "chief",
+      "friend"
+    ],
+    "wedge": [
+      "cash",
+      "bucks",
+      "money",
+      "dough"
+    ],
+    "done": [
+      "taken care of",
+      "wrapped up",
+      "all set",
+      "done"
+    ],
+    "shut": [
+      "closed up",
+      "locked up",
+      "shut for the day"
+    ],
+    "tired": [
+      "worn out",
+      "beat",
+      "exhausted"
+    ],
+    "waiting": [
+      "waiting around",
+      "holding out",
+      "waiting"
+    ],
+    "night": [
+      "late",
+      "after dark",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Alright,",
+      "Well,",
+      "Heads up,"
+    ],
+    "closers": [
+      "just like you asked.",
+      "no trouble at all.",
+      "all good on this end."
+    ]
+  }
+}

@@ -32,6 +32,48 @@ static func set_paused_for_day(world_state: Dictionary, resident_id: Variant, si
 	else:
 		paused_map.erase(key_str)
 
+## Resolves effective baseline 15-minute available lots (0..96) for a resident on sim_day,
+## collapsing to 0 if an active day-stamped unavailability hold applies.
+static func get_resident_available_lots_for_day(world_state: Dictionary, resident_id: Variant, sim_day: int) -> int:
+	var id_str: String = str(resident_id).strip_edges()
+	var ops: Dictionary = world_state.get("operations", {})
+	for op_key in ops.keys():
+		var k_str: String = str(op_key)
+		if k_str == "paused_standing_orders_day" or not k_str.ends_with("_day"):
+			continue
+		var stamp_map: Variant = ops[op_key]
+		if stamp_map is Dictionary:
+			if stamp_map.has(id_str) and sim_day <= int(stamp_map[id_str]):
+				return 0
+			if stamp_map.has(resident_id) and sim_day <= int(stamp_map[resident_id]):
+				return 0
+			if id_str.is_valid_int() and stamp_map.has(int(id_str)) and sim_day <= int(stamp_map[int(id_str)]):
+				return 0
+
+	var residents: Dictionary = world_state.get("residents", {})
+	var res_key: Variant = int(id_str) if id_str.is_valid_int() else resident_id
+	var res_rec: Dictionary = residents.get(res_key, {})
+	if res_rec.is_empty():
+		res_rec = residents.get(id_str, {})
+
+	var week_str: String = str(res_rec.get("available_hours_week", "")).strip_edges()
+	if week_str.is_empty() and DB_MANAGER.is_database_open() and id_str.is_valid_int():
+		var rows: Array = DB_MANAGER.query_rows(
+			"SELECT available_hours_week FROM residents WHERE resident_id = %d LIMIT 1;" % int(id_str)
+		)
+		if not rows.is_empty() and rows[0] is Dictionary:
+			week_str = str(rows[0].get("available_hours_week", "")).strip_edges()
+			if not week_str.is_empty() and not res_rec.is_empty():
+				res_rec["available_hours_week"] = week_str
+
+	if not week_str.is_empty():
+		return CALENDAR_HELPER.get_day_lots_for_day(week_str, sim_day)
+
+	if res_rec.has("daily_operational_limit_hours"):
+		return CALENDAR_HELPER.hours_to_lots(float(res_rec["daily_operational_limit_hours"]))
+
+	return 0
+
 ## Checks whether world_state["standing_orders"] flags a resident as having issued/delegated standing orders
 static func has_standing_order_flag(world_state: Dictionary, resident_id: Variant) -> bool:
 	var ws_standing: Variant = world_state.get("standing_orders", null)
@@ -374,29 +416,32 @@ static func _resolve_route_item_id(
 	return best_item
 
 ## Resolves an operative's shift queue when manual ad-hoc orders and due standing orders coexist,
-## factoring in organization "planning fat" (available shift hours) and OCEAN/cognitive traits.
+## factoring in 15-minute available lots ("planning fat") and OCEAN/cognitive traits without blocking orders.
 static func resolve_operative_shift_plan(
 	world_state: Dictionary,
 	resident_id: Variant,
 	adhoc_tasks: Array,
-	standing_tasks: Array
+	standing_tasks: Array,
+	sim_day: int = -1
 ) -> Dictionary:
+	var active_day: int = sim_day if sim_day >= 0 else CALENDAR_HELPER.get_current_sim_day(world_state)
 	var res_key: Variant = int(str(resident_id)) if str(resident_id).is_valid_int() else resident_id
 	var res_rec: Dictionary = world_state.get("residents", {}).get(res_key, {})
 	if res_rec.is_empty():
 		res_rec = world_state.get("residents", {}).get(str(resident_id), {})
 
-	var shift_limit: float = float(res_rec.get("daily_operational_limit_hours", 8.0))
-	var standing_hours: float = 0.0
+	var avail_lots: int = get_resident_available_lots_for_day(world_state, resident_id, active_day)
+	var standing_lots: int = 0
 	for st in standing_tasks:
-		standing_hours += float(st.get("estimated_hours", 2.0))
+		standing_lots += CALENDAR_HELPER.hours_to_lots(float(st.get("estimated_hours", 2.0)))
 
-	var adhoc_hours: float = 0.0
+	var adhoc_lots: int = 0
 	for at in adhoc_tasks:
-		adhoc_hours += float(at.get("estimated_hours", 2.0))
+		adhoc_lots += CALENDAR_HELPER.hours_to_lots(float(at.get("estimated_hours", 2.0)))
 
-	var planning_fat: float = shift_limit - standing_hours
-	var total_needed: float = standing_hours + adhoc_hours
+	var planning_fat_lots: int = avail_lots - standing_lots
+	var planning_fat: float = CALENDAR_HELPER.lots_to_hours(planning_fat_lots)
+	var total_needed_lots: int = standing_lots + adhoc_lots
 
 	var out_queue: Array[Dictionary] = []
 	var dropped_standing: Array[Dictionary] = []
@@ -404,7 +449,7 @@ static func resolve_operative_shift_plan(
 	var resolution_mode: String = "STANDARD_COMBINED"
 
 	# Ample planning fat or no collision: run manual ad-hoc first, then standing orders
-	if standing_tasks.is_empty() or adhoc_tasks.is_empty() or total_needed <= shift_limit:
+	if standing_tasks.is_empty() or adhoc_tasks.is_empty() or total_needed_lots <= avail_lots:
 		for at in adhoc_tasks:
 			out_queue.append(at)
 		for st in standing_tasks:
@@ -414,10 +459,13 @@ static func resolve_operative_shift_plan(
 			"dropped_standing": dropped_standing,
 			"memos": memos,
 			"mode": resolution_mode,
+			"available_lots": avail_lots,
+			"committed_lots": total_needed_lots,
+			"planning_fat_lots": planning_fat_lots,
 			"planning_fat_hours": planning_fat
 		}
 
-	# Lean organization collision: total hours exceed shift limit. Evaluate OCEAN + cognitive traits.
+	# Lean organization collision: total 15-minute lots exceed daily available lots. Evaluate OCEAN + cognitive traits.
 	var traits: Dictionary = res_rec.get("ocean_traits", res_rec)
 	var conc: float = float(traits.get("conscientiousness", 0.5))
 	var openn: float = float(traits.get("openness", 0.5))
@@ -438,7 +486,8 @@ static func resolve_operative_shift_plan(
 	var loyalty: float = float(res_rec.get("loyalty", agree))
 	var primary_standing_title: String = str(standing_tasks[0].get("standing_order_title", "STANDING_ORDER"))
 	var primary_adhoc_verb: String = str(adhoc_tasks[0].get("verb", adhoc_tasks[0].get("type", "TASK")))
-	var hours_over: float = total_needed - shift_limit
+	var lots_over: int = total_needed_lots - avail_lots
+	var hours_over: float = CALENDAR_HELPER.lots_to_hours(lots_over)
 
 	if agility >= 0.65 and conc >= 0.60 and openn >= 0.55:
 		resolution_mode = "CAN_MANAGE_BOTH"
@@ -446,7 +495,7 @@ static func resolve_operative_shift_plan(
 			out_queue.append(at)
 		for st in standing_tasks:
 			out_queue.append(st)
-	elif has_autism or (conc >= 0.65 and openn <= 0.38) or (neur >= 0.72 and total_needed > shift_limit * 1.15):
+	elif has_autism or (conc >= 0.65 and openn <= 0.38) or (neur >= 0.72 and float(total_needed_lots) > float(avail_lots) * 1.15):
 		resolution_mode = "RAISE_ISSUE_TO_BOSS"
 		for at in adhoc_tasks:
 			out_queue.append(at)
@@ -479,6 +528,9 @@ static func resolve_operative_shift_plan(
 		"dropped_standing": dropped_standing,
 		"memos": memos,
 		"mode": resolution_mode,
+		"available_lots": avail_lots,
+		"committed_lots": total_needed_lots,
+		"planning_fat_lots": planning_fat_lots,
 		"planning_fat_hours": planning_fat
 	}
 

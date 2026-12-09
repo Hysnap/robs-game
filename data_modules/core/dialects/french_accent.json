@@ -1,0 +1,21 @@
+{
+  "id": "french_accent",
+  "name": "French Accent",
+  "replacements": {
+    "boss": ["boss", "chief", "mon ami"],
+    "wedge": ["cash", "money", "francs", "funds"],
+    "done": ["taken care of", "wrapped up", "settled", "done"],
+    "shut": ["closed", "locked up", "shut for the moment"],
+    "tired": ["exhausted", "worn out", "tired"],
+    "waiting": ["waiting around", "holding out", "waiting"],
+    "night": ["late night", "after dark", "night"]
+  },
+  "affixes": {
+    "openers": ["Alors,", "Listen,", "Look,"],
+    "closers": [
+      "it is all settled.",
+      "no trouble at all.",
+      "just as you wished."
+    ]
+  }
+}

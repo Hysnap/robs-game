@@ -4,15 +4,24 @@ extends RefCounted
 
 # Education Tier Hierarchy Map
 const EDU_TIER_RANK: Dictionary = {
-	"NO_FORMAL": 0,
-	"BASIC_SECONDARY": 1,
-	"O_LEVELS_CSE": 1,
-	"ENHANCED_SECONDARY": 2,
-	"A_LEVELS": 2,
-	"PRE_UNI_SECONDARY": 2,
-	"POLYTECHNIC_DIPLOMA": 3,
-	"DEGREE_OR_HIGHER": 4,
-	"UNIVERSITY_DEGREE": 4
+	"EDUCATION_LEVEL_0": 0,
+	"EDUCATION_LEVEL_1": 1,
+	"EDUCATION_LEVEL_2": 2,
+	"EDUCATION_LEVEL_3": 3,
+	"EDUCATION_LEVEL_4": 4,
+	"EDUCATION_LEVEL_5": 5,
+	"EDUCATION_LEVEL_6": 6,
+	"EDUCATION_LEVEL_7": 7,
+	"EDUCATION_LEVEL_8": 8,
+	"EDUCATION_LEVEL_9": 9,
+	"EDUCATION_LEVEL_10": 10,
+	"EDUCATION_LEVEL_11": 11,
+	"EDUCATION_LEVEL_12": 12,
+	"EDUCATION_LEVEL_13": 13,
+	"EDUCATION_LEVEL_14": 14,
+	"EDUCATION_LEVEL_15": 15,
+	"EDUCATION_LEVEL_16": 16,
+	"EDUCATION_LEVEL_17": 17
 }
 
 ## Universal helper to resolve spatial coordinates regardless of whether they are Vector2, Vector2i, Array, or String
@@ -209,7 +218,7 @@ static func pick_commute_matched_slot(
 	for i in range(max_checks):
 		var idx: int = (offset + (i * step)) % total_slots
 		var s: Dictionary = slots_array[idx]
-		var req_edu: String = str(s.get("edu_req", "NO_FORMAL"))
+		var req_edu: String = str(s.get("edu_req", "EDUCATION_LEVEL_1"))
 		var req_rank: int = int(EDU_TIER_RANK.get(req_edu, 0))
 		if citizen_rank >= req_rank:
 			candidate_indices.append(idx)
@@ -223,7 +232,7 @@ static func pick_commute_matched_slot(
 		for j in range(linear_scan_limit):
 			var idx: int = (start_idx + j) % total_slots
 			var s: Dictionary = slots_array[idx]
-			var req_edu: String = str(s.get("edu_req", "NO_FORMAL"))
+			var req_edu: String = str(s.get("edu_req", "EDUCATION_LEVEL_1"))
 			var req_rank: int = int(EDU_TIER_RANK.get(req_edu, 0))
 			if citizen_rank >= req_rank:
 				candidate_indices.append(idx)

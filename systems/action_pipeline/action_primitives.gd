@@ -18,6 +18,16 @@ static var _registry: Dictionary = {
 static func register_primitive(token: String, fn: Callable) -> void:
 	_registry[token.to_upper().strip_edges()] = fn
 
+## Returns all currently registered primitive tokens in sorted order
+static func get_registered_primitives() -> Array[String]:
+	var tokens: Array[String] = []
+	for key in _registry.keys():
+		var clean: String = str(key).strip_edges().to_upper()
+		if not clean.is_empty() and not tokens.has(clean):
+			tokens.append(clean)
+	tokens.sort()
+	return tokens
+
 ## Universal dispatch entry point
 static func dispatch(primitive_token: String, world_state: Dictionary, directive: Dictionary, params: Dictionary, step_id: String) -> Dictionary:
 	var clean_token: String = primitive_token.to_upper().strip_edges()

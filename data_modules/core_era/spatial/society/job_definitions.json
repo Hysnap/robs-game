@@ -1,0 +1,597 @@
+{
+  "_meta": {
+    "era": "1970-2000",
+    "region": "North America",
+    "version": "1.0.0",
+    "description": "North America 1970-2000 job_definitions delta overlay (deep-merged onto core)."
+  },
+  "roles": {
+    "CANTEEN_STAFF": {
+      "display_name": "Cafeteria / Canteen Staff",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "PART_TIME",
+      "education_required": "EDUCATION_LEVEL_1",
+      "work_schedule": "PART_TIME_DAYTIME_15",
+      "wage_bracket": "BRACKET_UNSKILLED",
+      "age_min": 16,
+      "age_max": 62,
+      "is_field_worker": false,
+      "intel_clearance": 0.3,
+      "social_tier": "STAFF",
+      "ocean_affinities": {
+        "agreeableness": 0.35,
+        "extraversion": 0.2,
+        "conscientiousness": 0.2,
+        "openness": 0.0,
+        "neuroticism": -0.1
+      }
+    },
+    "COMMERCIAL_SUPERVISOR": {
+      "display_name": "Store Supervisor",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 5000,
+      "work_schedule": "DAYTIME_STANDARD_37_5",
+      "wage_bracket": "BRACKET_SUPERVISORY",
+      "age_min": 16,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.35,
+      "social_tier": "STAFF",
+      "ocean_affinities": {
+        "extraversion": 0.35,
+        "agreeableness": 0.3,
+        "conscientiousness": 0.2,
+        "openness": 0.05,
+        "neuroticism": -0.1
+      }
+    },
+    "MUNICIPAL_BUS_DRIVER": {
+      "display_name": "Municipal Transit Bus Driver",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 5000,
+      "work_schedule": "ROTATING_SHIFTS_42",
+      "wage_bracket": "BRACKET_SKILLED_TRADE",
+      "age_min": 21,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.35,
+      "social_tier": "SKILLED_TRADE",
+      "ocean_affinities": {
+        "conscientiousness": 0.35,
+        "agreeableness": 0.1,
+        "extraversion": 0.1,
+        "openness": 0.0,
+        "neuroticism": -0.25
+      }
+    },
+    "DHSS_OFFICER": {
+      "display_name": "Social Services Officer",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 5000,
+      "work_schedule": "DAYTIME_STANDARD_37",
+      "wage_bracket": "BRACKET_CLERICAL",
+      "age_min": 19,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.8,
+      "social_tier": "CLERICAL",
+      "ocean_affinities": {
+        "conscientiousness": 0.45,
+        "agreeableness": 0.05,
+        "openness": 0.0,
+        "extraversion": 0.05,
+        "neuroticism": -0.15
+      }
+    },
+    "DISPATCHER_OR_CONTROLLER": {
+      "display_name": "Taxicab Dispatcher",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 5000,
+      "work_schedule": "ROTATING_SHIFTS_38",
+      "wage_bracket": "BRACKET_CLERICAL",
+      "age_min": 18,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.75,
+      "social_tier": "CLERICAL",
+      "ocean_affinities": {
+        "conscientiousness": 0.35,
+        "extraversion": 0.3,
+        "agreeableness": 0.05,
+        "openness": 0.05,
+        "neuroticism": -0.25
+      }
+    },
+    "CAB_DRIVER": {
+      "display_name": "Taxicab Driver",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 5000,
+      "work_schedule": "ROTATING_SHIFTS_44",
+      "wage_bracket": "BRACKET_UNSKILLED",
+      "age_min": 21,
+      "age_max": 70,
+      "is_field_worker": true,
+      "intel_clearance": 0.35,
+      "social_tier": "STAFF",
+      "ocean_affinities": {
+        "extraversion": 0.3,
+        "conscientiousness": 0.2,
+        "openness": 0.15,
+        "agreeableness": 0.1,
+        "neuroticism": -0.15
+      }
+    },
+    "WORKS_CONVENOR": {
+      "display_name": "Union Shop Steward",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 10000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SUPERVISORY",
+      "age_min": 30,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 1.0,
+      "social_tier": "MANAGEMENT",
+      "ocean_affinities": {
+        "extraversion": 0.5,
+        "conscientiousness": 0.35,
+        "openness": 0.25,
+        "agreeableness": 0.15,
+        "neuroticism": -0.2
+      }
+    },
+    "VEHICLE_MECHANIC": {
+      "display_name": "Auto Mechanic",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 5000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SKILLED_TRADE",
+      "age_min": 19,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.35,
+      "social_tier": "SKILLED_TRADE",
+      "ocean_affinities": {
+        "conscientiousness": 0.4,
+        "openness": 0.1,
+        "agreeableness": 0.1,
+        "extraversion": 0.05,
+        "neuroticism": -0.15
+      }
+    },
+    "COACH_OR_LORRY_DRIVER": {
+      "display_name": "Commercial Truck / Coach Driver",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 5000,
+      "work_schedule": "DAYTIME_STANDARD_42",
+      "wage_bracket": "BRACKET_SKILLED_TRADE",
+      "age_min": 21,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.35,
+      "social_tier": "SKILLED_TRADE",
+      "ocean_affinities": {
+        "conscientiousness": 0.35,
+        "openness": 0.1,
+        "extraversion": 0.0,
+        "agreeableness": 0.05,
+        "neuroticism": -0.25
+      }
+    },
+    "POSTAL_COLLECTION_DRIVER": {
+      "display_name": "Mail Collection Van Driver",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 8000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SEMI_SKILLED",
+      "age_min": 21,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.45,
+      "social_tier": "SKILLED_TRADE",
+      "ocean_affinities": {
+        "conscientiousness": 0.4,
+        "agreeableness": 0.15,
+        "extraversion": 0.1,
+        "openness": 0.0,
+        "neuroticism": -0.2
+      }
+    },
+    "PARCELFORCE_DRIVER": {
+      "display_name": "Parcel Delivery Van Driver",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 8000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SEMI_SKILLED",
+      "age_min": 21,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.45,
+      "social_tier": "SKILLED_TRADE",
+      "ocean_affinities": {
+        "conscientiousness": 0.35,
+        "agreeableness": 0.15,
+        "extraversion": 0.2,
+        "openness": 0.0,
+        "neuroticism": -0.15
+      }
+    },
+    "SPORTSMAN": {
+      "display_name": "Sports Ground Staff / Athlete",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "PART_TIME",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 5000,
+      "work_schedule": "WEEKEND_PART_TIME_25",
+      "wage_bracket": "BRACKET_SEMI_SKILLED",
+      "age_min": 18,
+      "age_max": 35,
+      "is_field_worker": true,
+      "intel_clearance": 0.3,
+      "social_tier": "STAFF",
+      "ocean_affinities": {
+        "extraversion": 0.4,
+        "conscientiousness": 0.35,
+        "agreeableness": 0.15,
+        "openness": 0.05,
+        "neuroticism": -0.25
+      }
+    },
+    "BOOKMAKER": {
+      "display_name": "Bookmaker",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 5000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SUPERVISORY",
+      "age_min": 21,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.65,
+      "social_tier": "MANAGEMENT",
+      "ocean_affinities": {
+        "extraversion": 0.4,
+        "conscientiousness": 0.35,
+        "openness": 0.15,
+        "agreeableness": -0.1,
+        "neuroticism": -0.25
+      }
+    },
+    "ESTATE_AGENT": {
+      "display_name": "Real Estate Agent",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 10000,
+      "work_schedule": "DAYTIME_STANDARD_38",
+      "wage_bracket": "BRACKET_SUPERVISORY",
+      "age_min": 21,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.65,
+      "social_tier": "MANAGEMENT",
+      "ocean_affinities": {
+        "extraversion": 0.5,
+        "conscientiousness": 0.3,
+        "openness": 0.15,
+        "agreeableness": 0.05,
+        "neuroticism": -0.2
+      }
+    },
+    "FORKLIFT_DRIVER": {
+      "display_name": "Forklift Operator",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 5000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SEMI_SKILLED",
+      "age_min": 18,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.35,
+      "social_tier": "SKILLED_TRADE",
+      "ocean_affinities": {
+        "conscientiousness": 0.35,
+        "extraversion": 0.05,
+        "agreeableness": 0.1,
+        "openness": 0.0,
+        "neuroticism": -0.2
+      }
+    },
+    "LAUNDRY_WORKER": {
+      "display_name": "Laundromat / Dry Cleaning Attendant",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 5000,
+      "work_schedule": "DAYTIME_STANDARD_37_5",
+      "wage_bracket": "BRACKET_UNSKILLED",
+      "age_min": 16,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.3,
+      "social_tier": "STAFF",
+      "ocean_affinities": {
+        "conscientiousness": 0.25,
+        "agreeableness": 0.2,
+        "extraversion": 0.1,
+        "openness": -0.05,
+        "neuroticism": -0.05
+      }
+    },
+    "PETROL_PUMP_ATTENDANT": {
+      "display_name": "Gas Station Attendant",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 5000,
+      "work_schedule": "ROTATING_SHIFTS_40",
+      "wage_bracket": "BRACKET_UNSKILLED",
+      "age_min": 16,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.3,
+      "social_tier": "STAFF",
+      "ocean_affinities": {
+        "conscientiousness": 0.2,
+        "extraversion": 0.2,
+        "agreeableness": 0.2,
+        "openness": 0.0,
+        "neuroticism": -0.1
+      }
+    },
+    "TOOLMAKER_FITTER": {
+      "display_name": "Precision Toolmaker / Machinist",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 10000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SKILLED_TRADE",
+      "age_min": 20,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.35,
+      "social_tier": "SKILLED_TRADE",
+      "ocean_affinities": {
+        "conscientiousness": 0.45,
+        "openness": 0.15,
+        "agreeableness": 0.1,
+        "extraversion": 0.0,
+        "neuroticism": -0.2
+      }
+    },
+    "WAREHOUSE_OPERATIVE": {
+      "display_name": "Warehouse Operative / Picker & Packer",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 5000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SEMI_SKILLED",
+      "age_min": 18,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.35,
+      "social_tier": "STAFF",
+      "ocean_affinities": {
+        "conscientiousness": 0.25,
+        "agreeableness": 0.15,
+        "extraversion": 0.05,
+        "openness": -0.05,
+        "neuroticism": -0.1
+      }
+    },
+    "WELDER_FABRICATOR": {
+      "display_name": "Welder / Sheet Metal Fabricator",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 8000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SKILLED_TRADE",
+      "age_min": 19,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.35,
+      "social_tier": "SKILLED_TRADE",
+      "ocean_affinities": {
+        "conscientiousness": 0.4,
+        "openness": 0.05,
+        "agreeableness": 0.1,
+        "extraversion": 0.05,
+        "neuroticism": -0.2
+      }
+    },
+    "INSURANCE_BROKER": {
+      "display_name": "Insurance Broker & Underwriter",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_8",
+      "max_commute": 10000,
+      "work_schedule": "DAYTIME_STANDARD_37_5",
+      "wage_bracket": "BRACKET_PROFESSIONAL",
+      "age_min": 22,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.8,
+      "social_tier": "PROFESSIONAL",
+      "ocean_affinities": {
+        "conscientiousness": 0.45,
+        "extraversion": 0.35,
+        "openness": 0.15,
+        "agreeableness": 0.05,
+        "neuroticism": -0.2
+      }
+    },
+    "ARCHITECT_SURVEYOR": {
+      "display_name": "Architect / Civil Surveyor",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_12",
+      "max_commute": 15000,
+      "work_schedule": "DAYTIME_STANDARD_37_5",
+      "wage_bracket": "BRACKET_PROFESSIONAL",
+      "age_min": 24,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.85,
+      "social_tier": "PROFESSIONAL",
+      "ocean_affinities": {
+        "openness": 0.45,
+        "conscientiousness": 0.45,
+        "extraversion": 0.15,
+        "agreeableness": 0.1,
+        "neuroticism": -0.2
+      }
+    },
+    "OPHTHALMIC_OPTICIAN": {
+      "display_name": "Optometrist",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_12",
+      "max_commute": 12000,
+      "work_schedule": "DAYTIME_STANDARD_38",
+      "wage_bracket": "BRACKET_SENIOR_MANAGEMENT",
+      "age_min": 23,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.75,
+      "social_tier": "PROFESSIONAL",
+      "ocean_affinities": {
+        "conscientiousness": 0.5,
+        "agreeableness": 0.3,
+        "openness": 0.2,
+        "extraversion": 0.15,
+        "neuroticism": -0.2
+      }
+    },
+    "TRAVEL_CLERK": {
+      "display_name": "Travel Agent & Booking Clerk",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 6000,
+      "work_schedule": "DAYTIME_STANDARD_37_5",
+      "wage_bracket": "BRACKET_CLERICAL",
+      "age_min": 18,
+      "age_max": 65,
+      "is_field_worker": false,
+      "intel_clearance": 0.55,
+      "social_tier": "CLERICAL",
+      "ocean_affinities": {
+        "extraversion": 0.4,
+        "agreeableness": 0.3,
+        "conscientiousness": 0.3,
+        "openness": 0.25,
+        "neuroticism": -0.15
+      }
+    },
+    "ELECTRONICS_ENGINEER": {
+      "display_name": "TV & Appliance Service Technician",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 6000,
+      "work_schedule": "DAYTIME_STANDARD_40",
+      "wage_bracket": "BRACKET_SKILLED_TRADE",
+      "age_min": 19,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.45,
+      "social_tier": "SKILLED_TRADE",
+      "ocean_affinities": {
+        "conscientiousness": 0.45,
+        "openness": 0.25,
+        "agreeableness": 0.1,
+        "extraversion": 0.0,
+        "neuroticism": -0.2
+      }
+    },
+    "INSURANCE_AGENT_COLLECTOR": {
+      "display_name": "Home-Service Insurance Agent",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 6000,
+      "work_schedule": "DAYTIME_STANDARD_38",
+      "wage_bracket": "BRACKET_CLERICAL",
+      "age_min": 21,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.75,
+      "social_tier": "CLERICAL",
+      "ocean_affinities": {
+        "conscientiousness": 0.45,
+        "extraversion": 0.4,
+        "agreeableness": 0.25,
+        "openness": 0.1,
+        "neuroticism": -0.2
+      }
+    },
+    "ROUNDSMAN_DELIVERY": {
+      "display_name": "Door-to-Door Delivery Driver",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_1",
+      "max_commute": 5000,
+      "work_schedule": "EARLY_MORNING_40",
+      "wage_bracket": "BRACKET_SEMI_SKILLED",
+      "age_min": 18,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.5,
+      "social_tier": "STAFF",
+      "ocean_affinities": {
+        "conscientiousness": 0.35,
+        "extraversion": 0.3,
+        "agreeableness": 0.2,
+        "openness": 0.0,
+        "neuroticism": -0.15
+      }
+    },
+    "RENT_COLLECTOR_AGENT": {
+      "display_name": "Rent & Credit Collector",
+      "contract_class": "FORMAL_LEGAL",
+      "contract_type": "STANDARD",
+      "education_required": "EDUCATION_LEVEL_5",
+      "max_commute": 6000,
+      "work_schedule": "DAYTIME_STANDARD_38",
+      "wage_bracket": "BRACKET_CLERICAL",
+      "age_min": 21,
+      "age_max": 65,
+      "is_field_worker": true,
+      "intel_clearance": 0.8,
+      "social_tier": "CLERICAL",
+      "ocean_affinities": {
+        "conscientiousness": 0.45,
+        "extraversion": 0.25,
+        "agreeableness": -0.1,
+        "openness": 0.05,
+        "neuroticism": -0.25
+      }
+    }
+  }
+}

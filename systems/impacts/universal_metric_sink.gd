@@ -11,6 +11,7 @@ var metric_class: String = ""
 var target_scope: String = "DISTRICT"
 var state_container: String = "districts"
 var state_field: String = ""
+var _raw_profile: Dictionary = {}
 
 # Route definition resolved from routing_manifest.json
 var route_path: String = ""
@@ -36,6 +37,7 @@ var gate_threshold: float = 0.0
 var gate_operator: String = "<"
 
 func _init(profile: Dictionary) -> void:
+	_raw_profile = profile.duplicate(true)
 	metric_id = str(profile.get("metric_id", ""))
 	target_scope = str(profile.get("target_scope", "DISTRICT")).to_upper()
 	state_container = str(profile.get("state_container", "districts"))
@@ -100,7 +102,7 @@ func _resolve_route_from_manifest(profile: Dictionary) -> void:
 	var lookup_key: String = legacy_mode if not legacy_mode.is_empty() and legacy_mode != "DIRECT" else target_scope
 	if lookup_key == "SPATIAL":
 		lookup_key = "DISTRICT"
-	elif lookup_key == "ACTOR" or lookup_key == "ACTOR_FALLBACK":
+	elif lookup_key == "RESIDENT" or lookup_key == "RESIDENT_FALLBACK":
 		lookup_key = "RESIDENT"
 	elif lookup_key == "INVENTORY_LANE":
 		lookup_key = "INVENTORY"
@@ -154,8 +156,20 @@ func get_metric_key() -> String:
 func get_target_scope() -> String:
 	return target_scope
 
+func get_profile() -> Dictionary:
+	return _raw_profile.duplicate(true)
+
 func reset_for_cycle(world_state: Dictionary) -> void:
-	if not reset_on_cycle or route_path.is_empty():
+	if not reset_on_cycle:
+		return
+
+	if not search_containers.is_empty():
+		for c_name in search_containers:
+			var container_segments: Array[String] = [str(c_name), "{target_id}", state_field]
+			_walk_cycle_reset(world_state, container_segments, 0)
+		return
+
+	if route_path.is_empty():
 		return
 
 	var segments: Array[String] = []
@@ -171,8 +185,15 @@ func apply_delta(world_state: Dictionary, target_id: String, delta: float) -> vo
 	var tokens := _parse_target_tokens(target_id)
 	if not search_containers.is_empty():
 		for c_name in search_containers:
-			var candidate_path := "%s.{target_id}.{state_field}" % str(c_name)
-			if _mutate_path(world_state, candidate_path, tokens, delta, false):
+			var container_key := str(c_name)
+			var container_dict: Variant = world_state.get(container_key, null)
+			if not (container_dict is Dictionary):
+				continue
+			var has_entity: bool = container_dict.has(target_id) or (target_id.is_valid_int() and container_dict.has(int(target_id)))
+			if not has_entity:
+				continue
+			var candidate_path := "%s.{target_id}.{state_field}" % container_key
+			if _mutate_path(world_state, candidate_path, tokens, delta, true):
 				return
 		return
 
@@ -185,6 +206,12 @@ func process_ambient(world_state: Dictionary) -> void:
 	if ambient_direction == "NONE":
 		return
 	if ambient_direction in ["FLOOR", "CEILING", "BASELINE"] and ambient_rate <= 0.0:
+		return
+
+	if not search_containers.is_empty():
+		for c_name in search_containers:
+			var container_segments: Array[String] = [str(c_name), "{target_id}", state_field]
+			_walk_ambient(world_state, container_segments, 0, world_state)
 		return
 
 	var template := route_path if not route_path.is_empty() else "%s.{target_id}.%s" % [state_container, state_field]
@@ -319,7 +346,7 @@ func _walk_ambient(node: Variant, segments: Array[String], depth: int, root_stat
 			"CEILING":
 				next_val = minf(max_ceiling, cur + ambient_rate)
 			"BASELINE":
-				var target_base: float = 0.0 if metric_class == "BIPOLAR_IMPACT" else default_baseline
+				var target_base: float = default_baseline
 				next_val = maxf(target_base, cur - ambient_rate) if cur > target_base else minf(target_base, cur + ambient_rate)
 			"RESET":
 				next_val = 0.0

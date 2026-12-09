@@ -1,10 +1,23 @@
 {
   "SUCCESS": [
     "Shifted {amount}x {target_item} at {target_location}. Good run.",
-    "Counter run complete for {target_item}. All {done}."
+    "Counter run complete for {target_item}. All {done}.",
+    "Shifted {amount}x {item_id} at {target_node_id} and brought back {wedge}. All {done}, {boss}.",
+    "Sold {amount}x {item_id} at {target_node_id} without any bother.",
+    "Moved {amount}x {item_id} and got the {wedge} in hand, {boss}."
   ],
   "INSUFFICIENT_RESOURCE": [
     "Turned up to sell {target_item} at {target_location}, but the stash was dry.",
-    "No {target_item} ready to move at {target_location}."
+    "No {target_item} ready to move at {target_location}.",
+    "Went to sell {amount}x {item_id}, {boss}, but I didn't have enough stock on me.",
+    "Came up short on {item_id}—couldn't fill the full sale."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to make the sale, {boss}.",
+    "No buyers lined up at {target_node_id} when I went to shift that {item_id}."
+  ],
+  "OUTSIDE_HOURS": [
+    "Turned up at {target_node_id} to sell {item_id}, {boss}, but {shut}.",
+    "Was {waiting} outside {target_node_id}, {boss}, but {shut} before I could do business."
   ]
 }

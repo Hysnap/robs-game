@@ -1,0 +1,292 @@
+{
+  "_meta": {
+    "schema_version": "2.6.0",
+    "description": "Unified definitions for map district archetypes: spatial footprints, building densities, leftover area allocation mode, vacant plot flags, establishment_category mappings, visuals, and demographic targets."
+  },
+  "demolition_cleared_site": {
+    "display_name": "Cleared Site & Open Parking"
+  },
+  "railway_sidings_and_scrap": {
+    "display_name": "Disused Sidings & Scrap Yard",
+    "sector_class": "INDUSTRIAL",
+    "is_vacant_plot": true,
+    "use_proprietor_name": false,
+    "is_eligible_home": false,
+    "is_public_landmark": true,
+    "footprint_size": 1600.0,
+    "buildings": [0, 0],
+    "habitable_units_per_building": [0, 0],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [0, 0, 100],
+    "typical_population_density": 0,
+    "population_range": [0, 0],
+    "unemployment_rate_range": [0.0, 0.0],
+    "avg_disposable_income_range": [0.0, 0.0],
+    "zone_health_index_range": [25.0, 40.0],
+    "actual_police_heat": 15.0
+  },
+  "high_density_low_rise": {
+    "display_name": "Victorian Residential Terraces"
+  },
+  "high_density_high_rise": {
+    "display_name": "Municipal Housing Estate & High-Rise",
+    "sector_class": "RESIDENTIAL",
+    "density_tier": "HIGH",
+    "is_eligible_home": true,
+    "is_public_landmark": false,
+    "footprint_size": 3200.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [30, 48],
+    "commercial_units_per_building": [0, 3],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [100, 20, 0],
+    "typical_population_density": 317,
+    "visual_profile": {
+      "color": "#6B7280",
+      "roughness": 0.7
+    },
+    "spatial_placement": {
+      "normalized_distance_min": 0.2,
+      "normalized_distance_max": 0.85,
+      "core_weight": 10,
+      "inner_weight": 30,
+      "mid_weight": 60,
+      "outer_weight": 15
+    },
+    "population_range": [78, 125],
+    "unemployment_rate_range": [0.26, 0.38],
+    "avg_disposable_income_range": [35.0, 50.0],
+    "zone_health_index_range": [38.0, 48.0],
+    "consumer_desperation_index": 0.85,
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 65.0,
+    "ocean_nudges": {
+      "openness": -0.02,
+      "conscientiousness": -0.02,
+      "extraversion": 0.02,
+      "agreeableness": -0.02,
+      "neuroticism": 0.05
+    }
+  },
+  "suburban_low_density": {
+    "display_name": "Suburban Commuter Belt"
+  },
+  "victorian_low_density": {
+    "display_name": "Large Victorian Houses",
+    "sector_class": "RESIDENTIAL",
+    "density_tier": "LOW",
+    "is_eligible_home": false,
+    "is_public_landmark": false,
+    "footprint_size": 600.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [1, 1],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [100, 0, 0],
+    "typical_population_density": 43,
+    "visual_profile": {
+      "color": "#15803D",
+      "roughness": 0.95
+    },
+    "spatial_placement": {
+      "normalized_distance_min": 0.4,
+      "normalized_distance_max": 1.0,
+      "core_weight": 5,
+      "inner_weight": 10,
+      "mid_weight": 10,
+      "outer_weight": 0
+    },
+    "population_range": [3, 3],
+    "unemployment_rate_range": [0.0, 0.01],
+    "avg_disposable_income_range": [240.0, 285.0],
+    "zone_health_index_range": [80.0, 92.0],
+    "consumer_desperation_index": 0.05,
+    "actual_police_heat": 5.0,
+    "corruption_tolerance": 40.0,
+    "ocean_nudges": {
+      "openness": 0.04,
+      "conscientiousness": 0.05,
+      "extraversion": 0.0,
+      "agreeableness": 0.01,
+      "neuroticism": -0.05
+    }
+  },
+  "medium_density_residential": {
+    "display_name": "Interwar Semi-Detached & Maisonettes"
+  },
+  "medium_density_victorian_residential": {
+    "display_name": "Victorian Semi-Detached",
+    "sector_class": "RESIDENTIAL",
+    "density_tier": "MEDIUM",
+    "is_eligible_home": false,
+    "is_public_landmark": false,
+    "footprint_size": 400.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [2, 2],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [100, 0, 0],
+    "typical_population_density": 130,
+    "visual_profile": {
+      "color": "#EA580C",
+      "roughness": 0.85
+    },
+    "spatial_placement": {
+      "normalized_distance_min": 0.25,
+      "normalized_distance_max": 0.9,
+      "core_weight": 10,
+      "inner_weight": 40,
+      "mid_weight": 40,
+      "outer_weight": 0
+    },
+    "population_range": [5, 5],
+    "unemployment_rate_range": [0.1, 0.16],
+    "avg_disposable_income_range": [75.0, 105.0],
+    "zone_health_index_range": [65.0, 78.0],
+    "consumer_desperation_index": 0.35,
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 35.0,
+    "ocean_nudges": {
+      "openness": 0.02,
+      "conscientiousness": 0.04,
+      "extraversion": 0.0,
+      "agreeableness": 0.02,
+      "neuroticism": -0.02
+    }
+  },
+  "place_of_worship": {
+    "display_name": "Parish Church & Grounds"
+  },
+  "primary_school": {
+    "display_name": "Junior & Infant School"
+  },
+  "industrial_automotive_works": {
+    "display_name": "Rover Works Car Assembly Plant",
+    "sector_class": "INDUSTRIAL",
+    "is_eligible_home": false,
+    "is_public_landmark": true,
+    "establishment_category": "INDUSTRIAL_AUTOMOTIVE_WORKS",
+    "footprint_size": 160000.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [0, 0],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [0, 10, 100],
+    "typical_population_density": 0,
+    "population_range": [0, 1],
+    "visual_profile": {
+      "color": "#334155",
+      "roughness": 0.5
+    },
+    "spatial_rules": {
+      "placement_mode": "CONCENTRIC_RADIAL",
+      "min_city_population": 80000,
+      "pop_ratio": 120000.0,
+      "max_per_city": 1,
+      "norm_distance_range": [0.1, 0.85],
+      "travel_dist_m": 12000.0,
+      "repel_sectors": ["RESIDENTIAL"],
+      "prefer_sectors": ["INDUSTRIAL"]
+    },
+    "unemployment_rate_range": [0.0, 0.0],
+    "avg_disposable_income_range": [70.0, 95.0],
+    "zone_health_index_range": [75.0, 85.0],
+    "consumer_desperation_index": 0.2,
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 20.0
+  },
+  "secondary_school": {
+    "display_name": "Comprehensive School"
+  },
+  "jobcentre_block": {
+    "display_name": "Borough Jobcentre & DHSS Office",
+    "sector_class": "CIVIC",
+    "use_proprietor_name": false,
+    "is_eligible_home": false,
+    "is_public_landmark": true,
+    "establishment_category": "JOBCENTRE",
+    "footprint_size": 1600.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [0, 0],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [0, 0, 0],
+    "typical_population_density": 0,
+    "spatial_rules": {
+      "placement_mode": "CADENCE",
+      "min_city_population": 0,
+      "norm_distance_range": [0.1, 0.85],
+      "travel_dist_m": 4000.0,
+      "pop_ratio": 25000.0
+    },
+    "visual_profile": {
+      "color": "#64748B",
+      "roughness": 0.5
+    },
+    "population_range": [0, 0],
+    "unemployment_rate_range": [0.0, 0.0],
+    "avg_disposable_income_range": [0.0, 0.0],
+    "zone_health_index_range": [45.0, 60.0],
+    "consumer_desperation_index": 0.8,
+    "actual_police_heat": 45.0,
+    "corruption_tolerance": 40.0
+  },
+  "local_government": {
+    "display_name": "Municipal Administrative Hub & Town Hall"
+  },
+  "hospital_site": {
+    "display_name": "Regional Infirmary & Medical Center"
+  },
+  "university_campus": {
+    "display_name": "Polytechnic & Higher Education Campus"
+  },
+  "sports_arena": {
+    "display_name": "Borough Football Ground",
+    "sector_class": "CIVIC",
+    "use_proprietor_name": false,
+    "is_eligible_home": false,
+    "is_public_landmark": true,
+    "establishment_category": "SPORTS_ARENA",
+    "footprint_size": 27000.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [0, 0],
+    "commercial_units_per_building": [1, 1],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [0, 100, 0],
+    "typical_population_density": 0,
+    "spatial_rules": {
+      "placement_mode": "CONCENTRIC_RADIAL",
+      "min_city_population": 25000,
+      "pop_ratio": 60000.0,
+      "max_per_city": 1,
+      "norm_distance_range": [0.3, 0.65],
+      "travel_dist_m": 4500.0,
+      "repel_sectors": ["HOSPITAL"],
+      "prefer_sectors": ["RESIDENTIAL", "INDUSTRIAL"]
+    },
+    "visual_profile": {
+      "color": "#059669",
+      "roughness": 0.8
+    },
+    "population_range": [0, 5],
+    "unemployment_rate_range": [0.0, 0.05],
+    "avg_disposable_income_range": [80.0, 110.0],
+    "zone_health_index_range": [70.0, 80.0],
+    "consumer_desperation_index": 0.3,
+    "actual_police_heat": 50.0,
+    "corruption_tolerance": 35.0
+  },
+  "municipal_park": {
+    "display_name": "Victorian Public Park & Rec Ground"
+  },
+  "civic_penal_block": {
+    "display_name": "HM Prison & Remand Gaol"
+  },
+  "police_station": {
+    "display_name": "Section Police Station"
+  },
+  "fire_station_depot": {
+    "display_name": "Borough Fire Station Depot"
+  }
+}

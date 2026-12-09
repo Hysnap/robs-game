@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Core engine taxonomy baseline for system-level constants, change reasons, contracts, and relationship edge types not defined in scenario modules.",
-    "locale": "en_GB"
+    "locale": "en_US"
   },
   "labels": [
     {
@@ -240,54 +240,94 @@
       "title": "Industrial Accident"
     },
     {
-      "code": "ARCHITECT_AND_SURVEYOR",
-      "domain": "DEMOLITION_CLEARED_SITE",
-      "title": "Demolition Cleared Site"
-    },
-    {
-      "code": "A_LEVELS",
+      "code": "EDUCATION_LEVEL_0",
       "domain": "EDUCATION_LEVEL",
-      "title": "A-Levels Qualifications"
+      "title": "Pre-School Education"
     },
     {
-      "code": "BASIC_SECONDARY",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Basic Secondary Qualifications"
-    },
-    {
-      "code": "DEGREE_OR_HIGHER",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Degree Level Qualifications"
-    },
-    {
-      "code": "ENHANCED_SECONDARY",
-      "domain": "EDUCATION_LEVEL",
-      "title": "Higher Secondary Qualifications"
-    },
-    {
-      "code": "NO_FORMAL",
+      "code": "EDUCATION_LEVEL_1",
       "domain": "EDUCATION_LEVEL",
       "title": "No Formal Qualifications"
     },
     {
-      "code": "O_LEVELS_CSE",
+      "code": "EDUCATION_LEVEL_10",
       "domain": "EDUCATION_LEVEL",
-      "title": "O Levels and CSE Qualifications"
+      "title": "Short-Cycle Tertiary"
     },
     {
-      "code": "POLYTECHNIC_DIPLOMA",
+      "code": "EDUCATION_LEVEL_11",
       "domain": "EDUCATION_LEVEL",
       "title": "Higher National Diploma / Poly"
     },
     {
-      "code": "PRE_UNI_SECONDARY",
+      "code": "EDUCATION_LEVEL_12",
       "domain": "EDUCATION_LEVEL",
-      "title": "Pre-University Secondary Qualifications"
+      "title": "Degree Level Qualifications"
     },
     {
-      "code": "UNIVERSITY_DEGREE",
+      "code": "EDUCATION_LEVEL_13",
       "domain": "EDUCATION_LEVEL",
       "title": "University Honours Degree"
+    },
+    {
+      "code": "EDUCATION_LEVEL_14",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Professional Qualification"
+    },
+    {
+      "code": "EDUCATION_LEVEL_15",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Master's or Equivalent"
+    },
+    {
+      "code": "EDUCATION_LEVEL_16",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Postgraduate"
+    },
+    {
+      "code": "EDUCATION_LEVEL_17",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Doctoral"
+    },
+    {
+      "code": "EDUCATION_LEVEL_2",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Lower Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_3",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Basic Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_4",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Upper Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_5",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Compulsory Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_6",
+      "domain": "EDUCATION_LEVEL",
+      "title": "AS Levels"
+    },
+    {
+      "code": "EDUCATION_LEVEL_7",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Post-Secondary Non-Tertiary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_8",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Pre-University Secondary"
+    },
+    {
+      "code": "EDUCATION_LEVEL_9",
+      "domain": "EDUCATION_LEVEL",
+      "title": "Higher Apprenticeship"
     },
     {
       "code": "ACCOUNTANTS_PRACTICE",
@@ -348,6 +388,11 @@
       "code": "CAFE",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Greasy Spoon Cafe"
+    },
+    {
+      "code": "CARETAKERS_LOFT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Caretaker & Industrial Loft"
     },
     {
       "code": "CHEMIST_PHARMACY",
@@ -420,14 +465,29 @@
       "title": "Council Direct Labour & Cleansing Depot"
     },
     {
+      "code": "COUNCIL_FLAT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Municipal & High-Rise Flat"
+    },
+    {
       "code": "DAIRY_DEPOT",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Retail Dairy & Milk Rounds Depot"
     },
     {
+      "code": "DEMOLITION_CLEARED_SITE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Demolition Cleared Site"
+    },
+    {
       "code": "DENTAL_PRACTICE",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Dental Surgery"
+    },
+    {
+      "code": "DINER_LUNCHEONETTE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Neighborhood Diner & Luncheonette"
     },
     {
       "code": "DRIVING_SCHOOL",
@@ -458,6 +518,11 @@
       "code": "FISH_AND_CHIP_SHOP",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Fish and Chip Shop"
+    },
+    {
+      "code": "FLAT_ABOVE_SHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Flat Above Commercial Premises"
     },
     {
       "code": "FOUNDRY_CASTINGS",
@@ -590,6 +655,11 @@
       "title": "Joinery Works & Timber Yard"
     },
     {
+      "code": "LARGE_DETACHED",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Detached Residence"
+    },
+    {
       "code": "LAUNDERETTE_DRY_CLEANERS",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Coin-Op Launderette & Dry Cleaners"
@@ -623,6 +693,11 @@
       "code": "MAILHOUSE",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Mail house"
+    },
+    {
+      "code": "MAISONETTE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Maisonette & Duplex Unit"
     },
     {
       "code": "MEDIUM_DENSITY_RESIDENTIAL",
@@ -722,7 +797,7 @@
     {
       "code": "RAILWAY_SIDINGS_AND_SCRAP",
       "domain": "ESTABLISHMENT_CATEGORY",
-      "title": "Abandoned Railway sidlings and scrap"
+      "title": "Abandoned Railway Sidings and Scrap"
     },
     {
       "code": "RAILWAY_SIDLINGS_AND_SCRAP",
@@ -732,7 +807,7 @@
     {
       "code": "RESIDENTIAL_UNIT",
       "domain": "ESTABLISHMENT_CATEGORY",
-      "title": "Residential Tenancy / Living Unit"
+      "title": "Residential Unit"
     },
     {
       "code": "RESTAURANT",
@@ -753,6 +828,11 @@
       "code": "SECONDARY_SCHOOL",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Comprehensive School"
+    },
+    {
+      "code": "SEMI_DETACHED",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Semi-Detached House"
     },
     {
       "code": "SHEET_METAL_FABRICATION",
@@ -788,6 +868,11 @@
       "code": "SUPERMARKET",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Supermarket"
+    },
+    {
+      "code": "TERRACE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Rowhouse & Terrace Dwelling"
     },
     {
       "code": "TEXTILES",
@@ -845,6 +930,11 @@
       "title": "Wholesale Cash & Carry Warehouse"
     },
     {
+      "code": "AFRICAN_AMERICAN",
+      "domain": "ETHNICITY",
+      "title": "African American"
+    },
+    {
       "code": "AFRO_CARIBBEAN",
       "domain": "ETHNICITY",
       "title": "Afro-Caribbean"
@@ -853,6 +943,16 @@
       "code": "CHINESE",
       "domain": "ETHNICITY",
       "title": "Far Eastern"
+    },
+    {
+      "code": "CHINESE_EAST_ASIAN",
+      "domain": "ETHNICITY",
+      "title": "Chinese / East Asian American"
+    },
+    {
+      "code": "EASTERN_EUROPEAN",
+      "domain": "ETHNICITY",
+      "title": "Eastern European American"
     },
     {
       "code": "EUROPEAN_ITALIAN_MEDITERRANEAN",
@@ -880,14 +980,39 @@
       "title": "Western Other"
     },
     {
+      "code": "HISPANIC_LATINO",
+      "domain": "ETHNICITY",
+      "title": "Hispanic / Latino"
+    },
+    {
+      "code": "ITALIAN_MEDITERRANEAN",
+      "domain": "ETHNICITY",
+      "title": "Italian / Mediterranean American"
+    },
+    {
+      "code": "JEWISH_AMERICAN",
+      "domain": "ETHNICITY",
+      "title": "Jewish American"
+    },
+    {
       "code": "OTHER",
       "domain": "ETHNICITY",
       "title": "Other"
     },
     {
+      "code": "POLISH_CENTRAL_EUROPEAN",
+      "domain": "ETHNICITY",
+      "title": "Polish / Central European American"
+    },
+    {
       "code": "SOUTH_ASIAN",
       "domain": "ETHNICITY",
       "title": "South Asian"
+    },
+    {
+      "code": "WHITE_AMERICAN",
+      "domain": "ETHNICITY",
+      "title": "White American"
     },
     {
       "code": "WHITE_BRITISH",
@@ -910,59 +1035,54 @@
       "title": "Male"
     },
     {
-      "code": "ACUTE_BRONCHITIS",
-      "domain": "HEALTH_CONDITION",
-      "title": "Acute Bronchitis / Chest Infection"
+      "code": "OCEAN_AGREE_HIGH",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Cooperative & Kind"
     },
     {
-      "code": "CHRONIC_CARDIOVASCULAR",
-      "domain": "HEALTH_CONDITION",
-      "title": "Chronic Cardiovascular Disease"
+      "code": "OCEAN_AGREE_LOW",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Blunt & Confrontational"
     },
     {
-      "code": "CHRONIC_RESPIRATORY_COPD",
-      "domain": "HEALTH_CONDITION",
-      "title": "Chronic Bronchitis / Emphysema"
+      "code": "OCEAN_CONSC_HIGH",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Organised & Disciplined"
     },
     {
-      "code": "FOOD_POISONING",
-      "domain": "HEALTH_CONDITION",
-      "title": "Bacterial Food Poisoning"
+      "code": "OCEAN_CONSC_LOW",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Impulsive & Careless"
     },
     {
-      "code": "HEPATITIS_B_C",
-      "domain": "HEALTH_CONDITION",
-      "title": "Viral Hepatitis (Blood-Borne)"
+      "code": "OCEAN_EXTRA_HIGH",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Sociable & Outgoing"
     },
     {
-      "code": "HIV_AIDS",
-      "domain": "HEALTH_CONDITION",
-      "title": "HIV / AIDS"
+      "code": "OCEAN_EXTRA_LOW",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Quiet & Reserved"
     },
     {
-      "code": "LEGIONNAIRES_DISEASE",
-      "domain": "HEALTH_CONDITION",
-      "title": "Legionnaires' Disease"
+      "code": "OCEAN_NEURO_HIGH",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Anxious & Tense"
     },
     {
-      "code": "MEASLES",
-      "domain": "HEALTH_CONDITION",
-      "title": "Measles"
+      "code": "OCEAN_NEURO_LOW",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Calm & Composed"
     },
     {
-      "code": "SEASONAL_INFLUENZA",
-      "domain": "HEALTH_CONDITION",
-      "title": "Seasonal Influenza"
+      "code": "OCEAN_OPEN_HIGH",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Curious & Imaginative"
     },
     {
-      "code": "VIRAL_GASTROENTERITIS",
-      "domain": "HEALTH_CONDITION",
-      "title": "Viral Gastroenteritis"
-    },
-    {
-      "code": "WHOOPING_COUGH",
-      "domain": "HEALTH_CONDITION",
-      "title": "Whooping Cough (Pertussis)"
+      "code": "OCEAN_OPEN_LOW",
+      "domain": "PERSONALITY_TRAIT",
+      "title": "Traditional & Routine-Bound"
     },
     {
       "code": "AUNT",
@@ -982,7 +1102,7 @@
     {
       "code": "CIVIC_PEER",
       "domain": "RELATIONSHIP_TYPE",
-      "title": "Workplace Colleague"
+      "title": "Civic Peer"
     },
     {
       "code": "COLLEAGUE",
@@ -992,7 +1112,7 @@
     {
       "code": "CONGREGATIONAL",
       "domain": "RELATIONSHIP_TYPE",
-      "title": "Congregational Parishioner"
+      "title": "Congregational"
     },
     {
       "code": "COUSIN",
@@ -1017,7 +1137,7 @@
     {
       "code": "DRINKING_MATE",
       "domain": "RELATIONSHIP_TYPE",
-      "title": "Drinking Companion"
+      "title": "Drinking Mate"
     },
     {
       "code": "EXTENDED_FAMILY",
@@ -1173,11 +1293,6 @@
       "code": "BUDDHIST",
       "domain": "RELIGION",
       "title": "Buddhist"
-    },
-    {
-      "code": "BUDDIST",
-      "domain": "RELIGION",
-      "title": "Buddist"
     },
     {
       "code": "CATHOLIC",
@@ -1602,7 +1717,7 @@
     {
       "code": "HOME_MAKER",
       "domain": "ROLE_TITLE",
-      "title": "Home Maker"
+      "title": "Homemaker"
     },
     {
       "code": "HOSPITAL_DOCTOR",
@@ -1662,7 +1777,7 @@
     {
       "code": "LEADER",
       "domain": "ROLE_TITLE",
-      "title": "Leader"
+      "title": "Principal Coordinator"
     },
     {
       "code": "LECTURER",
@@ -2050,6 +2165,11 @@
       "title": "Parcelforce Delivery Round"
     },
     {
+      "code": "PARCEL_DELIVERY_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Parcel Delivery Round"
+    },
+    {
       "code": "POOLS_REP_ROUND",
       "domain": "SERVICE_CODE",
       "title": "Football Pools Collection Round"
@@ -2120,11 +2240,6 @@
       "title": "Tied To Study"
     },
     {
-      "code": "COOPERATIVE",
-      "domain": "TERRITORY_MODE",
-      "title": "Cooperative Territory"
-    },
-    {
       "code": "AFFLUENT",
       "domain": "WEALTH_BRACKET",
       "title": "Affluent / Upper Tier"
@@ -2148,31 +2263,6 @@
       "code": "WORKING_CLASS",
       "domain": "WEALTH_BRACKET",
       "title": "Working Class"
-    },
-    {
-      "code": "SEVERITY_IMPACT",
-      "domain": "METRIC_CLASS",
-      "title": "Severity Impact (0 to 100, 0 Normal)"
-    },
-    {
-      "code": "BIPOLAR_IMPACT",
-      "domain": "METRIC_CLASS",
-      "title": "Bipolar Impact (-100 to +100, 0 Neutral)"
-    },
-    {
-      "code": "PERC_MEASURE",
-      "domain": "METRIC_CLASS",
-      "title": "Percentage Measure (0% to 100% Display Rate)"
-    },
-    {
-      "code": "FACTUAL_COUNTER",
-      "domain": "METRIC_CLASS",
-      "title": "Factual Counter (0 to Unbounded)"
-    },
-    {
-      "code": "CONTROL_FLAG",
-      "domain": "METRIC_CLASS",
-      "title": "Control Flag (Day-Stamped Active Window)"
     }
   ]
 }

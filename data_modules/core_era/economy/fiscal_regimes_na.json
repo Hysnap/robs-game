@@ -1,0 +1,344 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "scope": "FISCAL_REGIMES",
+    "jurisdiction": "NA_GENERIC",
+    "description": "Time-indexed generic North America (USD) fiscal regimes across 1970-1980, 1981-1990, and 1991-2000."
+  },
+  "defaults": {
+    "wage_index_multiplier": 1.0,
+    "price_index_multiplier": 1.0,
+    "paye_income_tax": {
+      "pay_period_weeks_per_year": 52.0,
+      "personal_allowance_annual": 3400.0,
+      "married_couple_allowance_annual": 2000.0,
+      "bands": [
+        {
+          "band_id": "BRACKET_15",
+          "up_to_taxable_annual": 18000.0,
+          "rate": 0.15
+        },
+        {
+          "band_id": "BRACKET_28",
+          "up_to_taxable_annual": 45000.0,
+          "rate": 0.28
+        },
+        { "band_id": "TOP_33", "up_to_taxable_annual": -1.0, "rate": 0.33 }
+      ]
+    },
+    "national_insurance": {
+      "lower_earnings_limit_weekly": 0.0,
+      "upper_earnings_limit_weekly": 760.0,
+      "employee_rate": 0.0715,
+      "employer_rate": 0.0715,
+      "contracted_out_rebate": 0.0
+    },
+    "vat": {
+      "registration_threshold_annual": 0.0,
+      "rates": {
+        "STANDARD": 0.06,
+        "REDUCED": 0.02,
+        "ZERO_RATED": 0.0,
+        "EXEMPT": 0.0
+      }
+    },
+    "excise_duties": {
+      "EXCISE_ALCOHOL_BEER": {
+        "calc_mode": "PER_LITRE_PURE_ALCOHOL",
+        "rate": 4.8
+      },
+      "EXCISE_ALCOHOL_SPIRITS": {
+        "calc_mode": "PER_LITRE_PURE_ALCOHOL",
+        "rate": 6.6
+      },
+      "EXCISE_TOBACCO_CIGARETTES": {
+        "calc_mode": "SPECIFIC_PLUS_AD_VALOREM",
+        "specific_per_unit": 0.012,
+        "ad_valorem_rate": 0.08
+      },
+      "EXCISE_FUEL_HYDROCARBON": {
+        "calc_mode": "PER_UNIT_VOLUME",
+        "rate": 0.065
+      }
+    },
+    "state_pension": {
+      "pension_age_male": 65,
+      "pension_age_female": 65,
+      "single_weekly_rate": 105.0,
+      "couple_weekly_rate": 160.0,
+      "default_rail_code": "BANK_CHEQUE",
+      "encash_location_category": "RETAIL_BANK"
+    },
+    "welfare_benefits": {
+      "primary_means_tested_obligation": "INCOME_SUPPORT",
+      "unemployment_obligation": "UNEMPLOYMENT_BENEFIT",
+      "child_benefit_obligation": "CHILD_BENEFIT",
+      "disability_obligation": "DISABILITY_SUPPORT",
+      "applicable_amounts_weekly": {
+        "SINGLE_PERSON": 58.0,
+        "COUPLE_NO_DEP": 92.0,
+        "COUPLE_WITH_DEP": 98.0,
+        "LONE_PARENT": 72.0,
+        "MULTI_ADULT": 92.0
+      },
+      "dependent_child_addition_weekly": 22.0,
+      "child_benefit_per_child_weekly": 0.0,
+      "lone_parent_premium_weekly": 12.0,
+      "earnings_disregard_weekly": 15.0,
+      "taper_rate": 0.75,
+      "unemployment_benefit_flat_weekly": 115.0,
+      "default_rail_code": "BANK_CHEQUE"
+    },
+    "housing_and_local_tax": {
+      "local_tax_mode": "PROPERTY_TAX",
+      "council_rent_weekly_base": 45.0,
+      "private_rent_weekly_base": 85.0,
+      "domestic_rates_weekly_base": 18.0,
+      "mortgage_base_interest_rate_annual": 0.115,
+      "housing_benefit_social_coverage_ratio": 0.85,
+      "housing_benefit_private_cap_ratio": 0.7,
+      "housing_benefit_income_taper": 0.65,
+      "direct_to_landlord_social_housing": true
+    },
+    "socioeconomic_liquidity_profiles": {
+      "BENEFIT_DEPENDENT": {
+        "unbanked_probability": 0.72,
+        "pocket_cash_target_ratio_of_weekly_net": 0.2,
+        "home_cash_target_ratio_of_weekly_net": 0.58,
+        "bank_retention_ratio": 0.22,
+        "contents_insured_probability": 0.16,
+        "crime_reporting_probability": 0.48
+      },
+      "WORKING_CLASS_MANUAL": {
+        "unbanked_probability": 0.34,
+        "pocket_cash_target_ratio_of_weekly_net": 0.2,
+        "home_cash_target_ratio_of_weekly_net": 0.32,
+        "bank_retention_ratio": 0.48,
+        "contents_insured_probability": 0.44,
+        "crime_reporting_probability": 0.64
+      },
+      "MIDDLE_INCOME_SUBURBAN": {
+        "unbanked_probability": 0.06,
+        "pocket_cash_target_ratio_of_weekly_net": 0.14,
+        "home_cash_target_ratio_of_weekly_net": 0.1,
+        "bank_retention_ratio": 0.76,
+        "contents_insured_probability": 0.88,
+        "crime_reporting_probability": 0.88
+      },
+      "AFFLUENT_UPPER": {
+        "unbanked_probability": 0.01,
+        "pocket_cash_target_ratio_of_weekly_net": 0.1,
+        "home_cash_target_ratio_of_weekly_net": 0.08,
+        "bank_retention_ratio": 0.82,
+        "contents_insured_probability": 0.97,
+        "crime_reporting_probability": 0.97
+      },
+      "INFORMAL_ILLICIT_OPERATOR": {
+        "unbanked_probability": 0.92,
+        "pocket_cash_target_ratio_of_weekly_net": 0.25,
+        "home_cash_target_ratio_of_weekly_net": 0.68,
+        "bank_retention_ratio": 0.07,
+        "contents_insured_probability": 0.05,
+        "crime_reporting_probability": 0.08
+      }
+    },
+    "crime_victimization_ripples": {
+      "insured_recovery_delay_days": 21,
+      "insured_excess_ratio": 0.1,
+      "insured_security_upgrade_delta": 0.12,
+      "default_initial_security_level": 0.2,
+      "uninsured_distress_strain_delta": 0.35,
+      "uninsured_desperation_delta": 0.12,
+      "reported_crime_district_heat_delta": 0.04,
+      "affluent_reporting_heat_multiplier": 1.75,
+      "retail_demand_contraction_per_pound_lost": 0.0015,
+      "zone_health_erosion_per_uninsured_loss": 0.001
+    },
+    "macro_cohort_model": {
+      "avg_persons_per_household": 3,
+      "baseline_employment_rate": 0.75,
+      "fallback_base_weekly_wage": 260.0,
+      "disposable_to_retail_spending_ratio": 0.68,
+      "default_wealth_bracket": "WORKING_CLASS",
+      "wealth_bracket_profiles": {
+        "DESTITUTE": {
+          "socioeconomic_tier": "BENEFIT_DEPENDENT",
+          "wealth_multiplier": 0.7,
+          "default_tenure": "SOCIAL_COUNCIL"
+        },
+        "DEPRIVED": {
+          "socioeconomic_tier": "BENEFIT_DEPENDENT",
+          "wealth_multiplier": 0.7,
+          "default_tenure": "SOCIAL_COUNCIL"
+        },
+        "LOW_INCOME": {
+          "socioeconomic_tier": "BENEFIT_DEPENDENT",
+          "wealth_multiplier": 0.7,
+          "default_tenure": "PRIVATE_RENT"
+        },
+        "WORKING_CLASS": {
+          "socioeconomic_tier": "WORKING_CLASS_MANUAL",
+          "wealth_multiplier": 1.0,
+          "default_tenure": "PRIVATE_RENT"
+        },
+        "LOWER_MIDDLE": {
+          "socioeconomic_tier": "WORKING_CLASS_MANUAL",
+          "wealth_multiplier": 1.0,
+          "default_tenure": "MORTGAGED"
+        },
+        "MIDDLE_CLASS": {
+          "socioeconomic_tier": "MIDDLE_INCOME_SUBURBAN",
+          "wealth_multiplier": 1.55,
+          "default_tenure": "MORTGAGED"
+        },
+        "SUBURBAN": {
+          "socioeconomic_tier": "MIDDLE_INCOME_SUBURBAN",
+          "wealth_multiplier": 1.55,
+          "default_tenure": "MORTGAGED"
+        },
+        "AFFLUENT": {
+          "socioeconomic_tier": "AFFLUENT_UPPER",
+          "wealth_multiplier": 2.6,
+          "default_tenure": "OWNER_OCCUPIED"
+        },
+        "UPPER_CLASS": {
+          "socioeconomic_tier": "AFFLUENT_UPPER",
+          "wealth_multiplier": 2.6,
+          "default_tenure": "OWNER_OCCUPIED"
+        },
+        "WEALTHY": {
+          "socioeconomic_tier": "AFFLUENT_UPPER",
+          "wealth_multiplier": 2.6,
+          "default_tenure": "OWNER_OCCUPIED"
+        }
+      },
+      "idiosyncratic_shortfall_defaults": {
+        "shortfall_trigger_threshold": 40.0,
+        "base_shortfall_debt": 75.0,
+        "shortfall_interest_rate": 0.15,
+        "shortfall_recurrence_days": 7,
+        "shortfall_due_offset_days": 14,
+        "default_desperation_delta": 0.05
+      }
+    }
+  },
+  "regimes": [
+    {
+      "regime_id": "NA_1970_1980",
+      "label_token": "UI_FISCAL_REGIME_NA_1970_1980",
+      "valid_from_year": 1970,
+      "valid_to_year": 1980,
+      "wage_index_multiplier": 0.62,
+      "price_index_multiplier": 0.6,
+      "paye_income_tax": {
+        "personal_allowance_annual": 2300.0,
+        "married_couple_allowance_annual": 1100.0,
+        "bands": [
+          {
+            "band_id": "BRACKET_14",
+            "up_to_taxable_annual": 4000.0,
+            "rate": 0.14
+          },
+          {
+            "band_id": "BRACKET_22",
+            "up_to_taxable_annual": 14000.0,
+            "rate": 0.22
+          },
+          {
+            "band_id": "BRACKET_32",
+            "up_to_taxable_annual": 26000.0,
+            "rate": 0.32
+          },
+          {
+            "band_id": "BRACKET_50",
+            "up_to_taxable_annual": 55000.0,
+            "rate": 0.5
+          },
+          { "band_id": "TOP_70", "up_to_taxable_annual": -1.0, "rate": 0.7 }
+        ]
+      },
+      "national_insurance": {
+        "upper_earnings_limit_weekly": 440.0,
+        "employee_rate": 0.0585,
+        "employer_rate": 0.0585
+      },
+      "vat": {
+        "rates": {
+          "STANDARD": 0.045,
+          "REDUCED": 0.01
+        }
+      },
+      "state_pension": {
+        "single_weekly_rate": 64.0,
+        "couple_weekly_rate": 98.0
+      },
+      "housing_and_local_tax": {
+        "council_rent_weekly_base": 28.0,
+        "private_rent_weekly_base": 52.0,
+        "domestic_rates_weekly_base": 11.0,
+        "mortgage_base_interest_rate_annual": 0.095
+      }
+    },
+    {
+      "regime_id": "NA_1981_1990",
+      "label_token": "UI_FISCAL_REGIME_NA_1981_1990",
+      "valid_from_year": 1981,
+      "valid_to_year": 1990
+    },
+    {
+      "regime_id": "NA_1991_2000",
+      "label_token": "UI_FISCAL_REGIME_NA_1991_2000",
+      "valid_from_year": 1991,
+      "valid_to_year": 2000,
+      "wage_index_multiplier": 1.42,
+      "price_index_multiplier": 1.38,
+      "paye_income_tax": {
+        "personal_allowance_annual": 6550.0,
+        "married_couple_allowance_annual": 4300.0,
+        "bands": [
+          {
+            "band_id": "BRACKET_15",
+            "up_to_taxable_annual": 24000.0,
+            "rate": 0.15
+          },
+          {
+            "band_id": "BRACKET_28",
+            "up_to_taxable_annual": 58000.0,
+            "rate": 0.28
+          },
+          {
+            "band_id": "BRACKET_36",
+            "up_to_taxable_annual": 121000.0,
+            "rate": 0.36
+          },
+          { "band_id": "TOP_396", "up_to_taxable_annual": -1.0, "rate": 0.396 }
+        ]
+      },
+      "national_insurance": {
+        "upper_earnings_limit_weekly": 1200.0,
+        "employee_rate": 0.0765,
+        "employer_rate": 0.0765
+      },
+      "vat": {
+        "rates": {
+          "STANDARD": 0.07,
+          "REDUCED": 0.02
+        }
+      },
+      "state_pension": {
+        "single_weekly_rate": 165.0,
+        "couple_weekly_rate": 250.0,
+        "default_rail_code": "BATCH_BANK_TRANSFER"
+      },
+      "welfare_benefits": {
+        "default_rail_code": "BATCH_BANK_TRANSFER"
+      },
+      "housing_and_local_tax": {
+        "council_rent_weekly_base": 65.0,
+        "private_rent_weekly_base": 125.0,
+        "domestic_rates_weekly_base": 26.0,
+        "mortgage_base_interest_rate_annual": 0.078
+      }
+    }
+  ]
+}

@@ -1,0 +1,1963 @@
+{
+  "_meta": {
+    "era": "1980s",
+    "region": "United Kingdom",
+    "version": "1.7.0",
+    "description": "Establishment classes, tenancy types, catchment thresholds, Dunbar social weaving rules, and job_definition staffing rosters."
+  },
+  "commercial_tenants": {
+    "CORNER_SHOP": {
+      "display_name": "Corner Shop & Newsagent",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "victorian_low_density",
+        "local_government",
+        "hospital_site",
+        "university_campus",
+        "industrial_automotive_works"
+      ]
+    },
+    "OFF_LICENCE": {
+      "display_name": "Off-Licence & Wine Merchant",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "victorian_low_density",
+        "local_government",
+        "hospital_site",
+        "university_campus"
+      ],
+      "default_capacity": 6,
+      "customer_travel_distance_m": 1200.0,
+      "required_customer_threshold": 120,
+      "weight": 15,
+      "staffing_roster": [
+        {
+          "job_id": "COMMERCIAL_SERVICE",
+          "target_count": [2, 3]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 1],
+          "weekly_hours": 10
+        }
+      ]
+    },
+    "LOCAL_PUB": {
+      "display_name": "Public House & Taproom",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "local_government",
+        "hospital_site",
+        "university_campus",
+        "industrial_automotive_works"
+      ]
+    },
+    "MINICAB_FIRM": {
+      "display_name": "Private Hire & Minicab Office",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "victorian_low_density"
+      ],
+      "default_capacity": 10,
+      "customer_travel_distance_m": 5000.0,
+      "required_customer_threshold": 200,
+      "weight": 14,
+      "staffing_roster": [
+        {
+          "job_id": "DISPATCHER_OR_CONTROLLER",
+          "target_count": [2, 4]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 1],
+          "weekly_hours": 12
+        },
+        {
+          "job_id": "CAB_DRIVER",
+          "target_count": [12, 35]
+        }
+      ]
+    },
+    "CLEANING_CONTRACTOR": {
+      "display_name": "Commercial Cleaning & Maintenance Services",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "industrial_automotive_works"
+      ],
+      "default_capacity": 8,
+      "customer_travel_distance_m": 6000.0,
+      "required_customer_threshold": 350,
+      "weight": 10,
+      "staffing_roster": [
+        {
+          "job_id": "OFFICE_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [2, 3]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [15, 40]
+        }
+      ]
+    },
+    "FISH_AND_CHIP_SHOP": {
+      "display_name": "Fish and Chip Shop",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 60,
+      "customer_travel_distance_m": 1500.0,
+      "required_customer_threshold": 250,
+      "weight": 20,
+      "staffing_roster": [
+        {
+          "job_id": "KITCHEN_STAFF",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "RETAIL_COUNTER_STAFF",
+          "target_count": [2, 4],
+          "weekly_hours": 24
+        },
+        {
+          "job_id": "SATURDAY_SHOP_HELPER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 1],
+          "weekly_hours": 12
+        }
+      ]
+    },
+    "CHINESE_TAKEAWAY": {
+      "display_name": "Chinese Take Away",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "proprietor_ethnicity": "CHINESE",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "university_campus"
+      ],
+      "default_capacity": 60,
+      "customer_travel_distance_m": 1500.0,
+      "required_customer_threshold": 250,
+      "weight": 20,
+      "staffing_roster": [
+        {
+          "job_id": "RESTAURANT_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "KITCHEN_STAFF",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "RETAIL_COUNTER_STAFF",
+          "target_count": [1, 1],
+          "weekly_hours": 40
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 1],
+          "weekly_hours": 12
+        }
+      ]
+    },
+    "INDIAN_TAKEAWAY": {
+      "display_name": "Indian Take Away",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "proprietor_ethnicity": "SOUTH_ASIAN",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 60,
+      "customer_travel_distance_m": 1500.0,
+      "required_customer_threshold": 250,
+      "weight": 20,
+      "staffing_roster": [
+        {
+          "job_id": "RESTAURANT_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "KITCHEN_STAFF",
+          "target_count": [2, 4]
+        }
+      ]
+    },
+    "INDIAN_RESTAURANT": {
+      "display_name": "Indian Restaurant",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "proprietor_ethnicity": "SOUTH_ASIAN",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 60,
+      "footprint_sqm": 500.0,
+      "customer_travel_distance_m": 3000.0,
+      "required_customer_threshold": 550,
+      "weight": 20,
+      "staffing_roster": [
+        {
+          "job_id": "RESTAURANT_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "KITCHEN_STAFF",
+          "target_count": [2, 4]
+        },
+        {
+          "job_id": "SERVING_STAFF",
+          "target_count": [3, 7]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 2],
+          "weekly_hours": 15.0
+        }
+      ]
+    },
+    "CHINESE_RESTAURANT": {
+      "display_name": "Chinese Restaurant",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "proprietor_ethnicity": "CHINESE",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 60,
+      "footprint_sqm": 500.0,
+      "customer_travel_distance_m": 3000.0,
+      "required_customer_threshold": 550,
+      "weight": 20,
+      "staffing_roster": [
+        {
+          "job_id": "RESTAURANT_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "KITCHEN_STAFF",
+          "target_count": [2, 4]
+        },
+        {
+          "job_id": "SERVING_STAFF",
+          "target_count": [3, 7]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 2],
+          "weekly_hours": 15.0
+        }
+      ]
+    },
+    "RESTAURANT": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "BETTING_SHOP": {
+      "display_name": "Turf Accountant & Bookmakers",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 15,
+      "customer_travel_distance_m": 1800.0,
+      "required_customer_threshold": 180,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "BOOKMAKER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "RETAIL_COUNTER_STAFF",
+          "target_count": [3, 5],
+          "weekly_hours": 40
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 2],
+          "weekly_hours": 12
+        }
+      ]
+    },
+    "BUTCHER": {
+      "display_name": "Family Butcher",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "BAKERY": {
+      "display_name": "Family Bakery",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "GROCER": {
+      "display_name": "Green Grocers",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "SUPERMARKET": {
+      "display_name": "Supermarket",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 200,
+      "footprint_sqm": 800.0,
+      "customer_travel_distance_m": 1500.0,
+      "required_customer_threshold": 26500,
+      "weight": 15,
+      "staffing_roster": [
+        {
+          "job_id": "SHOP_MANAGER",
+          "target_count": [2, 4]
+        },
+        {
+          "job_id": "COMMERCIAL_SUPERVISOR",
+          "target_count": [5, 8]
+        },
+        {
+          "job_id": "BAKER",
+          "target_count": [2, 3]
+        },
+        {
+          "job_id": "BUTCHER",
+          "target_count": [2, 3]
+        },
+        {
+          "job_id": "RETAIL_COUNTER_STAFF",
+          "target_count": [35, 60]
+        },
+        {
+          "job_id": "COMMERCIAL_SERVICE",
+          "target_count": [30, 50]
+        },
+        {
+          "job_id": "WAREHOUSE_OPERATIVE",
+          "target_count": [2, 5]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [4, 5]
+        },
+        {
+          "job_id": "CANTEEN_STAFF",
+          "target_count": [6, 10]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [5, 8]
+        }
+      ]
+    },
+    "HYPERMARKET": {
+      "display_name": "Large Supermarket",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 8,
+      "footprint_sqm": 1600.0,
+      "customer_travel_distance_m": 1500.0,
+      "required_customer_threshold": 140500,
+      "weight": 15,
+      "staffing_roster": [
+        {
+          "job_id": "SHOP_MANAGER",
+          "target_count": [5, 8]
+        },
+        {
+          "job_id": "COMMERCIAL_SUPERVISOR",
+          "target_count": [10, 16]
+        },
+        {
+          "job_id": "BAKER",
+          "target_count": [3, 5]
+        },
+        {
+          "job_id": "BUTCHER",
+          "target_count": [3, 5]
+        },
+        {
+          "job_id": "RETAIL_COUNTER_STAFF",
+          "target_count": [70, 120]
+        },
+        {
+          "job_id": "COMMERCIAL_SERVICE",
+          "target_count": [60, 105]
+        },
+        {
+          "job_id": "WAREHOUSE_OPERATIVE",
+          "target_count": [4, 10]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [4, 10]
+        },
+        {
+          "job_id": "CANTEEN_STAFF",
+          "target_count": [12, 20]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [10, 15]
+        }
+      ]
+    },
+    "PET_SHOP": {
+      "display_name": "Pet Shop",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 8,
+      "customer_travel_distance_m": 2000.0,
+      "required_customer_threshold": 400,
+      "weight": 15,
+      "staffing_roster": [
+        {
+          "job_id": "COMMERCIAL_SERVICE",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "SATURDAY_SHOP_HELPER",
+          "target_count": [1, 1]
+        }
+      ]
+    },
+    "TOY_SHOP": {
+      "display_name": "Toy Shop",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 8,
+      "customer_travel_distance_m": 2000.0,
+      "required_customer_threshold": 400,
+      "weight": 15,
+      "staffing_roster": [
+        {
+          "job_id": "COMMERCIAL_SERVICE",
+          "target_count": [1, 3]
+        }
+      ]
+    },
+    "RETAIL_BANK": {
+      "display_name": "High Steet Bank Branch",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "HARDWARE_STORE": {
+      "display_name": "Ironmonger & DIY Supplies",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "CHEMIST_PHARMACY": {
+      "display_name": "Dispensing Chemist & Pharmacy",
+      "sic_1980_code": "6430",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "hospital_site"
+      ]
+    },
+    "LAUNDERETTE_DRY_CLEANERS": {
+      "display_name": "Coin-Op Launderette & Dry Cleaners",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "9811",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 12,
+      "footprint_sqm": 500.0,
+      "customer_travel_distance_m": 1000.0,
+      "required_customer_threshold": 3200,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "LAUNDRY_WORKER",
+          "target_count": [1, 3]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 1],
+          "weekly_hours": 10.0
+        }
+      ]
+    },
+    "HAIRDRESSER_BARBER": {
+      "display_name": "Hairdressing Salon & Barbers",
+      "sic_1980_code": "9820",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "ESTATE_AGENT_AND_VALUER": {
+      "display_name": "Estate Agents & Surveyors Office",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "8340",
+      "spawns_in_archetypes": [
+        "commercial",
+        "medium_density_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 8,
+      "customer_travel_distance_m": 3500.0,
+      "required_customer_threshold": 8000,
+      "weight": 10,
+      "staffing_roster": [
+        {
+          "job_id": "ESTATE_AGENT",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 1],
+          "weekly_hours": 8.0
+        }
+      ]
+    },
+    "SOLICITORS_PRACTICE": {
+      "display_name": "Solicitors & Legal Practice",
+      "sic_1980_code": "8350",
+      "spawns_in_archetypes": [
+        "commercial",
+        "medium_density_victorian_residential",
+        "local_government"
+      ]
+    },
+    "FILLING_STATION_GARAGE": {
+      "display_name": "Petrol Filling Station & Forecourt",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "sic_1980_code": "6520",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "suburban_low_density",
+        "medium_density_residential"
+      ],
+      "default_capacity": 12,
+      "footprint_sqm": 1600.0,
+      "customer_travel_distance_m": 2500.0,
+      "required_customer_threshold": 3500,
+      "weight": 14,
+      "staffing_roster": [
+        {
+          "job_id": "PETROL_PUMP_ATTENDANT",
+          "target_count": [2, 4]
+        },
+        {
+          "job_id": "VEHICLE_MECHANIC",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "RETAIL_COUNTER_STAFF",
+          "target_count": [1, 2]
+        }
+      ]
+    },
+    "WHOLESALE_CASH_AND_CARRY": {
+      "display_name": "Wholesale Cash & Carry Warehouse",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "sic_1980_code": "6170",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "railway_sidings_and_scrap"
+      ],
+      "default_capacity": 30,
+      "footprint_sqm": 1600.0,
+      "customer_travel_distance_m": 7000.0,
+      "required_customer_threshold": 22000,
+      "weight": 8,
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "WAREHOUSE_OPERATIVE",
+          "target_count": [8, 16]
+        },
+        {
+          "job_id": "FORKLIFT_DRIVER",
+          "target_count": [2, 4]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [2, 4]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 2],
+          "weekly_hours": 15.0
+        }
+      ]
+    },
+    "ACCOUNTANTS_PRACTICE": {
+      "display_name": "Chartered Accountants & Auditors",
+      "sic_1980_code": "8360",
+      "spawns_in_archetypes": [
+        "commercial",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "local_government"
+      ]
+    },
+    "INSURANCE_BROKERAGE": {
+      "display_name": "Insurance Brokers & Assurance Office",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "8200",
+      "spawns_in_archetypes": [
+        "commercial",
+        "medium_density_residential",
+        "suburban_low_density",
+        "local_government"
+      ],
+      "default_capacity": 8,
+      "customer_travel_distance_m": 3500.0,
+      "required_customer_threshold": 4500,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "INSURANCE_BROKER",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [1, 2]
+        }
+      ]
+    },
+    "INSURANCE_DISTRICT_OFFICE": {
+      "display_name": "District Assurance & Home-Service Office",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "sic_1980_code": "8200",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 12,
+      "customer_travel_distance_m": 4000.0,
+      "required_customer_threshold": 3500,
+      "weight": 14,
+      "staffing_roster": [
+        {
+          "job_id": "OFFICE_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "INSURANCE_AGENT_COLLECTOR",
+          "target_count": [4, 8]
+        }
+      ]
+    },
+    "PRIVATE_LANDLORDS_OFFICE": {
+      "display_name": "Private Landlord & Rent Collection Office",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "8340",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "medium_density_victorian_residential",
+        "medium_density_residential"
+      ],
+      "default_capacity": 8,
+      "customer_travel_distance_m": 3500.0,
+      "required_customer_threshold": 2800,
+      "weight": 14,
+      "staffing_roster": [
+        {
+          "job_id": "OFFICE_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "RENT_COLLECTOR_AGENT",
+          "target_count": [2, 4]
+        }
+      ]
+    },
+    "CLUB_CHECK_CREDIT_OFFICE": {
+      "display_name": "Provident & Weekly Check Credit Office",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "sic_1980_code": "8150",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential"
+      ],
+      "default_capacity": 10,
+      "customer_travel_distance_m": 3500.0,
+      "required_customer_threshold": 3200,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "OFFICE_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "RENT_COLLECTOR_AGENT",
+          "target_count": [3, 6]
+        }
+      ]
+    },
+    "SOFT_DRINKS_DEPOT": {
+      "display_name": "Mineral Water & Pop Delivery Depot",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "sic_1980_code": "6170",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 16,
+      "footprint_sqm": 800.0,
+      "customer_travel_distance_m": 4500.0,
+      "required_customer_threshold": 3500,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "ROUNDSMAN_DELIVERY",
+          "target_count": [4, 9]
+        },
+        {
+          "job_id": "WAREHOUSE_OPERATIVE",
+          "target_count": [2, 4]
+        }
+      ]
+    },
+    "DAIRY_DEPOT": {
+      "display_name": "Retail Dairy & Milk Rounds Depot",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "sic_1980_code": "6170",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 18,
+      "footprint_sqm": 1600.0,
+      "customer_travel_distance_m": 4000.0,
+      "required_customer_threshold": 3000,
+      "weight": 14,
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "ROUNDSMAN_DELIVERY",
+          "target_count": [6, 12]
+        },
+        {
+          "job_id": "SATURDAY_SHOP_HELPER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "WAREHOUSE_OPERATIVE",
+          "target_count": [2, 4]
+        }
+      ]
+    },
+    "COAL_MERCHANT_YARD": {
+      "display_name": "Coal & Solid Fuel Merchant Yard",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "6120",
+      "spawns_in_archetypes": [
+        "industrial",
+        "railway_sidings_and_scrap",
+        "high_density_low_rise",
+        "medium_density_victorian_residential"
+      ],
+      "default_capacity": 14,
+      "footprint_sqm": 800.0,
+      "customer_travel_distance_m": 4500.0,
+      "required_customer_threshold": 3200,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "ROUNDSMAN_DELIVERY",
+          "target_count": [3, 6]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [1, 1]
+        }
+      ]
+    },
+    "ARCHITECT_AND_SURVEYOR": {
+      "display_name": "Architects & Chartered Surveyors",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "8370",
+      "spawns_in_archetypes": [
+        "commercial",
+        "medium_density_victorian_residential",
+        "victorian_low_density",
+        "local_government"
+      ],
+      "default_capacity": 8,
+      "customer_travel_distance_m": 5000.0,
+      "required_customer_threshold": 7500,
+      "weight": 10,
+      "staffing_roster": [
+        {
+          "job_id": "ARCHITECT_SURVEYOR",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [1, 1]
+        }
+      ]
+    },
+    "OPHTHALMIC_OPTICIANS": {
+      "display_name": "Ophthalmic Opticians",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "9540",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 8,
+      "customer_travel_distance_m": 2500.0,
+      "required_customer_threshold": 3500,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "OPHTHALMIC_OPTICIAN",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "PRACTICE_STAFF",
+          "target_count": [1, 2]
+        }
+      ]
+    },
+    "LOCAL_NEWSPAPER_OFFICE": {
+      "display_name": "Borough Gazette & Editorial Office",
+      "sic_1980_code": "4751"
+    },
+    "TRAVEL_AGENCY": {
+      "display_name": "High Street Travel Bureau",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "7700",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 8,
+      "customer_travel_distance_m": 2500.0,
+      "required_customer_threshold": 3000,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "TRAVEL_CLERK",
+          "target_count": [2, 3]
+        }
+      ]
+    },
+    "TV_AND_WIRELESS_REPAIR": {
+      "display_name": "Television & Wireless Rental & Repair",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "6730",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 6,
+      "customer_travel_distance_m": 2000.0,
+      "required_customer_threshold": 2200,
+      "weight": 14,
+      "staffing_roster": [
+        {
+          "job_id": "ELECTRONICS_ENGINEER",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "SATURDAY_SHOP_HELPER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "RETAIL_COUNTER_STAFF",
+          "target_count": [1, 1]
+        }
+      ]
+    },
+    "BESPOKE_TAILOR_OUTFITTER": {
+      "display_name": "Bespoke Tailor & Gentlemen's Outfitter",
+      "sic_1980_code": "6450",
+      "spawns_in_archetypes": [
+        "commercial",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "JEWELLER_AND_WATCHMAKER": {
+      "display_name": "Jeweller & Horologist",
+      "sic_1980_code": "6540"
+    },
+    "DRIVING_SCHOOL": {
+      "display_name": "Motor School & Driving Tuition",
+      "sector": "COMMERCIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "9360",
+      "spawns_in_archetypes": [
+        "commercial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 6,
+      "customer_travel_distance_m": 3000.0,
+      "required_customer_threshold": 2800,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "CAB_DRIVER",
+          "target_count": [2, 3]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [1, 1],
+          "weekly_hours": 20.0
+        }
+      ]
+    }
+  },
+  "industrial_tenants": {
+    "COACH_AND_HAULAGE_DEPOT": {
+      "display_name": "Charter Coach & Road Haulage Depot",
+      "sector": "INDUSTRIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "industrial_automotive_works"
+      ],
+      "default_capacity": 15,
+      "footprint_sqm": 1600.0,
+      "customer_travel_distance_m": 8000.0,
+      "required_customer_threshold": 4000,
+      "weight": 12,
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "VEHICLE_MECHANIC",
+          "target_count": [3, 6]
+        },
+        {
+          "job_id": "COACH_OR_LORRY_DRIVER",
+          "target_count": [15, 30]
+        }
+      ]
+    },
+    "BUILDING_CONTRACTORS": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "FOUNDRY_CASTINGS": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "industrial_automotive_works"
+      ]
+    },
+    "AUTO_REPAIR_DEPOT": {
+      "display_name": "Motor Repair Works & Body Shop",
+      "sector": "INDUSTRIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "industrial_automotive_works"
+      ],
+      "default_capacity": 12,
+      "footprint_sqm": 800.0,
+      "customer_travel_distance_m": 3000.0,
+      "required_customer_threshold": 2000,
+      "weight": 25,
+      "staffing_roster": [
+        {
+          "job_id": "OFFICE_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "VEHICLE_MECHANIC",
+          "target_count": [2, 5]
+        },
+        {
+          "job_id": "MANUAL_WORKS",
+          "target_count": [1, 3]
+        }
+      ]
+    },
+    "SCRAP_MERCHANT": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "industrial_automotive_works"
+      ]
+    },
+    "JOINERY": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "industrial_automotive_works"
+      ]
+    },
+    "TEXTILES": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "industrial_automotive_works"
+      ]
+    },
+    "CLOTHS_MANUFACTURER": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "INDURSTRIAL_PRINTERS": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ]
+    },
+    "MAILHOUSE": {
+      "display_name": "Mail house",
+      "sector": "INDUSTRIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "default_capacity": 25,
+      "footprint_sqm": 1600.0,
+      "weight": 20,
+      "required_customer_threshold": 150000,
+      "staffing_roster": [
+        {
+          "job_id": "OFFICE_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 2],
+          "weekly_hours": 15
+        },
+        {
+          "job_id": "MANUAL_WORKS",
+          "target_count": [6, 18]
+        }
+      ]
+    },
+    "FURNITURE_MANUFACTURER": {
+      "spawns_in_archetypes": [
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_victorian_residential"
+      ]
+    },
+    "BREWERY": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density"
+      ],
+      "staffing_roster": [
+        {
+          "job_id": "OFFICE_MANAGER",
+          "target_count": [3, 5]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [5, 10]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [4, 6],
+          "weekly_hours": 15
+        },
+        {
+          "job_id": "MANUAL_WORKS",
+          "target_count": [16, 50]
+        },
+        {
+          "job_id": "COACH_OR_LORRY_DRIVER",
+          "target_count": [4, 8]
+        }
+      ]
+    },
+    "COMMERCIAL_BAKERY_PLANT": {
+      "display_name": "Wholesale Plant Bakery",
+      "sector": "INDUSTRIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "4196",
+      "spawns_in_archetypes": ["industrial", "commercial"],
+      "default_capacity": 40,
+      "footprint_sqm": 1600.0,
+      "weight": 15,
+      "required_customer_threshold": 35000,
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "BAKER",
+          "target_count": [4, 8]
+        },
+        {
+          "job_id": "MANUAL_WORKS",
+          "target_count": [10, 25]
+        },
+        {
+          "job_id": "COACH_OR_LORRY_DRIVER",
+          "target_count": [3, 6]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [2, 4],
+          "weekly_hours": 20.0
+        }
+      ]
+    },
+    "SHEET_METAL_FABRICATION": {
+      "display_name": "Sheet Metal Works & Light Engineering",
+      "sector": "INDUSTRIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "3169",
+      "spawns_in_archetypes": ["industrial", "industrial_automotive_works"],
+      "default_capacity": 30,
+      "footprint_sqm": 1600.0,
+      "weight": 18,
+      "required_customer_threshold": 25000,
+      "staffing_roster": [
+        {
+          "job_id": "OFFICE_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "WELDER_FABRICATOR",
+          "target_count": [6, 14]
+        },
+        {
+          "job_id": "MANUAL_WORKS",
+          "target_count": [4, 10]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 1],
+          "weekly_hours": 15.0
+        }
+      ]
+    },
+    "PLASTICS_AND_MOULDING_WORKS": {
+      "display_name": "Plastics Injection & Moulding Works",
+      "sector": "INDUSTRIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "4836",
+      "spawns_in_archetypes": ["industrial", "industrial_automotive_works"],
+      "default_capacity": 25,
+      "footprint_sqm": 1600.0,
+      "weight": 16,
+      "required_customer_threshold": 30000,
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "TOOLMAKER_FITTER",
+          "target_count": [2, 5]
+        },
+        {
+          "job_id": "MANUAL_WORKS",
+          "target_count": [12, 28]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 2],
+          "weekly_hours": 15.0
+        }
+      ]
+    },
+    "WAREHOUSING_AND_STORAGE_DEPOT": {
+      "display_name": "Freight Warehousing & Distribution Depot",
+      "sector": "INDUSTRIAL",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "sic_1980_code": "7700",
+      "spawns_in_archetypes": ["industrial", "railway_sidings_and_scrap"],
+      "default_capacity": 20,
+      "footprint_sqm": 1600.0,
+      "customer_travel_distance_m": 10000.0,
+      "required_customer_threshold": 25000,
+      "weight": 14,
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "WAREHOUSE_OPERATIVE",
+          "target_count": [10, 22]
+        },
+        {
+          "job_id": "FORKLIFT_DRIVER",
+          "target_count": [3, 6]
+        },
+        {
+          "job_id": "COACH_OR_LORRY_DRIVER",
+          "target_count": [6, 14]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [2, 4]
+        }
+      ]
+    }
+  },
+  "civic_tenants": {
+    "GP_SURGERY": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "university_campus",
+        "industrial_automotive_works"
+      ]
+    },
+    "DENTAL_PRACTICE": {
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "university_campus"
+      ]
+    },
+    "CHIROPODIST": {
+      "display_name": "Chiropodist Surgery",
+      "sector": "CIVIC_SERVICE",
+      "is_public_landmark": false,
+      "use_proprietor_name": true,
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "university_campus"
+      ],
+      "default_capacity": 15,
+      "customer_travel_distance_m": 1800.0,
+      "required_customer_threshold": 600,
+      "weight": 5,
+      "staffing_roster": [
+        {
+          "job_id": "HOSPITAL_DOCTOR",
+          "target_count": [1, 1]
+        },
+        {
+          "job_id": "PRACTICE_STAFF",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 1],
+          "weekly_hours": 15.0
+        }
+      ]
+    },
+    "SUB_POST_OFFICE": {
+      "display_name": "Sub-Post Office & Newsagent",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "victorian_low_density",
+        "local_government",
+        "hospital_site",
+        "university_campus",
+        "industrial_automotive_works"
+      ]
+    },
+    "POSTAL_SORTING_OFFICE": {
+      "display_name": "Royal Mail Sorting & Delivery Office",
+      "sic_1980_code": "7901",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "railway_sidings_and_scrap",
+        "local_government"
+      ],
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "POSTAL_CLERK",
+          "target_count": [4, 8]
+        },
+        {
+          "job_id": "POSTAL_DELIVERY_WORKER",
+          "target_count": [18, 30]
+        },
+        {
+          "job_id": "POSTAL_COLLECTION_DRIVER",
+          "target_count": [2, 4]
+        },
+        {
+          "job_id": "PARCELFORCE_DRIVER",
+          "target_count": [3, 6]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [2, 3],
+          "weekly_hours": 15.0
+        }
+      ]
+    },
+    "LOCAL_POLICE_POST": {
+      "display_name": "Section Police Station",
+      "spawns_in_archetypes": [
+        "commercial",
+        "industrial",
+        "high_density_low_rise",
+        "high_density_high_rise",
+        "medium_density_residential",
+        "medium_density_victorian_residential",
+        "suburban_low_density",
+        "victorian_low_density",
+        "local_government",
+        "industrial_automotive_works"
+      ]
+    },
+    "FIRE_STATION": {
+      "display_name": "Borough Fire Station",
+      "sic_1980_code": "9140",
+      "staffing_roster": [
+        {
+          "job_id": "FIRE_OFFICER",
+          "target_count": [2, 4]
+        },
+        {
+          "job_id": "FIREFIGHTER",
+          "target_count": [16, 28]
+        },
+        {
+          "job_id": "VEHICLE_MECHANIC",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "target_count": [1, 2],
+          "weekly_hours": 15.0
+        }
+      ]
+    },
+    "PUBLIC_LIBRARY": {
+      "display_name": "Borough Public Library",
+      "sic_1980_code": "9770"
+    },
+    "COUNCIL_CLEANSING_DEPOT": {
+      "display_name": "Council Direct Labour & Cleansing Depot",
+      "sector": "CIVIC_SERVICE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "sic_1980_code": "9112",
+      "spawns_in_archetypes": ["industrial", "railway_sidings_and_scrap"],
+      "default_capacity": 40,
+      "customer_travel_distance_m": 8000.0,
+      "required_customer_threshold": 25000,
+      "weight": 8,
+      "staffing_roster": [
+        {
+          "job_id": "DEPOT_MANAGER",
+          "target_count": [1, 2]
+        },
+        {
+          "job_id": "COUNCIL_MANUAL_LABOUR",
+          "target_count": [25, 60]
+        },
+        {
+          "job_id": "VEHICLE_MECHANIC",
+          "target_count": [3, 6]
+        },
+        {
+          "job_id": "CLERK",
+          "target_count": [2, 4]
+        }
+      ]
+    },
+    "MAGISTRATES_COURT": {
+      "display_name": "Magistrates' Court & Petty Sessions",
+      "sic_1980_code": "9120"
+    },
+    "PLACE_OF_WORSHIP": {
+      "display_name": "Parish Church & Grounds"
+    },
+    "PRIMARY_SCHOOL": {
+      "display_name": "Junior & Infant School"
+    },
+    "SECONDARY_SCHOOL": {
+      "display_name": "Comprehensive School"
+    },
+    "JOBCENTRE": {
+      "display_name": "Borough Jobcentre & DHSS Office",
+      "sector": "CIVIC",
+      "anchor_types": ["DOLE", "CIVIC"],
+      "footprint_sqm": 1600.0,
+      "is_public_landmark": true,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [],
+      "serves_role": "UNEMPLOYED",
+      "default_capacity": 25000,
+      "staffing_roster": [
+        { "job_id": "DHSS_OFFICER", "target_count": [15, 30] },
+        { "job_id": "COMMERCIAL_CLEANER", "target_count": [2, 4] }
+      ]
+    },
+    "LOCAL_GOVERNMENT": {
+      "display_name": "Municipal Administrative Hub & Town Hall",
+      "staffing_roster": [
+        { "job_id": "CIVIC_OFFICIAL", "target_count": [8, 15] },
+        { "job_id": "CIVIC_CLERK_OR_OFFICIAL", "target_count": [150, 300] },
+        { "job_id": "COUNCIL_MANUAL_LABOUR", "target_count": [300, 600] },
+        { "job_id": "MUNICIPAL_BUS_DRIVER", "target_count": [200, 480] },
+        { "job_id": "COMMERCIAL_CLEANER", "target_count": [15, 40] }
+      ]
+    },
+    "HOSPITAL": {
+      "display_name": "Regional Infirmary & Medical Center"
+    },
+    "UNIVERSITY_OR_POLYTECHNIC": {
+      "display_name": "Polytechnic & Higher Education Campus"
+    },
+    "SPORTS_ARENA": {
+      "display_name": "Borough Football Ground",
+      "sector": "CIVIC",
+      "footprint_sqm": 27000.0,
+      "is_public_landmark": true,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [],
+      "serves_role": "COMMUNITY_RECREATION",
+      "default_capacity": 15000,
+      "staffing_roster": [
+        { "job_id": "GROUNDSMAN_OR_STEWARD", "target_count": [6, 12] },
+        { "job_id": "SPORTSMAN", "target_count": [18, 36] },
+        { "job_id": "COMMERCIAL_CLEANER", "target_count": [6, 10] },
+        { "job_id": "CLERK", "target_count": [3, 10] },
+        { "job_id": "OFFICE_MANAGER", "target_count": [1, 3] }
+      ]
+    },
+    "MUNICIPAL_PARK": {
+      "display_name": "Victorian Public Park & Rec Ground"
+    },
+    "PRISON": {
+      "display_name": "HM Prison & Remand Gaol"
+    },
+    "POLICE_STATION": {
+      "display_name": "Section Police Station"
+    },
+    "INDUSTRIAL_AUTOMOTIVE_WORKS": {
+      "display_name": "Rover Works Car Assembly Plant",
+      "sector": "INDUSTRIAL",
+      "footprint_sqm": 160000.0,
+      "is_public_landmark": true,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [],
+      "default_capacity": 3000,
+      "wage_multiplier": 1.05,
+      "staffing_roster": [
+        { "job_id": "WORKS_CONVENOR", "target_count": [2, 4] },
+        { "job_id": "OFFICE_MANAGER", "target_count": [10, 25] },
+        { "job_id": "DEPOT_MANAGER", "target_count": [15, 30] },
+        { "job_id": "CLERK", "target_count": [50, 120] },
+        { "job_id": "VEHICLE_MECHANIC", "target_count": [100, 250] },
+        { "job_id": "COACH_OR_LORRY_DRIVER", "target_count": [80, 180] },
+        { "job_id": "COMMERCIAL_CLEANER", "target_count": [40, 90] },
+        { "job_id": "MANUAL_WORKS", "target_count": [200, 2200] }
+      ]
+    }
+  },
+  "residential_tenants": {
+    "RESIDENTIAL_UNIT": {
+      "display_name": "Residential Tenancy / Living Unit"
+    },
+    "TERRACE": {
+      "display_name": "Victorian Terraced House",
+      "tenure_type": "MIXED_RENT_AND_RIGHT_TO_BUY",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["high_density_low_rise"],
+      "weight": 80,
+      "units_per_building": [4, 8],
+      "footprint_sqm": 1200.0,
+      "default_capacity": 5
+    },
+    "COUNCIL_FLAT": {
+      "display_name": "Council Estate Flat",
+      "tenure_type": "COUNCIL_TENANT",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["high_density_high_rise"],
+      "weight": 100,
+      "units_per_building": [30, 48],
+      "footprint_sqm": 3200.0,
+      "default_capacity": 4
+    },
+    "SEMI_DETACHED": {
+      "display_name": "Semi-Detached House",
+      "tenure_type": "OWNER_OCCUPIER_MORTGAGE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": ["suburban_low_density"],
+      "weight": 100,
+      "units_per_building": [2, 2],
+      "footprint_sqm": 400.0,
+      "default_capacity": 5
+    },
+    "MAISONETTE": {
+      "display_name": "Interwar Semi-Detached & Maisonette",
+      "tenure_type": "OWNER_OCCUPIER_MORTGAGE",
+      "is_public_landmark": false,
+      "use_proprietor_name": false,
+      "spawns_in_archetypes": [
+        "medium_density_residential",
+        "medium_density_victorian_residential"
+      ],
+      "weight": 75,
+      "units_per_building": [2, 5],
+      "footprint_sqm": 800.0,
+      "default_capacity": 4
+    },
+    "FLAT_ABOVE_SHOP": {
+      "spawns_in_archetypes": ["commercial", "traditional_market_square"],
+      "weight": 75,
+      "units_per_building": [3, 5],
+      "footprint_sqm": 1600.0,
+      "default_capacity": 3
+    },
+    "CARETAKERS_LOFT": {
+      "display_name": "Industrial Caretaker's Loft",
+      "weight": 100,
+      "units_per_building": [1, 1],
+      "footprint_sqm": 2600.0,
+      "default_capacity": 2
+    },
+    "LARGE_DETACHED": {
+      "display_name": "Large Victorian Detached House",
+      "spawns_in_archetypes": ["victorian_low_density"],
+      "weight": 100,
+      "units_per_building": [1, 1],
+      "footprint_sqm": 600.0
+    }
+  },
+  "mixed_use_buildings": {
+    "END_OF_TERRACE_SHOP": {
+      "display_name": "End-of-Terrace Shop & Terrace Run",
+      "spawns_in_archetypes": [
+        "high_density_low_rise",
+        "medium_density_victorian_residential"
+      ],
+      "weight": 20,
+      "footprint_sqm": 1200.0,
+      "floors": [
+        {
+          "level": 0,
+          "sector": "COMMERCIAL",
+          "units": [1, 1]
+        },
+        {
+          "level": 0,
+          "sector": "RESIDENTIAL",
+          "building_class": "TERRACE",
+          "units": [3, 5]
+        },
+        {
+          "level": 1,
+          "sector": "RESIDENTIAL",
+          "building_class": "FLAT_ABOVE_SHOP",
+          "units": [1, 1]
+        }
+      ]
+    },
+    "SHOPPING_PARADE_MAISONETTES": {
+      "display_name": "Shopping Parade with Duplex Maisonettes",
+      "spawns_in_archetypes": ["commercial", "medium_density_residential"],
+      "weight": 25,
+      "footprint_sqm": 1600.0,
+      "floors": [
+        {
+          "level": 0,
+          "sector": "COMMERCIAL",
+          "units": [4, 6]
+        },
+        {
+          "level": 1,
+          "stories_spanned": 2,
+          "sector": "RESIDENTIAL",
+          "building_class": "MAISONETTE",
+          "units": [4, 6]
+        }
+      ]
+    }
+  },
+  "tied_accommodations": {
+    "RECTORY": {
+      "display_name": "Parish Rectory",
+      "auto_fill_vacant": false
+    },
+    "CHURCH_CARETAKER_LODGE": {
+      "display_name": "Church Caretaker's Lodge",
+      "auto_fill_vacant": false,
+      "default_capacity": 3
+    },
+    "CARETAKER_LODGE": {
+      "display_name": "Caretaker's Lodge",
+      "role_title": "SCHOOL_CARETAKER",
+      "auto_fill_vacant": false,
+      "default_capacity": 3
+    },
+    "NURSES_QUARTERS": {
+      "display_name": "Nurses' Home & Quarters",
+      "role_title": "STUDENT_NURSE",
+      "education_required": "EDUCATION_LEVEL_5",
+      "auto_fill_vacant": false
+    },
+    "DOCTORS_QUARTERS": {
+      "display_name": "Resident Doctors' Quarters",
+      "auto_fill_vacant": false
+    },
+    "STUDENT_HALLS": {
+      "display_name": "Halls of Residence"
+    },
+    "STATION_HOUSE": {
+      "display_name": "Police Section House",
+      "auto_fill_vacant": false
+    },
+    "CELL_BLOCK": {
+      "display_name": "Custodial Cell Block",
+      "auto_fill_vacant": true
+    }
+  }
+}

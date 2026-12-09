@@ -1,0 +1,55 @@
+{
+  "id": "australian",
+  "name": "Australian Accent",
+  "replacements": {
+    "boss": [
+      "boss",
+      "mate",
+      "chief"
+    ],
+    "wedge": [
+      "cash",
+      "bickies",
+      "dough",
+      "money"
+    ],
+    "done": [
+      "sorted",
+      "wrapped up",
+      "all good",
+      "done"
+    ],
+    "shut": [
+      "shut up",
+      "closed",
+      "locked up"
+    ],
+    "tired": [
+      "knackered",
+      "shattered",
+      "worn out"
+    ],
+    "waiting": [
+      "hanging around",
+      "cooling my heels",
+      "waiting"
+    ],
+    "night": [
+      "after dark",
+      "late",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Righto,",
+      "Look,",
+      "Listen,"
+    ],
+    "closers": [
+      "no worries.",
+      "too easy.",
+      "just like you said."
+    ]
+  }
+}

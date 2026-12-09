@@ -525,7 +525,7 @@ static func _generate_children(
 
 	return children
 
-## Resolves education attainment using config-driven tier_ranks without hardcoded tier arrays
+## Resolves ordinal education attainment (EDUCATION_LEVEL_0..N) using config-driven tier_ranks
 static func resolve_citizen_education(
 	demographics: Dictionary,
 	rng: RandomNumberGenerator,
@@ -534,11 +534,13 @@ static func resolve_citizen_education(
 	is_high_density: bool
 ) -> String:
 	var edu_model: Dictionary = demographics["education_attainment_model"]
-	var default_code: String = str(edu_model["default_code"])
+	assert(edu_model.has("default_code"), "FATAL: education_attainment_model missing 'default_code'!")
+	assert(edu_model.has("cohort_attainment_rates") and edu_model["cohort_attainment_rates"] is Array,
+		"FATAL: education_attainment_model missing 'cohort_attainment_rates' array!")
+	var default_code: String = str(edu_model["default_code"]).strip_edges()
 	var tier_ranks: Dictionary = get_education_rank_map(demographics)
 	var rates: Array = edu_model["cohort_attainment_rates"]
 	var min_school_leaving_age: int = int(demographics["legal_and_pension_thresholds"]["minimum_school_leaving_age"])
-
 	if age_years < min_school_leaving_age:
 		return default_code
 

@@ -1,0 +1,55 @@
+{
+  "id": "new_york",
+  "name": "New York",
+  "replacements": {
+    "boss": [
+      "boss",
+      "chief",
+      "pal"
+    ],
+    "wedge": [
+      "bread",
+      "scratch",
+      "dough",
+      "cash"
+    ],
+    "done": [
+      "wrapped up",
+      "squared away",
+      "in the bag",
+      "done"
+    ],
+    "shut": [
+      "all locked up",
+      "closed up tight",
+      "shut down"
+    ],
+    "tired": [
+      "beat",
+      "wiped out",
+      "shot"
+    ],
+    "waiting": [
+      "hanging around",
+      "cooling my heels",
+      "waiting"
+    ],
+    "night": [
+      "after dark",
+      "late",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Listen,",
+      "Look,",
+      "Hey,"
+    ],
+    "closers": [
+      "capisce?",
+      "you know how it goes.",
+      "no big deal."
+    ]
+  }
+}

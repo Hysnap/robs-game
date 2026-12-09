@@ -1,0 +1,148 @@
+{
+  "_meta": {
+    "region": "United Kingdom (Industrial Midlands)",
+    "era": "1870-1914",
+    "description": "Victorian and Edwardian UK (1870-1914) demographic weights for ethnic background and religious denominations by district density."
+  },
+  "defaults": {
+    "fallback_ethnicity": "WHITE_BRITISH",
+    "secular_or_unaffiliated_religion_key": "SECULAR_NONE"
+  },
+  "ethnicities": {
+    "WHITE_BRITISH": {
+      "display_name": "White British",
+      "religion_distribution": {
+        "PROTESTANT_COFE": 0.62,
+        "PROTESTANT_OTHER": 0.28,
+        "CATHOLIC": 0.04,
+        "SECULAR_NONE": 0.06
+      },
+      "surnames_pool": "surnames"
+    },
+    "WHITE_IRISH": {
+      "display_name": "Irish",
+      "religion_distribution": {
+        "CATHOLIC": 0.86,
+        "PROTESTANT_COFE": 0.08,
+        "PROTESTANT_OTHER": 0.04,
+        "SECULAR_NONE": 0.02
+      },
+      "surnames_pool": "surnames_irish"
+    },
+    "EUROPEAN_JEWISH": {
+      "display_name": "Anglo-Jewish & Ashkenazi",
+      "religion_distribution": {
+        "JEWISH_ORTHODOX": 0.55,
+        "JEWISH_CONSERVATIVE": 0.3,
+        "JEWISH_PROGRESSIVE": 0.1,
+        "SECULAR_NONE": 0.05
+      },
+      "surnames_pool": "surnames_jewish"
+    },
+    "EUROPEAN_ITALIAN_MEDITERRANEAN": {
+      "display_name": "Italian & Mediterranean",
+      "religion_distribution": {
+        "CATHOLIC": 0.88,
+        "EASTERN_ORTHODOX": 0.06,
+        "PROTESTANT_OTHER": 0.02,
+        "SECULAR_NONE": 0.04
+      },
+      "surnames_pool": "surnames_mediterranean"
+    },
+    "EUROPEAN_POLISH_CZECH": {
+      "display_name": "Polish & Central European",
+      "religion_distribution": {
+        "CATHOLIC": 0.65,
+        "JEWISH_ORTHODOX": 0.2,
+        "PROTESTANT_OTHER": 0.08,
+        "SECULAR_NONE": 0.07
+      },
+      "surnames_pool": "surnames_polish_czech"
+    },
+    "EUROPEAN_UKRAINIAN_EASTERN": {
+      "display_name": "Russian & Eastern European",
+      "religion_distribution": {
+        "EASTERN_ORTHODOX": 0.55,
+        "JEWISH_ORTHODOX": 0.25,
+        "CATHOLIC": 0.14,
+        "SECULAR_NONE": 0.06
+      },
+      "surnames_pool": "surnames_eastern_european"
+    },
+    "EUROPEAN_WESTERN_OTHER": {
+      "display_name": "German, French & Western European",
+      "religion_distribution": {
+        "PROTESTANT_OTHER": 0.48,
+        "CATHOLIC": 0.36,
+        "JEWISH_CONSERVATIVE": 0.06,
+        "SECULAR_NONE": 0.1
+      },
+      "surnames_pool": "surnames_western_european"
+    },
+    "CHINESE": {
+      "display_name": "Chinese",
+      "religion_distribution": {
+        "BUDDHIST": 0.65,
+        "PROTESTANT_OTHER": 0.1,
+        "SECULAR_NONE": 0.25
+      },
+      "surnames_pool": "surnames_chinese"
+    },
+    "SOUTH_ASIAN": {
+      "display_name": "Indian & South Asian",
+      "religion_distribution": {
+        "MUSLIM": 0.45,
+        "HINDU": 0.35,
+        "SIKH": 0.15,
+        "SECULAR_NONE": 0.05
+      },
+      "surnames_pool": "surnames_south_asian"
+    },
+    "AFRO_CARIBBEAN": {
+      "display_name": "West Indian & African",
+      "religion_distribution": {
+        "PROTESTANT_COFE": 0.45,
+        "PROTESTANT_OTHER": 0.45,
+        "CATHOLIC": 0.05,
+        "SECULAR_NONE": 0.05
+      },
+      "surnames_pool": "surnames_caribbean"
+    }
+  },
+  "district_ethnic_weights": {
+    "high_density": {
+      "WHITE_BRITISH": 0.815,
+      "WHITE_IRISH": 0.14,
+      "EUROPEAN_JEWISH": 0.015,
+      "EUROPEAN_ITALIAN_MEDITERRANEAN": 0.012,
+      "EUROPEAN_POLISH_CZECH": 0.006,
+      "EUROPEAN_UKRAINIAN_EASTERN": 0.004,
+      "EUROPEAN_WESTERN_OTHER": 0.004,
+      "CHINESE": 0.002,
+      "SOUTH_ASIAN": 0.001,
+      "AFRO_CARIBBEAN": 0.001
+    },
+    "suburban_low_density": {
+      "WHITE_BRITISH": 0.945,
+      "WHITE_IRISH": 0.032,
+      "EUROPEAN_JEWISH": 0.01,
+      "EUROPEAN_WESTERN_OTHER": 0.007,
+      "EUROPEAN_ITALIAN_MEDITERRANEAN": 0.003,
+      "EUROPEAN_POLISH_CZECH": 0.001,
+      "EUROPEAN_UKRAINIAN_EASTERN": 0.001,
+      "SOUTH_ASIAN": 0.001
+    },
+    "commercial": {
+      "WHITE_BRITISH": 0.865,
+      "WHITE_IRISH": 0.085,
+      "EUROPEAN_JEWISH": 0.018,
+      "EUROPEAN_ITALIAN_MEDITERRANEAN": 0.012,
+      "EUROPEAN_WESTERN_OTHER": 0.008,
+      "EUROPEAN_POLISH_CZECH": 0.005,
+      "EUROPEAN_UKRAINIAN_EASTERN": 0.003,
+      "CHINESE": 0.002,
+      "SOUTH_ASIAN": 0.001,
+      "AFRO_CARIBBEAN": 0.001
+    }
+  }
+}

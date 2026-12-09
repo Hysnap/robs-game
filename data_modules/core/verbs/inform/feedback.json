@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "verb_token": "INFORM"
+  },
+  "SUCCESS": [
+    "Passed the word to {target_resident_id} over at {target_node_id}. All {done}, {boss}.",
+    "Briefed {target_resident_id} at {target_node_id} with what you wanted shared—no bother at all.",
+    "Got the report across to {target_resident_id} at {target_node_id}, {boss}."
+  ],
+  "INVALID_TARGET": [
+    "Went over to {target_node_id} to brief {target_resident_id}, {boss}, but couldn't connect with them there.",
+    "Couldn't reach {target_node_id} or {target_resident_id} wasn't in place when I turned up."
+  ],
+  "OUTSIDE_HOURS": [
+    "Got over to {target_node_id} to pass word to {target_resident_id}, {boss}, but {shut}.",
+    "Was {waiting} outside {target_node_id} for {target_resident_id}, {boss}, but {shut} before I could report in."
+  ],
+  "PERMISSION_DENIED": [
+    "Tried to pass word to {target_resident_id} at {target_node_id}, {boss}, but couldn't get close enough to make the drop.",
+    "{target_resident_id} wouldn't take the briefing at {target_node_id}, {boss}."
+  ]
+}

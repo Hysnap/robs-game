@@ -35,6 +35,37 @@
     "min_bound": 0.05,
     "max_bound": 0.95
   },
+  "personality_flag_rules": {
+    "label_domain": "PERSONALITY_TRAIT",
+    "is_observable_default": 1,
+    "high_cutoff": 0.78,
+    "low_cutoff": 0.22,
+    "strong_excess_threshold": 0.08,
+    "severity_min": 0.15,
+    "severity_max": 0.98,
+    "axis_flags": {
+      "openness": {
+        "high_code": "OCEAN_OPEN_HIGH",
+        "low_code": "OCEAN_OPEN_LOW"
+      },
+      "conscientiousness": {
+        "high_code": "OCEAN_CONSC_HIGH",
+        "low_code": "OCEAN_CONSC_LOW"
+      },
+      "extraversion": {
+        "high_code": "OCEAN_EXTRA_HIGH",
+        "low_code": "OCEAN_EXTRA_LOW"
+      },
+      "agreeableness": {
+        "high_code": "OCEAN_AGREE_HIGH",
+        "low_code": "OCEAN_AGREE_LOW"
+      },
+      "neuroticism": {
+        "high_code": "OCEAN_NEURO_HIGH",
+        "low_code": "OCEAN_NEURO_LOW"
+      }
+    }
+  },
   "heritability": {
     "parental_midpoint_weight": 0.5,
     "individual_variance_weight": 0.5,
@@ -70,15 +101,24 @@
     "iq_covariates": {
       "openness_correlation": 0.25,
       "education_tier_iq_bonus": {
-        "NONE": -2.0,
-        "PRIMARY": -1.0,
-        "SECONDARY_CSE": 0.0,
-        "SECONDARY_O_LEVEL": 2.5,
-        "VOCATIONAL_APPRENTICE": 1.5,
-        "A_LEVEL": 5.0,
-        "POLYTECHNIC_DIPLOMA": 6.5,
-        "UNIVERSITY_DEGREE": 9.0,
-        "POSTGRADUATE": 12.0
+        "EDUCATION_LEVEL_0": -2.0,
+        "EDUCATION_LEVEL_1": -1.0,
+        "EDUCATION_LEVEL_2": 0.0,
+        "EDUCATION_LEVEL_3": 1.0,
+        "EDUCATION_LEVEL_4": 2.0,
+        "EDUCATION_LEVEL_5": 2.5,
+        "EDUCATION_LEVEL_6": 3.0,
+        "EDUCATION_LEVEL_7": 4.0,
+        "EDUCATION_LEVEL_8": 5.0,
+        "EDUCATION_LEVEL_9": 5.5,
+        "EDUCATION_LEVEL_10": 6.0,
+        "EDUCATION_LEVEL_11": 7.0,
+        "EDUCATION_LEVEL_12": 8.0,
+        "EDUCATION_LEVEL_13": 9.0,
+        "EDUCATION_LEVEL_14": 10.0,
+        "EDUCATION_LEVEL_15": 11.0,
+        "EDUCATION_LEVEL_16": 12.0,
+        "EDUCATION_LEVEL_17": 14.0
       },
       "deprivation_scarr_rowe_max_penalty": 6.0
     },

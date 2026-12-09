@@ -67,44 +67,70 @@ static func save_game(slot_id: String, city_crafter_node: Node3D = null, custom_
 		state_to_save.get("recipe_registry", {}).size()
 	])
 
+	if not state_to_save.has("metadata") or not (state_to_save["metadata"] is Dictionary):
+		state_to_save["metadata"] = {}
+	var meta_in: Dictionary = state_to_save["metadata"]
+	var normalized_flavours: Array[String] = []
+	var raw_flavour_list = meta_in.get("active_flavours", [])
+	if raw_flavour_list is Array:
+		for raw_f in raw_flavour_list:
+			var slug := str(raw_f).strip_edges().to_lower()
+			if not slug.is_empty() and slug != "core" and not normalized_flavours.has(slug):
+				normalized_flavours.append(slug)
+	meta_in["active_flavours"] = normalized_flavours
+
 	# 1. Save GameState JSON
-	var state_file := FileAccess.open("%s/game_state.json" % slot_dir, FileAccess.WRITE)
-	if state_file:
-		state_file.store_string(JSON.stringify(state_to_save, "\t"))
-		state_file.close()
+	var state_path := "%s/game_state.json" % slot_dir
+	var state_file := FileAccess.open(state_path, FileAccess.WRITE)
+	if state_file == null:
+		var err_msg := "[SaveManager] Failed opening %s for write (error=%d)." % [state_path, FileAccess.get_open_error()]
+		SystemLogger.log_error(err_msg)
+		push_error(err_msg)
+		return false
+	state_file.store_string(JSON.stringify(state_to_save, "\t"))
+	state_file.close()
 
 	# 2. Save metadata header for load menus
-	var meta_in: Dictionary = state_to_save.get("metadata", {})
 	var current_day: int = CALENDAR_HELPER.get_current_sim_day(state_to_save)
 	var population_count: int = int(meta_in.get("total_population", state_to_save.get("residents", {}).size()))
 	var meta := {
 		"slot_id": slot_id,
 		"city_name": str(meta_in.get("city_name", slot_id)),
 		"seed_id": str(meta_in.get("active_seed", "default")),
-		"active_flavours": meta_in.get("active_flavours", []),
+		"active_flavours": normalized_flavours,
 		"current_sim_day": current_day,
 		"current_week_tick": int(meta_in.get("current_week_tick", 1)),
 		"population": population_count,
 		"timestamp": Time.get_datetime_string_from_system(),
 		"district_count": state_to_save.get("districts", {}).size()
 	}
-	var meta_file := FileAccess.open("%s/meta.json" % slot_dir, FileAccess.WRITE)
-	if meta_file:
-		meta_file.store_string(JSON.stringify(meta, "\t"))
-		meta_file.close()
-	
+	var meta_path := "%s/meta.json" % slot_dir
+	var meta_file := FileAccess.open(meta_path, FileAccess.WRITE)
+	if meta_file == null:
+		var meta_err := "[SaveManager] Failed opening %s for write (error=%d)." % [meta_path, FileAccess.get_open_error()]
+		SystemLogger.log_error(meta_err)
+		push_error(meta_err)
+		return false
+	meta_file.store_string(JSON.stringify(meta, "\t"))
+	meta_file.close()
+
 	# 3. Synchronize current_sim_day into SQLite world_metadata
 	DBManager.execute_batch([
 		"INSERT OR REPLACE INTO world_metadata (key, value) VALUES ('current_sim_day', '%d');" % current_day
-		])
+	])
 
 	# 4. Save City Visual Layout
 	if city_crafter_node != null and city_crafter_node.has_method("export_visual_layout"):
 		var layout = city_crafter_node.export_visual_layout()
-		var layout_file := FileAccess.open("%s/city_layout.json" % slot_dir, FileAccess.WRITE)
-		if layout_file:
-			layout_file.store_string(JSON.stringify(layout, "\t"))
-			layout_file.close()
+		var layout_path := "%s/city_layout.json" % slot_dir
+		var layout_file := FileAccess.open(layout_path, FileAccess.WRITE)
+		if layout_file == null:
+			var layout_err := "[SaveManager] Failed opening %s for write (error=%d)." % [layout_path, FileAccess.get_open_error()]
+			SystemLogger.log_error(layout_err)
+			push_error(layout_err)
+			return false
+		layout_file.store_string(JSON.stringify(layout, "\t"))
+		layout_file.close()
 
 	SystemLogger.log_info("[SaveManager] Game saved successfully to: %s" % slot_dir)
 	return true
@@ -134,6 +160,17 @@ static func load_game(slot_id: String) -> bool:
 	_normalize_integer_entity_keys(parsed)
 
 	var module_chain: Array[String] = _resolve_module_chain(parsed)
+	for mod_slug in module_chain:
+		if mod_slug == "core":
+			continue
+		var fl_dir := "%s%s" % [MANIFEST_MANAGER.DATA_MODULES_ROOT, mod_slug]
+		var fl_manifest := "%s/flavour_manifest.json" % fl_dir
+		var era_manifest := "%s/era_manifest.json" % fl_dir
+		if not DirAccess.dir_exists_absolute(fl_dir) or (not FileAccess.file_exists(fl_manifest) and not FileAccess.file_exists(era_manifest)):
+			var fl_err := "[SaveManager] Save '%s' references missing module pack '%s' (expected %s or %s)." % [slot_id, mod_slug, fl_manifest, era_manifest]
+			SystemLogger.log_error(fl_err)
+			push_error(fl_err)
+			return false
 	MANIFEST_MANAGER.set_active_flavours(module_chain)
 	VERB_ROUTER.initialize_chain(module_chain)
 	TARGET_DOMAIN_REGISTRY.initialize_chain(module_chain)

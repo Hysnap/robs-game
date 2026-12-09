@@ -3,55 +3,56 @@ class_name CatalogValidator
 extends RefCounted
 
 const FileSystemCrawlerScript = preload("res://systems/file_system_crawler.gd")
+const ImpactCalculatorScript = preload("res://systems/impacts/impact_calculator.gd")
 const COMMODITIES_ROOT = "res://data_modules/core/commodities/"
 const MANIFEST_MGR = preload("res://systems/scenario_manifest_manager.gd")
 
-## Dynamically discovers valid calculation/condition models from the evaluator
+## Returns supported impact calculation models directly from ImpactCalculator (single source of truth)
 static func get_discovered_models() -> Array:
-	# 1. Check ConditionEvaluator if it exports models or methods
-	if ClassDB.class_exists("ConditionEvaluator") or ResourceLoader.exists("res://systems/condition_evaluator.gd"):
-		var evaluator = load("res://systems/condition_evaluator.gd")
-		if evaluator:
-			if evaluator.has_method("get_supported_models"):
-				return evaluator.get_supported_models()
-			elif "ModelType" in evaluator:
-				return evaluator.ModelType.keys()
-	
-	# 2. Check ImpactCalculator fallback if models are math-impact profiles
-	if ClassDB.class_exists("ImpactCalculator") or ResourceLoader.exists("res://systems/impacts/impact_calculator.gd"):
-		var calc = load("res://systems/impacts/impact_calculator.gd")
-		if calc:
-			if calc.has_method("get_supported_models"):
-				return calc.get_supported_models()
-			elif "ModelType" in calc:
-				return calc.ModelType.keys()
+	assert(ImpactCalculatorScript != null,
+		"FATAL: [CatalogValidator] ImpactCalculator script unavailable.")
+	var models: Array[String] = ImpactCalculatorScript.get_supported_models()
+	assert(not models.is_empty(),
+		"FATAL: [CatalogValidator] ImpactCalculator returned no supported models.")
+	var out: Array = []
+	for m in models:
+		out.append(m)
+	return out
 
-	# 3. Fallback baseline if evaluator is unmounted during isolated tests
-	return ["LINEAR_PER_UNIT", "WEIGHTED_PER_UNIT", "EXP_PER_UNIT", "LOG_PER_UNIT", "STEPPED_PER_UNIT"]
+## Dynamically discovers valid categories across core and active flavour module chains
+static func get_discovered_categories(root_path: String = "") -> Array:
+	var roots_to_scan: Array[String] = []
+	if not root_path.strip_edges().is_empty():
+		roots_to_scan.append(root_path)
+	else:
+		for mod_slug in MANIFEST_MGR.get_active_module_chain():
+			var mod_comm_root: String = "res://data_modules/%s/commodities/" % mod_slug
+			if mod_slug == "core":
+				assert(DirAccess.dir_exists_absolute(mod_comm_root),
+					"FATAL: [CatalogValidator] Core commodities directory missing on disk: %s" % mod_comm_root)
+				roots_to_scan.append(mod_comm_root)
+			elif DirAccess.dir_exists_absolute(mod_comm_root):
+				roots_to_scan.append(mod_comm_root)
 
-## Dynamically discovers valid categories directly from disk directories
-static func get_discovered_categories(root_path: String = COMMODITIES_ROOT) -> Array:
 	var categories: Array = []
-	if not DirAccess.dir_exists_absolute(root_path):
-		return categories
+	for scan_root in roots_to_scan:
+		var dir = DirAccess.open(scan_root)
+		assert(dir != null, "FATAL: [CatalogValidator] Failed opening commodities directory: %s" % scan_root)
 
-	var dir = DirAccess.open(root_path)
-	if not dir:
-		return categories
-
-	dir.list_dir_begin()
-	var entry_name = dir.get_next()
-	while entry_name != "":
-		var _full_path = root_path.path_join(entry_name)
-		if dir.current_is_dir() and not entry_name.begins_with("."):
-			var cat_token = entry_name.to_upper()
-			if cat_token.ends_with("S"):
-				cat_token = cat_token.left(cat_token.length() - 1)
-			categories.append(cat_token)
-			if not categories.has(entry_name.to_upper()):
-				categories.append(entry_name.to_upper())
-		entry_name = dir.get_next()
-	dir.list_dir_end()
+		dir.list_dir_begin()
+		var entry_name = dir.get_next()
+		while entry_name != "":
+			if dir.current_is_dir() and not entry_name.begins_with("."):
+				var raw_upper: String = entry_name.to_upper()
+				var cat_token: String = raw_upper
+				if cat_token.ends_with("S"):
+					cat_token = cat_token.left(cat_token.length() - 1)
+				if not categories.has(cat_token):
+					categories.append(cat_token)
+				if not categories.has(raw_upper):
+					categories.append(raw_upper)
+			entry_name = dir.get_next()
+		dir.list_dir_end()
 
 	return categories
 
@@ -350,22 +351,22 @@ static func _print_summary(report: Dictionary) -> void:
 
 static func _write_log_to_disk(report: Dictionary) -> void:
 	var file = FileAccess.open("user://catalog_audit.log", FileAccess.WRITE)
-	if file:
-		var raw_c = report.get("raw_commodity_count", report.get("commodity_count", 0))
-		var san_c = report.get("sanitized_commodity_count", raw_c)
-		var raw_r = report.get("raw_recipe_count", report.get("recipe_count", 0))
-		var san_r = report.get("sanitized_recipe_count", raw_r)
+	assert(file != null, "FATAL: [CatalogValidator] Failed writing audit log to user://catalog_audit.log")
+	var raw_c = report.get("raw_commodity_count", report.get("commodity_count", 0))
+	var san_c = report.get("sanitized_commodity_count", raw_c)
+	var raw_r = report.get("raw_recipe_count", report.get("recipe_count", 0))
+	var san_r = report.get("sanitized_recipe_count", raw_r)
 
-		file.store_line("CATALOG INTEGRITY AUDIT - " + report.get("timestamp", ""))
-		file.store_line("Clean: " + str(report.get("is_clean", false)))
-		file.store_line("Categories Found: " + str(report.get("discovered_categories", [])))
-		file.store_line("Models Discovered: " + str(report.get("discovered_models", [])))
-		file.store_line("Commodities Surfaced: %d / %d" % [san_c, raw_c])
-		file.store_line("Recipes Surfaced: %d / %d" % [san_r, raw_r])
-		file.store_line("\nISOLATED DEFECTS:")
-		for err in report.get("errors", []):
-			file.store_line("- " + err)
-		file.close()
+	file.store_line("CATALOG INTEGRITY AUDIT - " + report.get("timestamp", ""))
+	file.store_line("Clean: " + str(report.get("is_clean", false)))
+	file.store_line("Categories Found: " + str(report.get("discovered_categories", [])))
+	file.store_line("Models Discovered: " + str(report.get("discovered_models", [])))
+	file.store_line("Commodities Surfaced: %d / %d" % [san_c, raw_c])
+	file.store_line("Recipes Surfaced: %d / %d" % [san_r, raw_r])
+	file.store_line("\nISOLATED DEFECTS:")
+	for err in report.get("errors", []):
+		file.store_line("- " + err)
+	file.close()
 
 # =============================================================================
 # 2. N-TIER HIERARCHY PROPERTY AUDITOR
@@ -373,9 +374,12 @@ static func _write_log_to_disk(report: Dictionary) -> void:
 
 ## Audits all N-tier structures and traces property settings to their defining files
 static func audit_hierarchy_properties(
-	root_dir: String = COMMODITIES_ROOT, 
+	root_dir: String = COMMODITIES_ROOT,
 	write_to_disk: bool = true
 ) -> Dictionary:
+	assert(DirAccess.dir_exists_absolute(root_dir),
+		"FATAL: [CatalogValidator] Hierarchy audit root directory missing: %s" % root_dir)
+
 	var report: Dictionary = {
 		"timestamp": Time.get_datetime_string_from_system(),
 		"root_dir": root_dir,
@@ -384,11 +388,6 @@ static func audit_hierarchy_properties(
 		"property_distribution": {},
 		"directory_tree": {}
 	}
-	
-	if not DirAccess.dir_exists_absolute(root_dir):
-		SystemLogger.log_warn("[CATALOG VALIDATOR] Directory not found for audit: %s" % root_dir)
-		push_warning("[CATALOG VALIDATOR] Directory not found for audit: %s" % root_dir)
-		return report
 
 	_audit_node_recursive(root_dir, [], report["directory_tree"], report)
 	report["unique_properties_discovered"].sort()
@@ -401,14 +400,13 @@ static func audit_hierarchy_properties(
 	return report
 
 static func _audit_node_recursive(
-	current_path: String, 
-	parent_inherited_keys: Array, 
-	out_tree_node: Dictionary, 
+	current_path: String,
+	parent_inherited_keys: Array,
+	out_tree_node: Dictionary,
 	report: Dictionary
 ) -> void:
 	var dir = DirAccess.open(current_path)
-	if not dir:
-		return
+	assert(dir != null, "FATAL: [CatalogValidator] Failed opening directory during hierarchy audit: %s" % current_path)
 
 	var folder_name: String = current_path.get_file()
 	if folder_name == "":
@@ -428,31 +426,30 @@ static func _audit_node_recursive(
 	while file_name != "":
 		var full_file_path = current_path.path_join(file_name)
 		if not dir.current_is_dir() and file_name.ends_with(".json"):
-			var content = _read_json_file(full_file_path)
-			if content is Dictionary:
-				report["total_files_scanned"] += 1
-				var file_defined_keys = _extract_flattened_keys(content)
-				
-				# Identify which properties override ancestral settings
-				var overrides = []
-				for k in file_defined_keys:
-					if parent_inherited_keys.has(k):
-						overrides.append(k)
-					if not local_keys.has(k):
-						local_keys.append(k)
-					if not cumulative_keys.has(k):
-						cumulative_keys.append(k)
-					if not report["unique_properties_discovered"].has(k):
-						report["unique_properties_discovered"].append(k)
-						
-					if not report["property_distribution"].has(k):
-						report["property_distribution"][k] = []
-					report["property_distribution"][k].append(full_file_path)
+			var content: Dictionary = _read_json_file(full_file_path)
+			report["total_files_scanned"] += 1
+			var file_defined_keys = _extract_flattened_keys(content)
 
-				out_tree_node["files"][file_name] = {
-					"keys": file_defined_keys,
-					"overrides": overrides
-				}
+			# Identify which properties override ancestral settings
+			var overrides = []
+			for k in file_defined_keys:
+				if parent_inherited_keys.has(k):
+					overrides.append(k)
+				if not local_keys.has(k):
+					local_keys.append(k)
+				if not cumulative_keys.has(k):
+					cumulative_keys.append(k)
+				if not report["unique_properties_discovered"].has(k):
+					report["unique_properties_discovered"].append(k)
+
+				if not report["property_distribution"].has(k):
+					report["property_distribution"][k] = []
+				report["property_distribution"][k].append(full_file_path)
+
+			out_tree_node["files"][file_name] = {
+				"keys": file_defined_keys,
+				"overrides": overrides
+			}
 		file_name = dir.get_next()
 	dir.list_dir_end()
 
@@ -478,14 +475,8 @@ static func _extract_flattened_keys(data: Dictionary, prefix: String = "") -> Ar
 			keys.append_array(_extract_flattened_keys(data[k], full_key))
 	return keys
 
-static func _read_json_file(file_path: String) -> Variant:
-	var file = FileAccess.open(file_path, FileAccess.READ)
-	if not file:
-		return null
-	var json = JSON.new()
-	if json.parse(file.get_as_text()) == OK:
-		return json.data
-	return null
+static func _read_json_file(file_path: String) -> Dictionary:
+	return MANIFEST_MGR.load_json_file(file_path)
 
 static func _print_hierarchy_property_summary(report: Dictionary) -> void:
 	SystemLogger.log_info("\n=======================================================")
@@ -527,8 +518,7 @@ static func _print_tree_node_console(node: Dictionary, depth: int) -> void:
 
 static func _write_hierarchy_log_to_disk(report: Dictionary) -> void:
 	var file = FileAccess.open("user://n_tier_hierarchy_audit.log", FileAccess.WRITE)
-	if not file:
-		return
+	assert(file != null, "FATAL: [CatalogValidator] Failed writing hierarchy log to user://n_tier_hierarchy_audit.log")
 
 	file.store_line("N-TIER HIERARCHY AUDIT REPORT - " + report["timestamp"])
 	file.store_line("Root: " + report["root_dir"])
@@ -552,14 +542,14 @@ static func _write_hierarchy_log_to_disk(report: Dictionary) -> void:
 
 ## Cross-references defined catalog properties against actual codebase usage
 static func audit_property_usage(
-	catalogs_root: String = COMMODITIES_ROOT, 
-	code_scan_roots: Array = ["res://systems/", "res://scenes/", "res://data_modules/"], 
+	catalogs_root: String = COMMODITIES_ROOT,
+	code_scan_roots: Array = ["res://systems/", "res://scenes/", "res://data_modules/"],
 	write_to_disk: bool = true
 ) -> Dictionary:
 	# 1. First, discover all properties declared across the catalogs
 	var catalog_audit = audit_hierarchy_properties(catalogs_root, false)
 	var defined_properties: Array = catalog_audit["unique_properties_discovered"]
-	
+
 	var property_tokens: Dictionary = {}
 	for p in defined_properties:
 		var parts = p.split(".")
@@ -583,16 +573,16 @@ static func audit_property_usage(
 	# 3. Search codebase for references to each property token
 	for token in property_tokens.keys():
 		var occurrences: Array = []
-		
+
 		var pattern_get = ".get(\"%s\"" % token
 		var pattern_bracket = "[\"%s\"]" % token
 		var pattern_brace = "{%s}" % token
 		var pattern_json_key = "\"%s\":" % token
-		
+
 		for file_path in code_files.keys():
 			if file_path.begins_with(catalogs_root):
 				continue
-				
+
 			var lines: PackedStringArray = code_files[file_path]
 			for i in range(lines.size()):
 				var line_text = lines[i]
@@ -602,7 +592,7 @@ static func audit_property_usage(
 						"line": i + 1,
 						"snippet": line_text.strip_edges()
 					})
-					
+
 		if not occurrences.is_empty():
 			usage_report["referenced_properties"][token] = {
 				"full_property_path": property_tokens[token],
@@ -624,16 +614,16 @@ static func audit_property_usage(
 
 ## Discovers and reads all source text files across N-tiers using FileSystemCrawler
 static func _gather_source_files(path: String, out_files: Dictionary) -> void:
-	if not DirAccess.dir_exists_absolute(path):
-		return
+	assert(DirAccess.dir_exists_absolute(path),
+		"FATAL: [CatalogValidator] Code scan directory missing: %s" % path)
 
 	var all_files: Array[String] = FileSystemCrawlerScript.find_files_recursive(path, "", "")
 	for full_path in all_files:
 		if full_path.ends_with(".gd") or full_path.ends_with(".tscn") or full_path.ends_with(".json"):
 			var file = FileAccess.open(full_path, FileAccess.READ)
-			if file:
-				out_files[full_path] = file.get_as_text().split("\n")
-				file.close()
+			assert(file != null, "FATAL: [CatalogValidator] Failed opening source file: %s" % full_path)
+			out_files[full_path] = file.get_as_text().split("\n")
+			file.close()
 
 static func _print_usage_audit_summary(report: Dictionary) -> void:
 	SystemLogger.log_info("\n=======================================================")
@@ -643,7 +633,7 @@ static func _print_usage_audit_summary(report: Dictionary) -> void:
 	SystemLogger.log_info("  Total Properties Defined:   ", report["total_defined_properties"])
 	SystemLogger.log_info("  Actively Consumed:          ", report["referenced_properties"].size())
 	SystemLogger.log_info("  Orphaned / Unused:          ", report["orphaned_properties"].size())
-	
+
 	if not report["referenced_properties"].is_empty():
 		SystemLogger.log_info("\n  [ACTIVE CONSUMPTION TRACE]")
 		for token in report["referenced_properties"].keys():
@@ -656,19 +646,18 @@ static func _print_usage_audit_summary(report: Dictionary) -> void:
 		SystemLogger.log_info("\n  ⚠️  [ORPHANED / UNUSED PROPERTIES (Never read in code or UI)]:")
 		for orphan in report["orphaned_properties"]:
 			SystemLogger.log_info("    ❌ %-25s Defined in: %s" % [orphan["token"], orphan["defined_in"]])
-			
+
 	SystemLogger.log_info("=======================================================\n")
 
 static func _write_usage_log_to_disk(report: Dictionary) -> void:
 	var file = FileAccess.open("user://catalog_property_usage.log", FileAccess.WRITE)
-	if not file:
-		return
+	assert(file != null, "FATAL: [CatalogValidator] Failed writing property usage log to user://catalog_property_usage.log")
 
 	file.store_line("CATALOG PROPERTY USAGE AUDIT - " + report["timestamp"])
 	file.store_line("Files Scanned: " + str(report["total_source_files_scanned"]))
 	file.store_line("Referenced: " + str(report["referenced_properties"].size()))
 	file.store_line("Orphaned: " + str(report["orphaned_properties"].size()))
-	
+
 	file.store_line("\n--- ACTIVE CODE REFERENCES ---")
 	for token in report["referenced_properties"].keys():
 		var info = report["referenced_properties"][token]
@@ -699,22 +688,36 @@ static func validate_society_manifests() -> Dictionary:
 		"labels_scanned": 0
 	}
 
-	# 1. Harvest Core System Labels (db_labels_en_gb.json)
+	# 1. Harvest Core + Active Flavour System Labels via active module chain
 	var labels_dict: Dictionary = {} # domain -> Set of codes
-	var db_labels_path := "res://data_modules/core/localization/db_labels_en_gb.json"
-	if FileAccess.file_exists(db_labels_path):
-		var raw_labels = MANIFEST_MGR.load_json_file(db_labels_path)
+	if not MANIFEST_MGR.has_module("db_labels"):
+		report["errors"].append("Scenario manifest missing 'db_labels' module declaration!")
+		report["is_clean"] = false
+		return report
+
+	var db_labels_path: String = MANIFEST_MGR.get_module_path("db_labels").strip_edges()
+	var labels_filename: String = db_labels_path.get_file()
+	var label_files: Array[String] = MANIFEST_MGR.resolve_layered_paths("localization".path_join(labels_filename))
+	if not label_files.has(db_labels_path):
+		label_files.push_front(db_labels_path)
+
+	assert(not label_files.is_empty(),
+		"FATAL: [CatalogValidator] No db_labels files resolved across active module chain.")
+
+	for lbl_path in label_files:
+		assert(FileAccess.file_exists(lbl_path),
+			"FATAL: [CatalogValidator] Missing labels file at: %s" % lbl_path)
+		var raw_labels = MANIFEST_MGR.load_json_file(lbl_path)
 		for entry in raw_labels.get("labels", []):
 			var d: String = str(entry.get("domain", "")).to_upper()
 			var c: String = str(entry.get("code", "")).to_upper()
+			if d.is_empty() or c.is_empty():
+				continue
 			if not labels_dict.has(d):
 				labels_dict[d] = {}
-			labels_dict[d][c] = true
-			report["labels_scanned"] += 1
-	else:
-		report["errors"].append("Missing core labels baseline at: %s" % db_labels_path)
-		report["is_clean"] = false
-		return report
+			if not labels_dict[d].has(c):
+				labels_dict[d][c] = true
+				report["labels_scanned"] += 1
 
 	var has_label := func(domain: String, code: String) -> bool:
 		return labels_dict.has(domain.to_upper()) and labels_dict[domain.to_upper()].has(code.to_upper())
@@ -728,7 +731,7 @@ static func validate_society_manifests() -> Dictionary:
 
 		for job_code in job_defs.keys():
 			var job: Dictionary = job_defs[job_code]
-			
+
 			if not has_label.call("ROLE_TITLE", job_code):
 				report["errors"].append("job_definitions role '%s' is missing from db_labels under 'ROLE_TITLE'!" % job_code)
 				report["is_clean"] = false
@@ -738,7 +741,7 @@ static func validate_society_manifests() -> Dictionary:
 				report["errors"].append("job_definitions role '%s' references unknown CONTRACT_CLASS '%s'!" % [job_code, c_cls])
 				report["is_clean"] = false
 
-			var edu: String = str(job.get("education_required", "NO_FORMAL"))
+			var edu: String = str(job.get("education_required", "EDUCATION_LEVEL_1"))
 			if not has_label.call("EDUCATION_LEVEL", edu):
 				report["errors"].append("job_definitions role '%s' references unknown EDUCATION_LEVEL '%s'!" % [job_code, edu])
 				report["is_clean"] = false

@@ -1,7 +1,10 @@
 {
   "SUCCESS": [
     "Arrived at {target_location} via {service_id}. Took the direct road.",
-    "Journey completed to {target_location} for the crew."
+    "Journey completed to {target_location} for the crew.",
+    "Made the trip over to {target_node_id}. All {done}, {boss}.",
+    "Got across to {target_node_id} without any trouble.",
+    "Moved over to {target_node_id} as asked, {boss}."
   ],
   "INSUFFICIENT_RESOURCE": [
     "Turned up at the stop for {target_location}, but short on the fare.",
@@ -9,7 +12,9 @@
   ],
   "INVALID_TARGET": [
     "Can't reach {target_location}: Street address not recognized on the local map.",
-    "No through-road or route connects to that ward."
+    "No through-road or route connects to that ward.",
+    "Couldn't get a clear route to {target_node_id}, {boss}.",
+    "No way through to {target_node_id}—had to turn back."
   ],
   "CAPACITY_EXCEEDED": [
     "Too many of the lads to squeeze in: need to order another cab or take the bus.",
@@ -18,5 +23,13 @@
   "DOWNGRADED": [
     "Couldn't flag a cab for {target_location} as I was short on readies—had to wait for the bus.",
     "Didn't have the fare on me, so had to hoof it all the way to {target_location}. My feet are killing me."
+  ],
+  "ACTOR_FATIGUED": [
+    "Too {tired} to make the trek to {target_node_id}, {boss}.",
+    "Legs are {tired}—couldn't push all the way to {target_node_id}."
+  ],
+  "OUTSIDE_HOURS": [
+    "Got over to {target_node_id}, {boss}, but {shut}—nothing moving there now.",
+    "Left it {night} trying to get to {target_node_id}, {boss}, and {shut} before I got there."
   ]
 }

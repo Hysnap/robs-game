@@ -3,6 +3,7 @@
 extends VBoxContainer
 
 signal action_clicked(action_code: String, payload: Dictionary)
+signal item_selected(target_route: String, filter_key: Variant)
 
 const RETRO_THEME = preload("res://scenes/ui/shell_host/retro_theme.gd")
 
@@ -61,6 +62,116 @@ func build_ui() -> void:
 	_value_labels["operative_header_subtitle"] = sub_operative_header
 	box_operative_header.add_child(HSeparator.new())
 	add_child(box_operative_header)
+
+	# --- Section: employment_and_residence_section ---
+	var sec_employment_and_residence_section := VBoxContainer.new()
+	sec_employment_and_residence_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sec_employment_and_residence_section.add_theme_constant_override("separation", 2)
+	var hdr_employment_and_residence_section := Label.new()
+	hdr_employment_and_residence_section.text = "[ " + tr("UI_HDR_EMPLOYMENT_AND_RESIDENCE").to_upper() + " ]"
+	hdr_employment_and_residence_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr_employment_and_residence_section.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hdr_employment_and_residence_section.add_theme_font_override("font", mono_font)
+	hdr_employment_and_residence_section.add_theme_color_override("font_color", clr_blue)
+	sec_employment_and_residence_section.add_child(hdr_employment_and_residence_section)
+	var sep_employment_and_residence_section := HSeparator.new()
+	sec_employment_and_residence_section.add_child(sep_employment_and_residence_section)
+	add_child(sec_employment_and_residence_section)
+
+	var row_job_row := HBoxContainer.new()
+	row_job_row.name = "job_row"
+	row_job_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lbl_job_row := Label.new()
+	lbl_job_row.text = tr("UI_LBL_OCCUPATION")
+	lbl_job_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_job_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	lbl_job_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row_job_row.add_child(lbl_job_row)
+	var val_job_row := Label.new()
+	val_job_row.name = "job_row_value"
+	val_job_row.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val_job_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	val_job_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	val_job_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_job_row.add_child(val_job_row)
+	_value_labels["job_row"] = val_job_row
+	add_child(row_job_row)
+
+	var row_shift_row := HBoxContainer.new()
+	row_shift_row.name = "shift_row"
+	row_shift_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lbl_shift_row := Label.new()
+	lbl_shift_row.text = tr("UI_LBL_SHIFT")
+	lbl_shift_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_shift_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	lbl_shift_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row_shift_row.add_child(lbl_shift_row)
+	var val_shift_row := Label.new()
+	val_shift_row.name = "shift_row_value"
+	val_shift_row.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val_shift_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	val_shift_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	val_shift_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_shift_row.add_child(val_shift_row)
+	_value_labels["shift_row"] = val_shift_row
+	add_child(row_shift_row)
+
+	var row_home_address_row := HBoxContainer.new()
+	row_home_address_row.name = "home_address_row"
+	row_home_address_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lbl_home_address_row := Label.new()
+	lbl_home_address_row.text = tr("UI_LBL_HOME_ADDRESS")
+	lbl_home_address_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_home_address_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	lbl_home_address_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row_home_address_row.add_child(lbl_home_address_row)
+	var val_home_address_row := Label.new()
+	val_home_address_row.name = "home_address_row_value"
+	val_home_address_row.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val_home_address_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	val_home_address_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	val_home_address_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_home_address_row.add_child(val_home_address_row)
+	_value_labels["home_address_row"] = val_home_address_row
+	add_child(row_home_address_row)
+
+	var row_local_pub_row := HBoxContainer.new()
+	row_local_pub_row.name = "local_pub_row"
+	row_local_pub_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lbl_local_pub_row := Label.new()
+	lbl_local_pub_row.text = tr("UI_LBL_LOCAL_PUB")
+	lbl_local_pub_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_local_pub_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	lbl_local_pub_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row_local_pub_row.add_child(lbl_local_pub_row)
+	var val_local_pub_row := Label.new()
+	val_local_pub_row.name = "local_pub_row_value"
+	val_local_pub_row.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val_local_pub_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	val_local_pub_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	val_local_pub_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_local_pub_row.add_child(val_local_pub_row)
+	_value_labels["local_pub_row"] = val_local_pub_row
+	add_child(row_local_pub_row)
+
+	var row_church_row := HBoxContainer.new()
+	row_church_row.name = "church_row"
+	row_church_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lbl_church_row := Label.new()
+	lbl_church_row.text = tr("UI_LBL_CHURCH")
+	lbl_church_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_church_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	lbl_church_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row_church_row.add_child(lbl_church_row)
+	var val_church_row := Label.new()
+	val_church_row.name = "church_row_value"
+	val_church_row.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val_church_row.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
+	val_church_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	val_church_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_church_row.add_child(val_church_row)
+	_value_labels["church_row"] = val_church_row
+	add_child(row_church_row)
 
 	# --- Section: status_section ---
 	var sec_status_section := VBoxContainer.new()
@@ -194,6 +305,28 @@ func build_ui() -> void:
 	_value_labels["inventory_list"] = list_inventory_list
 	add_child(list_inventory_list)
 
+	# --- Section: family_bible_section ---
+	var sec_family_bible_section := VBoxContainer.new()
+	sec_family_bible_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sec_family_bible_section.add_theme_constant_override("separation", 2)
+	var hdr_family_bible_section := Label.new()
+	hdr_family_bible_section.text = "[ " + tr("UI_HDR_FAMILY_BIBLE").to_upper() + " ]"
+	hdr_family_bible_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr_family_bible_section.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hdr_family_bible_section.add_theme_font_override("font", mono_font)
+	hdr_family_bible_section.add_theme_color_override("font_color", clr_blue)
+	sec_family_bible_section.add_child(hdr_family_bible_section)
+	var sep_family_bible_section := HSeparator.new()
+	sec_family_bible_section.add_child(sep_family_bible_section)
+	add_child(sec_family_bible_section)
+
+	var civic_box_family_bible_links := VBoxContainer.new()
+	civic_box_family_bible_links.name = "family_bible_links"
+	civic_box_family_bible_links.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	civic_box_family_bible_links.add_theme_constant_override("separation", 2)
+	_value_labels["family_bible_links"] = civic_box_family_bible_links
+	add_child(civic_box_family_bible_links)
+
 	# --- Inscriptions Container: operative_notes_section ---
 	var hdr_operative_notes_section := Label.new()
 	hdr_operative_notes_section.text = "[ " + tr("UI_SEC_FIELD_OBSERVATIONS").to_upper() + " ]"
@@ -243,6 +376,36 @@ func bind_data(data: Dictionary) -> void:
 			_value_labels["operative_header_subtitle"].text = str(data["role_title"]).to_upper()
 		else:
 			_value_labels["operative_header_subtitle"].text = ""
+	if _value_labels.has("job_row"):
+		var ctrl = _value_labels["job_row"]
+		if not data.has("job_display") or data["job_display"] == null:
+			ctrl.text = tr("UI_INTEL_MASKED_BLANK")
+		else:
+			ctrl.text = str(data["job_display"]) + ""
+	if _value_labels.has("shift_row"):
+		var ctrl = _value_labels["shift_row"]
+		if not data.has("shift_display") or data["shift_display"] == null:
+			ctrl.text = tr("UI_INTEL_MASKED_BLANK")
+		else:
+			ctrl.text = str(data["shift_display"]) + ""
+	if _value_labels.has("home_address_row"):
+		var ctrl = _value_labels["home_address_row"]
+		if not data.has("home_address_display") or data["home_address_display"] == null:
+			ctrl.text = tr("UI_INTEL_MASKED_BLANK")
+		else:
+			ctrl.text = str(data["home_address_display"]) + ""
+	if _value_labels.has("local_pub_row"):
+		var ctrl = _value_labels["local_pub_row"]
+		if not data.has("local_pub_display") or data["local_pub_display"] == null:
+			ctrl.text = tr("UI_INTEL_MASKED_BLANK")
+		else:
+			ctrl.text = str(data["local_pub_display"]) + ""
+	if _value_labels.has("church_row"):
+		var ctrl = _value_labels["church_row"]
+		if not data.has("church_display") or data["church_display"] == null:
+			ctrl.text = tr("UI_INTEL_MASKED_BLANK")
+		else:
+			ctrl.text = str(data["church_display"]) + ""
 	if _value_labels.has("current_location_row"):
 		var ctrl = _value_labels["current_location_row"]
 		if not data.has("current_location_name") or data["current_location_name"] == null:
@@ -281,6 +444,37 @@ func bind_data(data: Dictionary) -> void:
 				var items: Array = data["inventory_lines"]
 				for item in items:
 					ctrl.add_item(str(item))
+	if _value_labels.has("family_bible_links"):
+		var ctrl = _value_labels["family_bible_links"]
+		if ctrl is Container:
+			for c in ctrl.get_children():
+				c.free()
+			var clr_m: Color = RETRO_THEME.get_ink_color("muted")
+			var clr_b: Color = RETRO_THEME.get_ink_color("body")
+			var mono_f: Font = RETRO_THEME.get_monospace_font()
+			var items: Array = data.get("family_bible_links", [])
+			if items.is_empty():
+				pass
+			else:
+				for item in items:
+					assert(item is Dictionary, "[UI CONTRACT ERROR] Expected Dictionary in list payload for: family_bible_links")
+					assert(item.has("resident_id"), "[UI CONTRACT ERROR] Missing required key 'resident_id' in item: " + str(item))
+					var key_val = item["resident_id"]
+					var main_txt: String = str(item.get("label", "Unnamed"))
+					var sub_txt: String = str(item.get("summary_line", ""))
+					var display_txt: String = "• " + main_txt
+					if not sub_txt.is_empty():
+						display_txt += " (" + sub_txt + ")"
+					var btn := Button.new()
+					btn.text = display_txt
+					btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+					btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					btn.add_theme_font_override("font", mono_f)
+					btn.add_theme_font_size_override("font_size", 11)
+					btn.add_theme_color_override("font_color", clr_b)
+					btn.pressed.connect(func(): item_selected.emit("OPEN_FAMILY_BIBLE", key_val))
+					ctrl.add_child(btn)
 	if data.has("inscriptions") and data["inscriptions"] is Array:
 		var insc_box = _value_labels.get("__inscriptions__", _value_labels.get("observations_box"))
 		if insc_box is Container:

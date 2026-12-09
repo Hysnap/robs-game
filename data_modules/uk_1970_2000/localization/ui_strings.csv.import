@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dmi0oikeyraui"
+
+[deps]
+
+files=["res://data_modules/uk_1970_2000/localization/ui_strings.en.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.en_GB.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.en_US.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.de_DE.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.fr_FR.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.es_ES.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.es_US.translation"]
+
+source_file="res://data_modules/uk_1970_2000/localization/ui_strings.csv"
+dest_files=["res://data_modules/uk_1970_2000/localization/ui_strings.en.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.en_GB.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.en_US.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.de_DE.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.fr_FR.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.es_ES.translation", "res://data_modules/uk_1970_2000/localization/ui_strings.es_US.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

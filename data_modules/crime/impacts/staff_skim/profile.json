@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "version": "1.4.0",
+    "flavour_overlay": "crime",
+    "scope": "IMPACT_METRIC_PROFILE",
+    "description": "Staff willingness to skim from their employer during eligible actions."
+  },
+  "metric_id": "STAFF_SKIM",
+  "metric_class": "SEVERITY_IMPACT",
+  "label_token": "UI_METRIC_STAFF_SKIM",
+  "target_scope": "RESIDENT",
+  "routing_mode": "RESIDENT",
+  "state_container": "residents",
+  "state_field": "skim_willingness",
+  "format": "PERCENT",
+  "decimals": 1,
+  "min_value": 0.0,
+  "max_value": 100.0,
+  "suffix": "%",
+  "telemetry_source": {
+    "type": "WORLD_STATE",
+    "state_path": "residents.{id}.skim_willingness"
+  },
+  "tuning": {
+    "minimum_floor": 0.0,
+    "maximum_ceiling": 100.0
+  },
+  "skim_config": {
+    "willingness": {
+      "loyalty_field": "loyalty",
+      "state_field": "skim_willingness",
+      "scale": 100.0
+    },
+    "calculation": {
+      "threshold_loyalty": 0.6,
+      "maximum_fraction": 0.25,
+      "curve_scale": 9.0
+    }
+  },
+  "perception": {
+    "bucket_channel": {
+      "id": "skim_bucket",
+      "source_field": "skim_willingness",
+      "target_field": "skim_bucket_token",
+      "mode": "N_BUCKET",
+      "fuzz_jitter_min": -0.02,
+      "fuzz_jitter_max": 0.02,
+      "home_modifier": 0.01,
+      "error_floor": 0.005,
+      "fallback_token": "UI_INTEL_MASKED_BLANK",
+      "buckets": [
+        { "max": 25, "token": "UI_SKIM_WILLINGNESS_LOW" },
+        { "max": 50, "token": "UI_SKIM_WILLINGNESS_MODERATE" },
+        { "max": 75, "token": "UI_SKIM_WILLINGNESS_HIGH" },
+        { "token": "UI_SKIM_WILLINGNESS_VERY_HIGH" }
+      ]
+    }
+  }
+}

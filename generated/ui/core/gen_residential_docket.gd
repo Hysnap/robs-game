@@ -3,6 +3,7 @@
 extends VBoxContainer
 
 signal action_clicked(action_code: String, payload: Dictionary)
+signal item_selected(target_route: String, filter_key: Variant)
 
 const RETRO_THEME = preload("res://scenes/ui/shell_host/retro_theme.gd")
 
@@ -144,13 +145,12 @@ func build_ui() -> void:
 	sec_residents_roster.add_child(sep_residents_roster)
 	add_child(sec_residents_roster)
 
-	var list_occupants_list := ItemList.new()
-	list_occupants_list.name = "occupants_list"
-	list_occupants_list.custom_minimum_size = Vector2(0, 120)
-	list_occupants_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_occupants_list.add_theme_color_override("font_color", RETRO_THEME.get_ink_color("body"))
-	_value_labels["occupants_list"] = list_occupants_list
-	add_child(list_occupants_list)
+	var civic_box_occupants_list := VBoxContainer.new()
+	civic_box_occupants_list.name = "occupants_list"
+	civic_box_occupants_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	civic_box_occupants_list.add_theme_constant_override("separation", 2)
+	_value_labels["occupants_list"] = civic_box_occupants_list
+	add_child(civic_box_occupants_list)
 
 func bind_data(data: Dictionary) -> void:
 	if _value_labels.has("tenancy_header_title"):
@@ -183,9 +183,32 @@ func bind_data(data: Dictionary) -> void:
 			ctrl.text = str(data["local_pub_name"]) + ""
 	if _value_labels.has("occupants_list"):
 		var ctrl = _value_labels["occupants_list"]
-		if ctrl is ItemList:
-			ctrl.clear()
-			if data.has("residents_summary") and data["residents_summary"] is Array:
-				var items: Array = data["residents_summary"]
+		if ctrl is Container:
+			for c in ctrl.get_children():
+				c.free()
+			var clr_m: Color = RETRO_THEME.get_ink_color("muted")
+			var clr_b: Color = RETRO_THEME.get_ink_color("body")
+			var mono_f: Font = RETRO_THEME.get_monospace_font()
+			var items: Array = data.get("residents_links", [])
+			if items.is_empty():
+				pass
+			else:
 				for item in items:
-					ctrl.add_item(str(item))
+					assert(item is Dictionary, "[UI CONTRACT ERROR] Expected Dictionary in list payload for: residents_links")
+					assert(item.has("resident_id"), "[UI CONTRACT ERROR] Missing required key 'resident_id' in item: " + str(item))
+					var key_val = item["resident_id"]
+					var main_txt: String = str(item.get("name", "Unnamed"))
+					var sub_txt: String = str(item.get("summary_line", ""))
+					var display_txt: String = "• " + main_txt
+					if not sub_txt.is_empty():
+						display_txt += " (" + sub_txt + ")"
+					var btn := Button.new()
+					btn.text = display_txt
+					btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+					btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					btn.add_theme_font_override("font", mono_f)
+					btn.add_theme_font_size_override("font_size", 11)
+					btn.add_theme_color_override("font_color", clr_b)
+					btn.pressed.connect(func(): item_selected.emit("OPEN_FAMILY_BIBLE", key_val))
+					ctrl.add_child(btn)

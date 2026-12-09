@@ -1,0 +1,17 @@
+{
+  "id": "cockney",
+  "name": "Cockney",
+  "replacements": {
+    "boss": ["guv", "boss", "mate"],
+    "wedge": ["readies", "spondulicks", "brass", "cash"],
+    "done": ["sorted", "dusted", "wrapped up", "done"],
+    "shut": ["bolted", "shut up shop", "closed"],
+    "tired": ["knackered", "whacked", "shattered"],
+    "waiting": ["hangin' about", "waitin' on the knocker", "waiting"],
+    "night": ["after dark", "late", "night"]
+  },
+  "affixes": {
+    "openers": ["Right then,", "Listen,", "Look,"],
+    "closers": ["straight up.", "no messing.", "all proper."]
+  }
+}

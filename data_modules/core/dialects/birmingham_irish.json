@@ -1,0 +1,55 @@
+{
+  "id": "birmingham_irish",
+  "name": "Birmingham Irish (18th-Century UK)",
+  "replacements": {
+    "boss": [
+      "gaffer",
+      "master",
+      "mate"
+    ],
+    "wedge": [
+      "brass",
+      "coin",
+      "silver",
+      "money"
+    ],
+    "done": [
+      "sorted",
+      "settled",
+      "squared away",
+      "done"
+    ],
+    "shut": [
+      "shut up",
+      "barred up",
+      "closed for the night"
+    ],
+    "tired": [
+      "knackered",
+      "wore out",
+      "dog-tired"
+    ],
+    "waiting": [
+      "hanging about",
+      "biding my time",
+      "waiting"
+    ],
+    "night": [
+      "after dark",
+      "nightfall",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Sure now,",
+      "Now then,",
+      "Faith,"
+    ],
+    "closers": [
+      "no bother at all.",
+      "just like you said.",
+      "proper job."
+    ]
+  }
+}

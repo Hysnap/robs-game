@@ -340,7 +340,7 @@
       "SIKH": { "days_of_week": [7], "start_hour": 10.0, "end_hour": 12.5 },
       "HINDU": { "days_of_week": [7], "start_hour": 10.0, "end_hour": 12.0 },
       "BUDDHIST": { "days_of_week": [7], "start_hour": 10.0, "end_hour": 11.5 },
-      "BUDDIST": { "days_of_week": [7], "start_hour": 10.0, "end_hour": 11.5 },
+      "BUDDHIST": { "days_of_week": [7], "start_hour": 10.0, "end_hour": 11.5 },
       "RASTAFARI": {
         "days_of_week": [6],
         "start_hour": 14.0,

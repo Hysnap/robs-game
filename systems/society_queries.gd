@@ -732,6 +732,7 @@ static func find_kinship_crew_candidates(district_id: String, min_age: int = 18,
 	return DBManager.query_rows(sql)
 
 ## Returns core profile, OCEAN traits, individual anchors, and primary livelihood for an operative
+## Returns core profile, OCEAN traits, individual anchors, primary livelihood, shift, and peer affinity
 static func get_resident_profile(resident_id: int, current_sim_day: int = 0) -> Dictionary:
 	var effective_day: int = current_sim_day if current_sim_day > 0 else CalendarHelperScript.get_current_sim_day()
 	var sql := """
@@ -739,30 +740,140 @@ static func get_resident_profile(resident_id: int, current_sim_day: int = 0) -> 
 			r.resident_id,
 			r.household_id,
 			h.establishment_id,
+			h.establishment_id AS home_establishment_id,
+			e.name AS home_address,
+			e.unit_door_number AS home_door_number,
 			e.district_id,
+			d.display_name AS home_district_name,
 			r.first_name || ' ' || r.current_surname AS full_name,
 			CAST((%d - r.dob) / 365.25 AS INTEGER) AS age,
 			r.gender_id,
+			l_gen.code AS gender_code,
+			l_gen.title AS gender_title,
+			l_edu.title AS education,
 			r.church_id,
+			e_church.name AS church_name,
 			r.local_pub_id,
+			e_pub.name AS local_pub_name,
 			r.openness,
 			r.conscientiousness,
 			r.extraversion,
 			r.agreeableness,
 			r.neuroticism,
 			c.role_title_id,
+			l_role.code AS role_code,
+			l_role.title AS occupation,
+			l_role.title AS role_title,
 			c.contract_class_id,
+			l_class.code AS contract_class_code,
+			l_class.title AS contract_class,
+			c.contract_type_id,
+			l_type.code AS contract_type_code,
+			l_type.title AS contract_type,
+			c.schedule_window_id,
+			l_sched.code AS schedule_window_code,
+			l_sched.title AS schedule_window,
+			c.weekly_hours,
+			c.compensation_rate,
 			c.employer_org_id,
-			c.employer_establishment_id
+			c.employer_establishment_id,
+			COALESCE(e_work.name, o_emp.display_name, '') AS employer_name,
+			COALESCE(e_work.name, '') AS workplace_address,
+			(SELECT AVG(sr.affinity_score)
+			 FROM social_relationships sr
+			 WHERE sr.to_resident_id = r.resident_id
+			   AND sr.valid_to IS NULL) AS avg_affinity
 		FROM residents r
 		JOIN households h ON r.household_id = h.household_id
 		JOIN establishments e ON h.establishment_id = e.establishment_id
+		JOIN districts d ON e.district_id = d.district_id
+		LEFT JOIN system_labels l_gen ON r.gender_id = l_gen.label_id
+		LEFT JOIN system_labels l_edu ON r.education_level_id = l_edu.label_id
+		LEFT JOIN establishments e_church ON r.church_id = e_church.establishment_id
+		LEFT JOIN establishments e_pub ON r.local_pub_id = e_pub.establishment_id
 		LEFT JOIN livelihood_contracts c ON r.resident_id = c.resident_id AND c.valid_to IS NULL
-		WHERE r.resident_id = %d;
+		LEFT JOIN system_labels l_role ON c.role_title_id = l_role.label_id
+		LEFT JOIN system_labels l_class ON c.contract_class_id = l_class.label_id
+		LEFT JOIN system_labels l_type ON c.contract_type_id = l_type.label_id
+		LEFT JOIN system_labels l_sched ON c.schedule_window_id = l_sched.label_id
+		LEFT JOIN establishments e_work ON c.employer_establishment_id = e_work.establishment_id
+		LEFT JOIN organizations o_emp ON c.employer_org_id = o_emp.org_id
+		WHERE r.resident_id = %d
+		ORDER BY
+			CASE
+				WHEN l_type.code = 'SECONDARY' OR c.employer_org_id = 'ORG:CREW_ENTERPRISE' THEN 1
+				ELSE 0
+			END ASC,
+			c.contract_id ASC
+		LIMIT 1;
 	""" % [effective_day, resident_id]
 	
 	var rows: Array = DBManager.query_rows(sql)
 	return rows[0] if not rows.is_empty() else {}
+
+## Returns active persisted OCEAN personality trait flags for a resident (explicitly scoped to PERSONALITY_TRAIT)
+static func get_resident_personality_traits(resident_id: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if resident_id <= 0:
+		return result
+
+	var rows: Array = DBManager.query_rows("""
+		SELECT
+			rbt.resident_id,
+			l.domain AS label_domain,
+			l.code AS trait_code,
+			rbt.severity,
+			rbt.is_diagnosed
+		FROM resident_behavioral_tags rbt
+		JOIN system_labels l ON rbt.tag_label_id = l.label_id
+		WHERE rbt.resident_id = %d
+		  AND rbt.valid_to IS NULL
+		  AND l.domain = 'PERSONALITY_TRAIT'
+		ORDER BY rbt.severity DESC, l.code ASC;
+	""" % resident_id)
+
+	for row in rows:
+		if row is Dictionary:
+			result.append(row)
+	return result
+
+## Batch-returns active persisted OCEAN personality trait flags keyed by resident_id (explicitly scoped to PERSONALITY_TRAIT)
+static func get_residents_personality_traits_batch(resident_ids: Array) -> Dictionary:
+	var grouped: Dictionary = {}
+	var id_strings: Array[String] = []
+	var seen: Dictionary = {}
+
+	for raw_id in resident_ids:
+		var r_id: int = int(raw_id)
+		if r_id > 0 and not seen.has(r_id):
+			seen[r_id] = true
+			id_strings.append(str(r_id))
+			grouped[r_id] = []
+
+	if id_strings.is_empty():
+		return grouped
+
+	var rows: Array = DBManager.query_rows("""
+		SELECT
+			rbt.resident_id,
+			l.domain AS label_domain,
+			l.code AS trait_code,
+			rbt.severity,
+			rbt.is_diagnosed
+		FROM resident_behavioral_tags rbt
+		JOIN system_labels l ON rbt.tag_label_id = l.label_id
+		WHERE rbt.resident_id IN (%s)
+		  AND rbt.valid_to IS NULL
+		  AND l.domain = 'PERSONALITY_TRAIT'
+		ORDER BY rbt.resident_id ASC, rbt.severity DESC, l.code ASC;
+	""" % ", ".join(id_strings))
+
+	for row in rows:
+		if row is Dictionary:
+			var r_id: int = int(row.get("resident_id", 0))
+			if grouped.has(r_id):
+				grouped[r_id].append(row)
+	return grouped
 
 ## Binds secondary crew enterprise contracts and activates agent flags in batch
 static func bind_crew_contracts_and_activate(bindings: Array) -> bool:
@@ -1279,20 +1390,31 @@ static func get_commercial_establishments_within_radius(
 		return results
 
 	var districts_map: Dictionary = world_state.get("districts", {})
-	if not districts_map.has(center_district_id):
-		return results
-
-	var center_pos: Vector2 = _resolve_district_anchor_meters(districts_map[center_district_id])
-	var escaped_districts: Array[String] = []
+	var anchor_by_district: Dictionary = {}
 
 	for d_id_raw in districts_map.keys():
 		var d_id := str(d_id_raw)
 		var d_rec = districts_map[d_id_raw]
-		if not (d_rec is Dictionary):
-			continue
-		var d_pos: Vector2 = _resolve_district_anchor_meters(d_rec)
+		if d_rec is Dictionary and (d_rec.has("spatial_anchor") or d_rec.has("grid_coords")):
+			anchor_by_district[d_id] = _resolve_district_anchor_meters(d_rec)
+
+	if not anchor_by_district.has(center_district_id) and DBManager.is_database_open():
+		var db_dists: Array = DBManager.query_rows("SELECT district_id, grid_x, grid_z FROM districts;")
+		for row in db_dists:
+			var did := str(row.get("district_id", ""))
+			if not did.is_empty() and not anchor_by_district.has(did):
+				anchor_by_district[did] = Vector2(float(row.get("grid_x", 0)) * 200.0, float(row.get("grid_z", 0)) * 200.0)
+
+	if not anchor_by_district.has(center_district_id):
+		return results
+
+	var center_pos: Vector2 = anchor_by_district[center_district_id]
+	var escaped_districts: Array[String] = []
+
+	for d_id in anchor_by_district.keys():
+		var d_pos: Vector2 = anchor_by_district[d_id]
 		if center_pos.distance_to(d_pos) <= radius_m:
-			escaped_districts.append("'%s'" % d_id.replace("'", "''"))
+			escaped_districts.append("'%s'" % str(d_id).replace("'", "''"))
 
 	if escaped_districts.is_empty():
 		return results

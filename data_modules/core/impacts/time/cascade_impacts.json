@@ -1,0 +1,76 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "scope": "CASCADE_IMPACTS",
+    "metric_id": "OPERATIONAL_TIME",
+    "description": "Pre-action turn cascade rules governing OCEAN time friction/resilience and over-commitment fallout when committed 15-minute lots exceed daily available capacity."
+  },
+  "cascades": [
+    {
+      "id": "TIME_OCEAN_CONSCIENTIOUS_EFFICIENCY",
+      "scope": "RESIDENT",
+      "metric_gate": {
+        "field": "shift_time_spent",
+        "operator": ">",
+        "value": 0.0
+      },
+      "conditions": [
+        {
+          "metric": "conscientiousness",
+          "operator": ">=",
+          "value": 0.7
+        }
+      ],
+      "target_metric": "OPERATIONAL_TIME",
+      "target_scope": "OPERATIONAL_TIME",
+      "delta": -2.0,
+      "scale_by_horizon": false
+    },
+    {
+      "id": "TIME_OCEAN_NEUROTIC_FRICTION",
+      "scope": "RESIDENT",
+      "metric_gate": {
+        "field": "shift_time_spent",
+        "operator": ">",
+        "value": 0.0
+      },
+      "conditions": [
+        {
+          "metric": "neuroticism",
+          "operator": ">=",
+          "value": 0.7
+        }
+      ],
+      "target_metric": "OPERATIONAL_TIME",
+      "target_scope": "OPERATIONAL_TIME",
+      "delta": 2.0,
+      "scale_by_horizon": false
+    },
+    {
+      "id": "TIME_OVERCOMMITTED_FATIGUE_FALLOUT",
+      "scope": "RESIDENT",
+      "metric_gate": {
+        "field": "shift_time_spent",
+        "operator": ">",
+        "value_field": "available_lots_today"
+      },
+      "target_metric": "WORKER_FATIGUE",
+      "target_scope": "RESIDENT",
+      "delta": 10.0,
+      "scale_by_horizon": true
+    },
+    {
+      "id": "TIME_SEVERE_OVERCOMMIT_EXHAUSTION",
+      "scope": "RESIDENT",
+      "metric_gate": {
+        "field": "shift_time_spent",
+        "operator": ">",
+        "value_field": "available_lots_today_plus_8"
+      },
+      "target_metric": "WORKER_FATIGUE",
+      "target_scope": "RESIDENT",
+      "delta": 15.0,
+      "scale_by_horizon": true
+    }
+  ]
+}

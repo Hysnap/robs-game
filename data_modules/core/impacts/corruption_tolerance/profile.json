@@ -22,10 +22,10 @@
   "perception": {
     "target_field": "corruption_bucket_token",
     "mode": "N_BUCKET",
-    "fuzz_jitter_min": -10,
-    "fuzz_jitter_max": 10,
-    "home_modifier": 5,
-    "error_floor": 2,
+    "fuzz_jitter_min": -0.10,
+    "fuzz_jitter_max": 0.10,
+    "home_modifier": 0.05,
+    "error_floor": 0.02,
     "fallback_token": "UI_INTEL_MASKED_BLANK",
     "buckets": [
       { "max": 15, "token": "UI_CORRUPT_INTOLERANT" },

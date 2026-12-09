@@ -10,6 +10,8 @@
     "CUTTING_PACKING_HOUSE": {
       "display_name": "Back-Room Cutting & Bagging House",
       "sector": "ILLICIT_CLANDESTINE",
+      "anchor_types": ["CLANDESTINE_DEN"],
+      "tenure_type": "PRIVATE_RENT",
       "is_public_landmark": false,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [
@@ -46,6 +48,8 @@
     "KNOCK_SHOP_BROTHEL": {
       "display_name": "Disorderly House & Back-Street Flat",
       "sector": "ILLICIT_CLANDESTINE",
+      "anchor_types": ["CLANDESTINE_DEN"],
+      "tenure_type": "PRIVATE_RENT",
       "is_public_landmark": false,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [
@@ -81,6 +85,8 @@
     "SPIELER_GAMBLING_DEN": {
       "display_name": "Back-Room Spieler & Card Club",
       "sector": "ILLICIT_CLANDESTINE",
+      "anchor_types": ["CLANDESTINE_DEN", "ILLICIT_SOCIAL"],
+      "tenure_type": "PRIVATE_RENT",
       "is_public_landmark": false,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [
@@ -118,6 +124,8 @@
     "SHEBEEN_DRINKING_DEN": {
       "display_name": "After-Hours Shebeen & Lock-In Club",
       "sector": "ILLICIT_CLANDESTINE",
+      "anchor_types": ["CLANDESTINE_DEN", "ILLICIT_SOCIAL"],
+      "tenure_type": "PRIVATE_RENT",
       "is_public_landmark": false,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [
@@ -153,6 +161,8 @@
     "LOAN_SHARK_BACK_OFFICE": {
       "display_name": "Unlicensed Moneylender's Back Room",
       "sector": "ILLICIT_CLANDESTINE",
+      "anchor_types": ["CLANDESTINE_DEN"],
+      "tenure_type": "PRIVATE_RENT",
       "is_public_landmark": false,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [
@@ -186,6 +196,7 @@
     "PROTECTION_RACKET_PATCH": {
       "display_name": "Protection Racket Patch",
       "sector": "ILLICIT_ROUTE",
+
       "is_public_landmark": false,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [
@@ -218,7 +229,7 @@
             "BETTING_SHOP",
             "CORNER_SHOP",
             "OFF_LICENCE",
-            "FISH_AND_CHIP_SHOP",
+            "DINER_LUNCHEONETTE",
             "CHINESE_TAKEAWAY",
             "INDIAN_TAKEAWAY",
             "MINICAB_FIRM"

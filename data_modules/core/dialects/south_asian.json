@@ -1,0 +1,55 @@
+{
+  "id": "south_asian",
+  "name": "South Asian Accent",
+  "replacements": {
+    "boss": [
+      "boss",
+      "sir",
+      "friend"
+    ],
+    "wedge": [
+      "cash",
+      "money",
+      "funds",
+      "rupees"
+    ],
+    "done": [
+      "completed",
+      "taken care of",
+      "sorted",
+      "done"
+    ],
+    "shut": [
+      "closed",
+      "locked up",
+      "shut for the day"
+    ],
+    "tired": [
+      "worn out",
+      "exhausted",
+      "tired"
+    ],
+    "waiting": [
+      "waiting around",
+      "holding on",
+      "waiting"
+    ],
+    "night": [
+      "late night",
+      "after dark",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "See,",
+      "Listen,",
+      "Look,"
+    ],
+    "closers": [
+      "everything is sorted.",
+      "no trouble at all.",
+      "just as you said."
+    ]
+  }
+}

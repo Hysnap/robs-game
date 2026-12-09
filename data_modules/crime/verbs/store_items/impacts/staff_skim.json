@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "scope": "VERB_IMPACT_RULE",
+    "description": "Staff skim rule when storing items into an establishment or cache."
+  },
+  "metric_id": "STAFF_SKIM",
+  "flow": "RECOVER_FROM_RECIPIENT",
+  "entity_field": "target_entity_id",
+  "item_field": "item_id",
+  "volume_fields": ["amount"]
+}

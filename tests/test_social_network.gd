@@ -3,6 +3,7 @@ extends SceneTree
 
 const DB_MANAGER = preload("res://systems/db_manager.gd")
 const CALENDAR_HELPER = preload("res://systems/calendar_helper.gd")
+const MANIFEST_MANAGER = preload("res://systems/scenario_manifest_manager.gd")
 const SOCIAL_NETWORK_GENERATOR = preload("res://systems/social_network_generator.gd")
 
 func _init() -> void:
@@ -77,7 +78,11 @@ func _init() -> void:
 
 	print("  ✓ Procedurally generated 40 mock districts across concentric urban rings.")
 
-	# 2. Force Regenerate Fresh Database
+	# 2. Mount Active Era/Flavour Chain & Force Regenerate Fresh Database
+	MANIFEST_MANAGER.reset_cache()
+	MANIFEST_MANAGER.set_active_flavours(["core_era", "core_flavour"])
+	var _active_manifest: Dictionary = MANIFEST_MANAGER.get_manifest()
+
 	var start_ms: int = Time.get_ticks_msec()
 	SOCIAL_NETWORK_GENERATOR.generate_city_society(mock_world, "scale-test-seed-40", true)
 	var elapsed_ms: int = Time.get_ticks_msec() - start_ms
@@ -135,7 +140,8 @@ func _init() -> void:
 		FROM establishments e
 		JOIN system_labels l ON e.category_id = l.label_id
 		LEFT JOIN workplace_job_slots s ON e.establishment_id = s.establishment_id
-		LEFT JOIN livelihood_contracts c ON c.employer_entity_id = ('ESTAB_' || e.establishment_id)
+		LEFT JOIN livelihood_contracts c ON c.employer_establishment_id = e.establishment_id
+		    AND c.valid_to IS NULL
 		    AND c.contract_class_id = (SELECT label_id FROM system_labels WHERE domain = 'CONTRACT_CLASS' AND code = 'FORMAL_LEGAL')
 		WHERE l.code NOT IN ('RESIDENTIAL_UNIT')
 		GROUP BY e.establishment_id

@@ -1,0 +1,343 @@
+{
+  "_meta": {
+    "schema_version": "2.6.0",
+    "era": "1870-1914",
+    "region": "United Kingdom",
+    "description": "Victorian and Edwardian UK (1870-1914) map district archetypes, live-in domestic service residences, spatial footprints, and pre-1914 decimal GBP income targets."
+  },
+  "commercial": {
+    "population_range": [8, 12],
+    "unemployment_rate_range": [0.06, 0.1],
+    "avg_disposable_income_range": [1.6, 2.5]
+  },
+  "demolition_cleared_site": {
+    "display_name": "Cleared Site & Open Parking"
+  },
+  "railway_sidings_and_scrap": {
+    "display_name": "Disused Sidings & Scrap Yard",
+    "sector_class": "INDUSTRIAL",
+    "is_vacant_plot": true,
+    "use_proprietor_name": false,
+    "is_eligible_home": false,
+    "is_public_landmark": true,
+    "footprint_size": 1600.0,
+    "buildings": [0, 0],
+    "habitable_units_per_building": [0, 0],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [0, 0, 100],
+    "typical_population_density": 0,
+    "population_range": [0, 0],
+    "unemployment_rate_range": [0.0, 0.0],
+    "avg_disposable_income_range": [0.0, 0.0],
+    "zone_health_index_range": [25.0, 40.0],
+    "actual_police_heat": 15.0
+  },
+  "high_density_low_rise": {
+    "display_name": "Back-to-Back Terraces & Tenement Courts",
+    "habitable_units_per_building": [6, 12],
+    "typical_population_density": 180,
+    "spatial_placement": {
+      "core_weight": 20,
+      "inner_weight": 75
+    },
+    "population_range": [16, 36],
+    "unemployment_rate_range": [0.12, 0.2],
+    "avg_disposable_income_range": [0.85, 1.35]
+  },
+  "high_density_high_rise": {
+    "display_name": "Model Dwellings & Artisans' Tenements",
+    "sector_class": "RESIDENTIAL",
+    "density_tier": "HIGH",
+    "is_eligible_home": true,
+    "is_public_landmark": false,
+    "footprint_size": 2400.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [18, 32],
+    "commercial_units_per_building": [0, 2],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [100, 15, 0],
+    "typical_population_density": 260,
+    "visual_profile": {
+      "color": "#6B7280",
+      "roughness": 0.8
+    },
+    "spatial_placement": {
+      "normalized_distance_min": 0.15,
+      "normalized_distance_max": 0.75,
+      "core_weight": 15,
+      "inner_weight": 45,
+      "mid_weight": 35,
+      "outer_weight": 5
+    },
+    "population_range": [50, 95],
+    "unemployment_rate_range": [0.16, 0.28],
+    "avg_disposable_income_range": [0.65, 1.05],
+    "zone_health_index_range": [38.0, 48.0],
+    "consumer_desperation_index": 0.85,
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 65.0,
+    "ocean_nudges": {
+      "openness": -0.02,
+      "conscientiousness": -0.02,
+      "extraversion": 0.02,
+      "agreeableness": -0.02,
+      "neuroticism": 0.05
+    }
+  },
+  "suburban_low_density": {
+    "display_name": "Victorian Villa Suburb",
+    "typical_population_density": 90,
+    "spatial_placement": {
+      "inner_weight": 10,
+      "mid_weight": 30
+    },
+    "population_range": [5, 7],
+    "unemployment_rate_range": [0.02, 0.05],
+    "avg_disposable_income_range": [3.2, 5.5],
+    "consumer_desperation_index": 0.12
+  },
+  "victorian_low_density": {
+    "display_name": "Large Victorian Townhouse & Mansion",
+    "sector_class": "RESIDENTIAL",
+    "density_tier": "LOW",
+    "is_eligible_home": false,
+    "is_public_landmark": false,
+    "establishment_category": "VICTORIAN_FAMILY_RESIDENCE",
+    "footprint_size": 600.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [1, 1],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [100, 0, 0],
+    "typical_population_density": 48,
+    "visual_profile": {
+      "color": "#15803D",
+      "roughness": 0.95
+    },
+    "spatial_placement": {
+      "normalized_distance_min": 0.35,
+      "normalized_distance_max": 1.0,
+      "core_weight": 8,
+      "inner_weight": 15,
+      "mid_weight": 15,
+      "outer_weight": 5
+    },
+    "population_range": [4, 7],
+    "unemployment_rate_range": [0.0, 0.01],
+    "avg_disposable_income_range": [8.0, 18.0],
+    "zone_health_index_range": [82.0, 94.0],
+    "consumer_desperation_index": 0.05,
+    "actual_police_heat": 5.0,
+    "corruption_tolerance": 35.0,
+    "ocean_nudges": {
+      "openness": 0.04,
+      "conscientiousness": 0.05,
+      "extraversion": 0.0,
+      "agreeableness": 0.01,
+      "neuroticism": -0.05
+    }
+  },
+  "medium_density_residential": {
+    "display_name": "By-Law Terraced & Bay-Windowed Houses",
+    "typical_population_density": 145,
+    "spatial_placement": {
+      "core_weight": 5,
+      "inner_weight": 80
+    },
+    "population_range": [10, 18],
+    "unemployment_rate_range": [0.07, 0.13],
+    "avg_disposable_income_range": [1.4, 2.2]
+  },
+  "medium_density_victorian_residential": {
+    "display_name": "Victorian Semi-Detached Villas",
+    "sector_class": "RESIDENTIAL",
+    "density_tier": "MEDIUM",
+    "is_eligible_home": false,
+    "is_public_landmark": false,
+    "footprint_size": 400.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [2, 2],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [100, 0, 0],
+    "typical_population_density": 130,
+    "visual_profile": {
+      "color": "#EA580C",
+      "roughness": 0.85
+    },
+    "spatial_placement": {
+      "normalized_distance_min": 0.25,
+      "normalized_distance_max": 0.9,
+      "core_weight": 10,
+      "inner_weight": 45,
+      "mid_weight": 45,
+      "outer_weight": 5
+    },
+    "population_range": [5, 7],
+    "unemployment_rate_range": [0.05, 0.1],
+    "avg_disposable_income_range": [1.8, 3.0],
+    "zone_health_index_range": [68.0, 80.0],
+    "consumer_desperation_index": 0.3,
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 35.0,
+    "ocean_nudges": {
+      "openness": 0.02,
+      "conscientiousness": 0.04,
+      "extraversion": 0.0,
+      "agreeableness": 0.02,
+      "neuroticism": -0.02
+    }
+  },
+  "industrial": {
+    "display_name": "Canal-Side Manufactories & Works",
+    "spatial_placement": {
+      "core_weight": 10,
+      "inner_weight": 35,
+      "outer_weight": 30
+    },
+    "population_range": [0, 4],
+    "unemployment_rate_range": [0.03, 0.07],
+    "avg_disposable_income_range": [1.1, 1.8]
+  },
+  "place_of_worship": {
+    "display_name": "Parish Church & Nonconformist Chapel"
+  },
+  "primary_school": {
+    "display_name": "Board School & Elementary School"
+  },
+  "industrial_automotive_works": {
+    "display_name": "Steam Locomotive, Carriage & Engineering Works",
+    "sector_class": "INDUSTRIAL",
+    "is_eligible_home": false,
+    "is_public_landmark": true,
+    "establishment_category": "INDUSTRIAL_AUTOMOTIVE_WORKS",
+    "footprint_size": 160000.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [0, 0],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [0, 10, 100],
+    "typical_population_density": 0,
+    "population_range": [0, 1],
+    "visual_profile": {
+      "color": "#334155",
+      "roughness": 0.5
+    },
+    "spatial_rules": {
+      "placement_mode": "CONCENTRIC_RADIAL",
+      "min_city_population": 80000,
+      "pop_ratio": 120000.0,
+      "max_per_city": 1,
+      "norm_distance_range": [0.1, 0.85],
+      "travel_dist_m": 12000.0,
+      "repel_sectors": ["RESIDENTIAL"],
+      "prefer_sectors": ["INDUSTRIAL"]
+    },
+    "unemployment_rate_range": [0.0, 0.0],
+    "avg_disposable_income_range": [70.0, 95.0],
+    "zone_health_index_range": [75.0, 85.0],
+    "consumer_desperation_index": 0.2,
+    "actual_police_heat": 15.0,
+    "corruption_tolerance": 20.0
+  },
+  "secondary_school": {
+    "display_name": "Grammar School & Mechanics' Institute"
+  },
+  "jobcentre_block": {
+    "display_name": "Poor Law Union Workhouse & Relieving Office",
+    "sector_class": "CIVIC",
+    "use_proprietor_name": false,
+    "is_eligible_home": false,
+    "is_public_landmark": true,
+    "establishment_category": "JOBCENTRE",
+    "footprint_size": 1600.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [0, 0],
+    "commercial_units_per_building": [0, 0],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [0, 0, 0],
+    "typical_population_density": 0,
+    "spatial_rules": {
+      "placement_mode": "CADENCE",
+      "min_city_population": 0,
+      "norm_distance_range": [0.1, 0.85],
+      "travel_dist_m": 4000.0,
+      "pop_ratio": 25000.0
+    },
+    "visual_profile": {
+      "color": "#64748B",
+      "roughness": 0.5
+    },
+    "population_range": [0, 0],
+    "unemployment_rate_range": [0.0, 0.0],
+    "avg_disposable_income_range": [0.0, 0.0],
+    "zone_health_index_range": [45.0, 60.0],
+    "consumer_desperation_index": 0.8,
+    "actual_police_heat": 45.0,
+    "corruption_tolerance": 40.0
+  },
+  "local_government": {
+    "display_name": "Town Hall & Municipal Corporation"
+  },
+  "hospital_site": {
+    "display_name": "Voluntary General Infirmary & Dispensary"
+  },
+  "university_campus": {
+    "display_name": "University College & Technical Institute"
+  },
+  "sports_arena": {
+    "display_name": "County Cricket & Football Ground",
+    "sector_class": "CIVIC",
+    "use_proprietor_name": false,
+    "is_eligible_home": false,
+    "is_public_landmark": true,
+    "establishment_category": "SPORTS_ARENA",
+    "footprint_size": 27000.0,
+    "buildings": [1, 1],
+    "habitable_units_per_building": [0, 0],
+    "commercial_units_per_building": [1, 1],
+    "industrial_units_per_building": [0, 0],
+    "res_com_ind_perc": [0, 100, 0],
+    "typical_population_density": 0,
+    "spatial_rules": {
+      "placement_mode": "CONCENTRIC_RADIAL",
+      "min_city_population": 25000,
+      "pop_ratio": 60000.0,
+      "max_per_city": 1,
+      "norm_distance_range": [0.3, 0.65],
+      "travel_dist_m": 4500.0,
+      "repel_sectors": ["HOSPITAL"],
+      "prefer_sectors": ["RESIDENTIAL", "INDUSTRIAL"]
+    },
+    "visual_profile": {
+      "color": "#059669",
+      "roughness": 0.8
+    },
+    "population_range": [0, 5],
+    "unemployment_rate_range": [0.0, 0.05],
+    "avg_disposable_income_range": [80.0, 110.0],
+    "zone_health_index_range": [70.0, 80.0],
+    "consumer_desperation_index": 0.3,
+    "actual_police_heat": 50.0,
+    "corruption_tolerance": 35.0
+  },
+  "municipal_park": {
+    "display_name": "Public Pleasure Ground & Arboretum"
+  },
+  "civic_penal_block": {
+    "display_name": "County Gaol & House of Correction"
+  },
+  "police_headquarters": {
+    "display_name": "Central Police Office & Bridewell"
+  },
+  "police_station": {
+    "display_name": "Ward Police Station"
+  },
+  "fire_station_depot": {
+    "display_name": "Corporation Fire Engine House"
+  },
+  "traditional_market_square": {
+    "display_name": "Corn Exchange, Market Hall & High Street"
+  }
+}

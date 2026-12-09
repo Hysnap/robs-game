@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "verb_token": "INVESTIGATE",
+    "flavour_overlay": "crime"
+  },
+  "SUCCESS:STAKEOUT": [
+    "Kept a quiet stakeout on {target_entity_id} at {target_node_id} over {duration_ticks} ticks. All {done}, {boss}.",
+    "Watched {target_entity_id} at {target_node_id} through {duration_ticks} ticks and logged the comings and goings, {boss}."
+  ],
+  "SUCCESS:CASE_JOINT": [
+    "Cased {target_entity_id} at {target_node_id} over {duration_ticks} ticks—entry points and habits are {done}, {boss}.",
+    "Ran a full casing of {target_entity_id} at {target_node_id}—no bother at all."
+  ],
+  "SUCCESS:TAIL_TARGET": [
+    "Tailed {counterparty_id} around {target_node_id} without getting spotted. All {done}, {boss}.",
+    "Kept {counterparty_id} in sight across {target_node_id} and picked up where they're operating, {boss}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't get to {target_node_id} to work {target_entity_id}, {boss}.",
+    "Wasn't in position at {target_node_id} when I went to run the watch."
+  ],
+  "OUTSIDE_HOURS": [
+    "Checked {target_node_id} for {target_entity_id}, {boss}, but {shut}.",
+    "Was {waiting} around {target_node_id}, {boss}, and {shut} before I could finish the watch."
+  ],
+  "INVALID_PARAMETER": [
+    "Couldn't run that check on {target_entity_id} at {target_node_id}, {boss}—the parameters didn't line up."
+  ]
+}

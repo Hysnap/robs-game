@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "verb_token": "REST"
+  },
+  "SUCCESS": [
+    "Took a breather and let the clock tick over. All {done}, {boss}.",
+    "Sat tight for {amount}h and caught my breath—no bother at all.",
+    "Held position and took some downtime as asked, {boss}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't get set to rest, {boss}—no valid spot or active footing to hold there.",
+    "Wasn't properly in place to rest when you called it, {boss}."
+  ]
+}

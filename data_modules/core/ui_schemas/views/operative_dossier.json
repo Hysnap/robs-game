@@ -2,7 +2,7 @@
   "_meta": {
     "target_class": "GenOperativeDossier",
     "extends": "VBoxContainer",
-    "description": "Operational status, current district, return-to-base setting, fatigue, and personal inventory for a crew operative."
+    "description": "Operational status, job and shift schedule, home address, return-to-base setting, fatigue, personal inventory, and Family Bible link for a crew operative."
   },
   "sections": [
     {
@@ -19,6 +19,48 @@
           "subtitle_field": "role_title",
           "show_separator": true,
           "autowrap": true
+        }
+      ]
+    },
+    {
+      "id": "employment_and_residence_section",
+      "header_token": "UI_HDR_EMPLOYMENT_AND_RESIDENCE",
+      "color": "body",
+      "rows": [
+        {
+          "id": "job_row",
+          "type": "TEXT_METRIC",
+          "token": "UI_LBL_OCCUPATION",
+          "field": "job_display",
+          "color": "body"
+        },
+        {
+          "id": "shift_row",
+          "type": "TEXT_METRIC",
+          "token": "UI_LBL_SHIFT",
+          "field": "shift_display",
+          "color": "body"
+        },
+        {
+          "id": "home_address_row",
+          "type": "TEXT_METRIC",
+          "token": "UI_LBL_HOME_ADDRESS",
+          "field": "home_address_display",
+          "color": "body"
+        },
+        {
+          "id": "local_pub_row",
+          "type": "TEXT_METRIC",
+          "token": "UI_LBL_LOCAL_PUB",
+          "field": "local_pub_display",
+          "color": "body"
+        },
+        {
+          "id": "church_row",
+          "type": "TEXT_METRIC",
+          "token": "UI_LBL_CHURCH",
+          "field": "church_display",
+          "color": "body"
         }
       ]
     },
@@ -79,6 +121,24 @@
       ]
     },
     {
+      "id": "family_bible_section",
+      "header_token": "UI_HDR_FAMILY_BIBLE",
+      "color": "body",
+      "rows": [
+        {
+          "id": "family_bible_links",
+          "type": "LINKED_LIST",
+          "field": "family_bible_links",
+          "key_field": "resident_id",
+          "target_route": "OPEN_FAMILY_BIBLE",
+          "label_field": "label",
+          "sublabel_field": "summary_line",
+          "action_signal": "item_selected",
+          "autowrap": true
+        }
+      ]
+    },
+    {
       "id": "operative_notes_section",
       "type": "INSCRIPTIONS",
       "header_token": "UI_SEC_FIELD_OBSERVATIONS"
@@ -100,7 +160,10 @@
     {
       "id": "operative_doc_signals",
       "type": "SIGNALS",
-      "signals": ["action_clicked(action_code: String, payload: Dictionary)"]
+      "signals": [
+        "action_clicked(action_code: String, payload: Dictionary)",
+        "item_selected(target_route: String, filter_key: Variant)"
+      ]
     }
   ]
 }

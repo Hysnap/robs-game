@@ -31,7 +31,6 @@ static func deploy_transit_stops(world_state: Dictionary) -> Dictionary:
 		var eligible_classes: Array = placement.get("eligible_road_classes", [])
 		var density_mults: Dictionary = placement.get("district_density_multipliers", {})
 		var placed_positions: Array[Vector2] = []
-		var stop_idx: int = 0
 
 		if strategy == "EDGE_MIDPOINT":
 			var edge_keys: Array = graph["edges"].keys()
@@ -51,7 +50,6 @@ static func deploy_transit_stops(world_state: Dictionary) -> Dictionary:
 
 				if _is_far_enough(pos, placed_positions, min_dist):
 					placed_positions.append(pos)
-					stop_idx += 1
 					var stop_id := "STOP:%s:%s" % [mode_id, edge_id]
 					stops[stop_id] = {
 						"stop_id": stop_id,
@@ -82,7 +80,6 @@ static func deploy_transit_stops(world_state: Dictionary) -> Dictionary:
 
 				if _is_far_enough(pos, placed_positions, min_dist):
 					placed_positions.append(pos)
-					stop_idx += 1
 					var stop_id := "STOP:%s:%s" % [mode_id, node_id]
 					stops[stop_id] = {
 						"stop_id": stop_id,
@@ -223,8 +220,8 @@ static func _build_multileg_plan(
 	var speed_kph: float = float(mode_def.get("base_speed_kph", 5.0)) * float(service_def.get("speed_multiplier", 1.0))
 
 	var legs: Array[Dictionary] = []
-	var origin_anchor: Vector2 = world_state["districts"][origin_district_id]["spatial_anchor"]
-	var dest_anchor: Vector2 = world_state["districts"][dest_district_id]["spatial_anchor"]
+	var origin_anchor: Vector2 = _as_vector2(world_state["districts"][origin_district_id].get("spatial_anchor", Vector2.ZERO))
+	var dest_anchor: Vector2 = _as_vector2(world_state["districts"][dest_district_id].get("spatial_anchor", Vector2.ZERO))
 
 	# Case A: Direct center-to-center mode (WALK, BIKE)
 	if entry_access == null and exit_access == null:
@@ -267,8 +264,11 @@ static func _build_multileg_plan(
 	var walk_mode: Dictionary = modes_cfg.get("modes", {}).get("WALK", {"base_speed_kph": 5.0})
 	var walk_speed_kph: float = float(walk_mode.get("base_speed_kph", 5.0))
 
+	var origin_stop_pos: Vector2 = _as_vector2(origin_stop.get("position", Vector2.ZERO))
+	var dest_stop_pos: Vector2 = _as_vector2(dest_stop.get("position", Vector2.ZERO))
+
 	# Leg 1: Center of origin district -> Origin boarding stop (at walking speed)
-	var walk_in_m: float = origin_anchor.distance_to(origin_stop["position"])
+	var walk_in_m: float = origin_anchor.distance_to(origin_stop_pos)
 	var leg1 := _evaluate_service_leg(
 		world_state, walk_service, "WALK",
 		"DISTRICT:%s" % origin_district_id,
@@ -288,7 +288,7 @@ static func _build_multileg_plan(
 	for wp in waypoints:
 		var wp_str := str(wp)
 		if world_state.get("districts", {}).has(wp_str):
-			var wp_anchor: Vector2 = world_state["districts"][wp_str]["spatial_anchor"]
+			var wp_anchor: Vector2 = _as_vector2(world_state["districts"][wp_str].get("spatial_anchor", Vector2.ZERO))
 			var wp_stop: Dictionary = _find_nearest_stop(world_state, mode_id, wp_anchor, stop_filter)
 			if not wp_stop.is_empty():
 				stop_chain.append(str(wp_stop["node_a"]))
@@ -309,9 +309,9 @@ static func _build_multileg_plan(
 
 	# Add half-block midpoint offsets if stops sit on edge midpoints
 	if str(origin_stop.get("strategy", "")) == "EDGE_MIDPOINT":
-		leg2_m += Vector2(origin_stop["position"]).distance_to(graph["nodes"][origin_stop["node_a"]]["position"])
+		leg2_m += origin_stop_pos.distance_to(_as_vector2(graph["nodes"][origin_stop["node_a"]]["position"]))
 	if str(dest_stop.get("strategy", "")) == "EDGE_MIDPOINT":
-		leg2_m += Vector2(dest_stop["position"]).distance_to(graph["nodes"][dest_stop["node_a"]]["position"])
+		leg2_m += dest_stop_pos.distance_to(_as_vector2(graph["nodes"][dest_stop["node_a"]]["position"]))
 
 	var origin_sector: String = str(origin_stop.get("sector", "DEFAULT")).to_upper()
 	var headways: Dictionary = service_def.get("headway_minutes_by_sector", {})
@@ -328,7 +328,7 @@ static func _build_multileg_plan(
 	legs.append(leg2)
 
 	# Leg 3: Destination alighting stop -> Center of destination district (at walking speed)
-	var walk_out_m: float = Vector2(dest_stop["position"]).distance_to(dest_anchor)
+	var walk_out_m: float = dest_stop_pos.distance_to(dest_anchor)
 	var leg3 := _evaluate_service_leg(
 		world_state, walk_service, "WALK",
 		str(dest_stop["stop_id"]),
@@ -342,7 +342,7 @@ static func _build_multileg_plan(
 
 ## Evaluates a single transit leg using its transport_profile.json + travel/*.json impact rules
 static func _evaluate_service_leg(
-	world_state: Dictionary,
+	_world_state: Dictionary,
 	service_def: Dictionary,
 	mode_id: String,
 	from_node: String,
@@ -357,7 +357,6 @@ static func _evaluate_service_leg(
 	var total_minutes: float = move_minutes + wait_minutes
 
 	var fare_cost: float = float(service_def.get("base_fare_drop", 0.0)) if distance_m > 0.0 else 0.0
-	var op_time_delta: float = 0.0
 	var fatigue_delta: float = 0.0
 
 	var travel_impacts: Array = service_def.get("impact_activations", {}).get("TRAVEL", [])
@@ -372,13 +371,10 @@ static func _evaluate_service_leg(
 		if metric == "CASH":
 			# fare_cost.json uses negative factor (-0.30, -0.015) for cash outflow
 			fare_cost += absf(delta)
-		elif metric == "OPERATIONAL_TIME":
-			op_time_delta += absf(delta)
 		elif metric == "WORKER_FATIGUE":
 			fatigue_delta += absf(delta)
 
-	# Include waiting time into operational time ticks (1.0 operational time unit = 60 minutes)
-	op_time_delta += (wait_minutes / 60.0)
+	var op_time_lots: int = ceili(total_minutes / 15.0)
 
 	return {
 		"service_id": str(service_def.get("id", "SERVICE_WALK")),
@@ -389,7 +385,7 @@ static func _evaluate_service_leg(
 		"distance_units": dist_units,
 		"wait_minutes": wait_minutes,
 		"duration_minutes": total_minutes,
-		"operational_time": op_time_delta,
+		"operational_time": op_time_lots,
 		"fare": fare_cost,
 		"fatigue": fatigue_delta,
 		"path_nodes": path_nodes
@@ -406,7 +402,6 @@ static func _finalize_plan_totals(
 	var tot_m: float = 0.0
 	var tot_units: float = 0.0
 	var tot_min: float = 0.0
-	var tot_op_time: float = 0.0
 	var tot_fare: float = 0.0
 	var tot_fatigue: float = 0.0
 
@@ -414,9 +409,11 @@ static func _finalize_plan_totals(
 		tot_m += float(leg.get("distance_m", 0.0))
 		tot_units += float(leg.get("distance_units", 0.0))
 		tot_min += float(leg.get("duration_minutes", 0.0))
-		tot_op_time += float(leg.get("operational_time", 0.0))
 		tot_fare += float(leg.get("fare", 0.0))
 		tot_fatigue += float(leg.get("fatigue", 0.0))
+
+	# Round once across the route so short legs do not each add a full lot.
+	var tot_op_time: int = ceili(tot_min / 15.0)
 
 	return {
 		"reachable": true,
@@ -451,9 +448,9 @@ static func build_spatial_graph(world_state: Dictionary, modes_cfg: Dictionary) 
 
 	for d_id in districts.keys():
 		var d: Dictionary = districts[d_id]
-		var anchor: Vector2 = d.get("spatial_anchor", Vector2.ZERO)
-		var g_coords: Vector2i = d.get("grid_coords", Vector2i.ZERO)
-		var g_size: Vector2i = d.get("grid_size", Vector2i.ONE)
+		var anchor: Vector2 = _as_vector2(d.get("spatial_anchor", Vector2.ZERO))
+		var g_coords: Vector2i = _as_vector2i(d.get("grid_coords", Vector2i.ZERO))
+		var g_size: Vector2i = _as_vector2i(d.get("grid_size", Vector2i.ONE), Vector2i.ONE)
 		var d_type: String = str(d.get("district_type", ""))
 		var pop: float = float(d.get("population", 0.0))
 		var heat: float = float(d.get("actual_police_heat", 0.0))
@@ -705,7 +702,7 @@ static func _find_nearest_stop(world_state: Dictionary, mode_id: String, target_
 			continue
 		if not req_strategy.is_empty() and str(s.get("strategy", "")).to_upper() != req_strategy:
 			continue
-		var d: float = target_pos.distance_to(s["position"])
+		var d: float = target_pos.distance_to(_as_vector2(s.get("position", Vector2.ZERO)))
 		if d < best_dist:
 			best_dist = d
 			best_stop = s
@@ -753,3 +750,43 @@ static func _resolve_actor_record(world_state: Dictionary, actor_id: String) -> 
 	if actor_id.is_valid_int() and residents.has(int(actor_id)):
 		return residents[int(actor_id)]
 	return {}
+
+static func _as_vector2(val: Variant, fallback: Vector2 = Vector2.ZERO) -> Vector2:
+	if val is Vector2:
+		return val
+	if val is Vector2i:
+		return Vector2(float(val.x), float(val.y))
+	if val is Array and val.size() >= 2:
+		return Vector2(float(val[0]), float(val[1]))
+	if val is Dictionary and val.has("x") and val.has("y"):
+		return Vector2(float(val["x"]), float(val["y"]))
+	if val is String:
+		var val_str: String = val
+		var cleaned: String = val_str.strip_edges().trim_prefix("(").trim_suffix(")")
+		var parts: PackedStringArray = cleaned.split(",")
+		if parts.size() >= 2:
+			var sx: String = parts[0].strip_edges()
+			var sy: String = parts[1].strip_edges()
+			if sx.is_valid_float() and sy.is_valid_float():
+				return Vector2(float(sx), float(sy))
+	return fallback
+
+static func _as_vector2i(val: Variant, fallback: Vector2i = Vector2i.ZERO) -> Vector2i:
+	if val is Vector2i:
+		return val
+	if val is Vector2:
+		return Vector2i(int(round(val.x)), int(round(val.y)))
+	if val is Array and val.size() >= 2:
+		return Vector2i(int(val[0]), int(val[1]))
+	if val is Dictionary and val.has("x") and val.has("y"):
+		return Vector2i(int(val["x"]), int(val["y"]))
+	if val is String:
+		var val_str: String = val
+		var cleaned: String = val_str.strip_edges().trim_prefix("(").trim_suffix(")")
+		var parts: PackedStringArray = cleaned.split(",")
+		if parts.size() >= 2:
+			var sx: String = parts[0].strip_edges()
+			var sy: String = parts[1].strip_edges()
+			if sx.is_valid_float() and sy.is_valid_float():
+				return Vector2i(int(round(float(sx))), int(round(float(sy))))
+	return fallback

@@ -68,6 +68,9 @@ static func create_build_context(
 		total_city_est_pop += d_est
 
 	var civic_cfg: Dictionary = MANIFEST_MANAGER.load_module("civic_hierarchy")
+	assert(civic_cfg.has("wealth_bracket_rules") and civic_cfg["wealth_bracket_rules"] is Dictionary and civic_cfg["wealth_bracket_rules"].has("initial_wealth_bracket"),
+		"FATAL: [PremisesWorkplaceBuilder] civic_hierarchy missing 'wealth_bracket_rules.initial_wealth_bracket'")
+	var initial_wealth_bracket: int = int(civic_cfg["wealth_bracket_rules"]["initial_wealth_bracket"])
 	var institutions_cfg: Dictionary = civic_cfg.get("institutions", {})
 	var typed_households: Array[Dictionary] = []
 	var typed_job_slots: Array[Dictionary] = []
@@ -105,6 +108,7 @@ static func create_build_context(
 		"comm_naming": comm_naming,
 		"institutions_cfg": institutions_cfg,
 		"default_civic_org_id": str(institutions_cfg.get("default_civic_org_id", "ORG:CIVIC")),
+		"initial_wealth_bracket": initial_wealth_bracket,
 		"site_wing_templates": institutions_cfg.get("site_wing_templates", {}),
 		"brand_org_map": {},
 		"category_org_map": {},
@@ -268,7 +272,7 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 		assert(archetypes.has(district_type), "FATAL: Archetype '%s' not registered." % district_type)
 
 		var arch: Dictionary = archetypes[district_type]
-		var is_vacant_plot: bool = bool(d.get("is_vacant_plot", arch.get("is_vacant_plot", false)))
+		var is_vacant_plot: bool = bool(d.get("is_vacant_plot", false)) or bool(arch.get("is_vacant_plot", false))
 		var coords: Vector2i = d.get("grid_coords", Vector2i(0, 0))
 		var g_size: Vector2i = d.get("grid_size", Vector2i(1, 1))
 		var building_count: int = 0 if is_vacant_plot else maxi(1, int(d.get("actual_building_count", 1)))
@@ -399,56 +403,14 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 					wing_b_idx += 1
 					district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
 
-			var housing_profiles: Array[Dictionary] = _extract_housing_profiles(arch)
-			for h_prof in housing_profiles:
-				var res_type: String = str(h_prof.get("residence_type", "NONE"))
-				if res_type == "NONE":
-					continue
-				var int_res_type_id: int = DB_MANAGER.get_label_id("RESIDENCE_TYPE", res_type)
-				var int_tenure_type: String = str(h_prof.get("tenure_type", "EMPLOYMENT_TIED"))
-				var int_wealth_bracket: int = int(h_prof.get("wealth_bracket", 3))
-
-				var units_to_generate: int = 1
-				if h_prof.has("capacity"):
-					units_to_generate = maxi(1, int(round(float(h_prof["capacity"]) / 2.0)))
-				elif arch.has("population_range"):
-					var p_rng: Array = arch["population_range"]
-					units_to_generate = maxi(1, int(round(float(p_rng[1]) / 2.5)))
-				units_to_generate = mini(units_to_generate, 60)
-
-				if not available_tied_housing.has(res_type):
-					available_tied_housing[res_type] = []
-
-				for u_idx in range(units_to_generate):
-					var unit_num: int = u_idx + 1
-					var unit_door: String = "Room %d" % unit_num
-					var unit_title: String = "%s %s %s" % [display_label, res_type.replace("_", " ").capitalize(), unit_door]
-
-					estab_inserts.append("""
-						INSERT INTO establishments (
-							establishment_id, district_id, building_index, unit_door_number,
-							owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-						) VALUES (%d, '%s', 0, '%s', '%s', '%s', %d, 2, 1, %d, NULL, %d);
-					""" % [
-						est_id, dist_id, unit_door, inst_owner_org,
-						unit_title.replace("'", "''"), res_unit_cat_id, sim_start_day, reason_world_gen_id
-					])
-
-					available_tied_housing[res_type].append({
-						"establishment_id": est_id,
-						"district_id": dist_id,
-						"residence_type": res_type,
-						"residence_type_id": int_res_type_id,
-						"wealth_bracket_id": int_wealth_bracket,
-						"tenure_type": int_tenure_type,
-						"parent_workplace_id": institution_estab_id,
-						"require_unmarried": bool(h_prof.get("require_unmarried", false)),
-						"relocates_family": bool(h_prof.get("relocates_family", false))
-					})
-
-					total_tied_units_count += 1
-					est_id += 1
-					district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+			var tied_res_a: Dictionary = _generate_tied_units_from_building_class(
+				inst, building_classes, available_tied_housing, estab_inserts,
+				est_id, total_tied_units_count, dist_id, 0, display_label, inst_owner_org,
+				institution_estab_id, int(state["initial_wealth_bracket"]), res_unit_cat_id,
+				sim_start_day, reason_world_gen_id, district_estab_counts
+			)
+			est_id = int(tied_res_a["est_id"])
+			total_tied_units_count = int(tied_res_a["total_tied_units_count"])
 
 		# Sub-Block Embedded Civics (resolved from building_classes via establishment_category)
 		if d.has("embedded_civics"):
@@ -489,44 +451,14 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 				est_id += 1
 				district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
 
-				var embedded_h_profiles: Array[Dictionary] = _extract_housing_profiles(c_arch)
-				for eh_prof in embedded_h_profiles:
-					var e_res_type: String = str(eh_prof.get("residence_type", "NONE"))
-					if e_res_type == "NONE":
-						continue
-					var e_res_type_id: int = DB_MANAGER.get_label_id("RESIDENCE_TYPE", e_res_type)
-					var e_wealth: int = int(eh_prof.get("wealth_bracket", 2))
-					var e_tenure: String = str(eh_prof.get("tenure_type", "EMPLOYMENT_TIED"))
-					var e_door := "Lodge 1"
-					var e_title := "%s %s" % [c_display, e_door]
-
-					estab_inserts.append("""
-						INSERT INTO establishments (
-							establishment_id, district_id, building_index, unit_door_number,
-							owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-						) VALUES (%d, '%s', 0, '%s', '%s', '%s', %d, 4, 1, %d, NULL, %d);
-					""" % [
-						est_id, dist_id, e_door, c_owner_org,
-						e_title.replace("'", "''"), res_unit_cat_id, sim_start_day, reason_world_gen_id
-					])
-
-					if not available_tied_housing.has(e_res_type):
-						available_tied_housing[e_res_type] = []
-					available_tied_housing[e_res_type].append({
-						"establishment_id": est_id,
-						"district_id": dist_id,
-						"residence_type": e_res_type,
-						"residence_type_id": e_res_type_id,
-						"wealth_bracket_id": e_wealth,
-						"tenure_type": e_tenure,
-						"parent_workplace_id": embedded_estab_id,
-						"require_unmarried": bool(eh_prof.get("require_unmarried", false)),
-						"relocates_family": bool(eh_prof.get("relocates_family", false))
-					})
-
-					total_tied_units_count += 1
-					est_id += 1
-					district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+				var tied_res_e: Dictionary = _generate_tied_units_from_building_class(
+					c_inst, building_classes, available_tied_housing, estab_inserts,
+					est_id, total_tied_units_count, dist_id, 0, c_display, c_owner_org,
+					embedded_estab_id, int(state["initial_wealth_bracket"]), res_unit_cat_id,
+					sim_start_day, reason_world_gen_id, district_estab_counts
+				)
+				est_id = int(tied_res_e["est_id"])
+				total_tied_units_count = int(tied_res_e["total_tied_units_count"])
 
 		if block_idx > 0 and block_idx % batch_size == 0:
 			DB_MANAGER.execute_batch(dist_inserts)
@@ -559,6 +491,8 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 static func build_residential_and_households(state: Dictionary, on_progress: Callable = Callable()) -> void:
 	var districts: Dictionary = state["districts"]
 	var archetypes: Dictionary = state["archetypes"]
+	var building_classes: Dictionary = state["building_classes"]
+	var job_definitions: Dictionary = state["job_definitions"]
 	var cultural: Dictionary = state["cultural"]
 	var rng: RandomNumberGenerator = state["rng"]
 	var sim_start_day: int = int(state["sim_start_day"])
@@ -578,115 +512,198 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 	var fmt_street_unit: String = str(state["fmt_street_unit"])
 	var fmt_street_door: String = str(state["fmt_street_door"])
 
+	var by_cat: Dictionary = state["by_cat"]
 	var generated_households: Array[Dictionary] = state["generated_households"]
+	var available_job_slots: Array[Dictionary] = state["available_job_slots"]
+	var available_tied_housing: Dictionary = state["available_tied_housing"]
+	var employer_wage_biases: Dictionary = state["employer_wage_biases"]
 	var district_naming: Dictionary = state["district_naming"]
 	var district_estab_counts: Dictionary = state["district_estab_counts"]
 
 	var estab_inserts: Array[String] = []
 	var household_inserts: Array[String] = []
+	var job_slot_inserts: Array[String] = []
 	var est_id: int = int(state["est_id"])
 	var current_household_id: int = int(state["current_household_id"])
+	var current_slot_id: int = int(state["current_slot_id"])
+	var total_tied_units_count: int = int(state["total_tied_units_count"])
 	var block_idx: int = 0
 
 	for dist_id in districts.keys():
 		var d: Dictionary = districts[dist_id]
 		var district_type: String = str(d.get("district_type", ""))
 		var arch: Dictionary = archetypes[district_type]
-		if bool(d.get("is_vacant_plot", arch.get("is_vacant_plot", false))):
+		if bool(d.get("is_vacant_plot", false)) or bool(arch.get("is_vacant_plot", false)):
 			block_idx += 1
 			continue
 
 		var naming: Dictionary = district_naming[dist_id]
-		var h_profiles: Array[Dictionary] = _extract_housing_profiles(arch)
-		var housing_prof: Dictionary = h_profiles[0] if not h_profiles.is_empty() else {}
-		var res_type_code: String = str(housing_prof.get("residence_type", "NONE"))
-		var wealth_bracket: int = int(housing_prof.get("wealth_bracket", 2))
-		var res_type_id: int = DB_MANAGER.get_label_id("RESIDENCE_TYPE", res_type_code)
-		var tenure_type: String = str(housing_prof.get("tenure_type", "COUNCIL_TENANT"))
-		var is_multi_flat_block: bool = (res_type_code == "COUNCIL_FLAT" or res_type_code == "FLAT_ABOVE_SHOP" or district_type == "high_density_high_rise")
+		var initial_wealth_bracket: int = int(state["initial_wealth_bracket"])
+		var res_tenants_cfg: Dictionary = building_classes.get("residential_tenants", {})
+		assert(not res_tenants_cfg.is_empty(),
+			"FATAL: [PremisesWorkplaceBuilder] building_classes missing 'residential_tenants'")
 
 		var allocations: Array = d.get("building_allocations", [])
 		for alloc in allocations:
 			var b_idx: int = int(alloc["building_index"])
 			var num_homes: int = int(alloc["habitable_units"])
-			if num_homes <= 0 or res_type_code == "NONE":
+			if num_homes <= 0:
 				continue
 
+			var floor_units: Array = alloc.get("floor_units", [])
+			var res_segments: Array[Dictionary] = []
+			for fl_entry in floor_units:
+				if fl_entry is Dictionary and str(fl_entry.get("sector", "")).to_upper() == "RESIDENTIAL":
+					var seg_units: int = int(fl_entry.get("units", 0))
+					if seg_units > 0:
+						res_segments.append({
+							"level": int(fl_entry.get("level", 0)),
+							"building_class": str(fl_entry.get("building_class", "")),
+							"units": seg_units
+						})
+			if res_segments.is_empty():
+				var fallback_res_class: String = str(alloc.get("residential_class", "")).strip_edges()
+				assert(not fallback_res_class.is_empty(),
+					"FATAL: [PremisesWorkplaceBuilder] Building allocation %d in '%s' has habitable_units=%d without residential_class or floor_units." % [b_idx, dist_id, num_homes])
+				res_segments.append({
+					"level": 0,
+					"building_class": fallback_res_class,
+					"units": num_homes
+				})
+
 			var building_name := ""
-			if is_multi_flat_block:
-				var b_root: String = str(bldg_roots[rng.randi() % bldg_roots.size()])
-				var b_suf: String = str(bldg_suffixes[rng.randi() % bldg_suffixes.size()])
-				building_name = "%s %s" % [b_root, b_suf]
+			var flat_counter: int = 0
 
-			for u_idx in range(num_homes):
-				var unit_door := ""
-				var unit_name := ""
-				if is_multi_flat_block:
-					var flat_num: int = u_idx + 1
-					unit_door = fmt_flat_door.replace("{door}", str(flat_num))
-					unit_name = fmt_flat_unit.replace("{door}", str(flat_num)).replace("{building}", building_name)
-				else:
-					if int(naming["street_door_counter"]) > int(naming["active_street_cap"]):
-						var next_street: Dictionary = _pick_unique_street(street_roots, street_suffixes, naming["used_streets"], rng)
-						naming["street_root"] = next_street["root"]
-						naming["parcel_street_name"] = next_street["full"]
-						naming["street_door_counter"] = 1
-						naming["active_street_cap"] = rng.randi_range(street_cap_min, street_cap_max)
+			for seg in res_segments:
+				var seg_level: int = int(seg["level"])
+				var res_type_code: String = str(seg["building_class"]).strip_edges().to_upper()
+				assert(res_tenants_cfg.has(res_type_code) and res_tenants_cfg[res_type_code] is Dictionary,
+					"FATAL: [PremisesWorkplaceBuilder] Residential class '%s' not found in building_classes['residential_tenants']." % res_type_code)
+				var res_class_def: Dictionary = res_tenants_cfg[res_type_code]
+				assert(res_class_def.has("tenure_type"),
+					"FATAL: [PremisesWorkplaceBuilder] Residential class '%s' missing mandatory 'tenure_type'." % res_type_code)
+				var tenure_type: String = str(res_class_def["tenure_type"])
+				var unit_cap: int = int(res_class_def.get("default_capacity", 5))
+				var res_type_id: int = DB_MANAGER.get_label_id("RESIDENCE_TYPE", res_type_code)
+				var seg_count: int = int(seg["units"])
+				var is_upper_or_multi: bool = (seg_level > 0 or seg_count > 1)
 
-					var door_num: int = int(naming["street_door_counter"])
-					naming["street_door_counter"] = door_num + 1
-					unit_door = fmt_street_door.replace("{door}", str(door_num))
-					unit_name = fmt_street_unit.replace("{door}", str(door_num)).replace("{street}", str(naming["parcel_street_name"]))
+				if is_upper_or_multi and building_name.is_empty():
+					var b_root: String = str(bldg_roots[rng.randi() % bldg_roots.size()])
+					var b_suf: String = str(bldg_suffixes[rng.randi() % bldg_suffixes.size()])
+					building_name = "%s %s" % [b_root, b_suf]
 
-				var is_vacant: int = 1 if (rng.randf() < 0.03) else 0
-				var res_owner_sql: String = "'%s'" % default_civic_org_id if tenure_type == "COUNCIL_TENANT" else "NULL"
+				for _u_idx in range(seg_count):
+					var unit_door := ""
+					var unit_name := ""
+					if is_upper_or_multi:
+						flat_counter += 1
+						var door_token: String = ("F%d-%d" % [seg_level, flat_counter]) if seg_level != 0 else str(flat_counter)
+						unit_door = fmt_flat_door.replace("{door}", door_token)
+						unit_name = fmt_flat_unit.replace("{door}", door_token).replace("{building}", building_name)
+					else:
+						if int(naming["street_door_counter"]) > int(naming["active_street_cap"]):
+							var next_street: Dictionary = _pick_unique_street(street_roots, street_suffixes, naming["used_streets"], rng)
+							naming["street_root"] = next_street["root"]
+							naming["parcel_street_name"] = next_street["full"]
+							naming["street_door_counter"] = 1
+							naming["active_street_cap"] = rng.randi_range(street_cap_min, street_cap_max)
 
-				estab_inserts.append("""
-					INSERT INTO establishments (
-						establishment_id, district_id, building_index, unit_door_number,
-						owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-					) VALUES (%d, '%s', %d, '%s', %s, '%s', %d, 5, %d, %d, NULL, %d);
-				""" % [
-					est_id, dist_id, b_idx, unit_door, res_owner_sql,
-					unit_name.replace("'", "''"), res_unit_cat_id, is_vacant, sim_start_day, reason_world_gen_id
-				])
+						var door_num: int = int(naming["street_door_counter"])
+						naming["street_door_counter"] = door_num + 1
+						unit_door = fmt_street_door.replace("{door}", str(door_num))
+						unit_name = fmt_street_unit.replace("{door}", str(door_num)).replace("{street}", str(naming["parcel_street_name"]))
 
-				if is_vacant == 0:
-					var cult: Dictionary = roll_household_culture(cultural, rng, district_type)
-					var eth_id: int = DB_MANAGER.get_label_id("ETHNICITY", cult["ethnicity"])
-					var religion_id: int = DB_MANAGER.get_label_id("RELIGION", cult["religion"])
+					var is_vacant: int = 1 if (rng.randf() < 0.03) else 0
+					var res_owner_sql: String = "'%s'" % default_civic_org_id if tenure_type == "COUNCIL_TENANT" else "NULL"
 
-					household_inserts.append("""
-						INSERT INTO households (
-							household_id, establishment_id, head_resident_id, residence_type_id,
-							wealth_bracket_id, ethnicity_id, religion_id,
-							valid_from, valid_to, change_reason_id
-						) VALUES (%d, %d, NULL, %d, %d, %d, %d, %d, NULL, %d);
+					estab_inserts.append("""
+						INSERT INTO establishments (
+							establishment_id, district_id, building_index, unit_door_number,
+							owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
+						) VALUES (%d, '%s', %d, '%s', %s, '%s', %d, %d, %d, %d, NULL, %d);
 					""" % [
-						current_household_id, est_id, res_type_id,
-						wealth_bracket, eth_id, religion_id, sim_start_day, reason_world_gen_id
+						est_id, dist_id, b_idx, unit_door, res_owner_sql,
+						unit_name.replace("'", "''"), res_unit_cat_id, unit_cap, is_vacant, sim_start_day, reason_world_gen_id
 					])
 
-					generated_households.append({
-						"household_id": current_household_id,
-						"establishment_id": est_id,
-						"district_id": dist_id,
-						"district_type": district_type,
-						"ethnicity": cult["ethnicity"],
-						"ethnicity_id": eth_id,
-						"religion": cult["religion"],
-						"religion_id": religion_id,
-						"surnames_pool": cult["surnames_pool"],
-						"unemp_rate": float(arch.get("unemployment_rate_range", [0.10, 0.15])[0])
-					})
-					current_household_id += 1
+					if is_vacant == 0:
+						var cult: Dictionary = roll_household_culture(cultural, rng, district_type)
+						var eth_id: int = DB_MANAGER.get_label_id("ETHNICITY", cult["ethnicity"])
+						var religion_id: int = DB_MANAGER.get_label_id("RELIGION", cult["religion"])
 
-				est_id += 1
-				district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+						household_inserts.append("""
+							INSERT INTO households (
+								household_id, establishment_id, head_resident_id, residence_type_id,
+								wealth_bracket_id, ethnicity_id, religion_id,
+								valid_from, valid_to, change_reason_id
+							) VALUES (%d, %d, NULL, %d, %d, %d, %d, %d, NULL, %d);
+						""" % [
+							current_household_id, est_id, res_type_id,
+							initial_wealth_bracket, eth_id, religion_id, sim_start_day, reason_world_gen_id
+						])
+
+						generated_households.append({
+							"household_id": current_household_id,
+							"establishment_id": est_id,
+							"district_id": dist_id,
+							"district_type": district_type,
+							"ethnicity": cult["ethnicity"],
+							"ethnicity_id": eth_id,
+							"religion": cult["religion"],
+							"religion_id": religion_id,
+							"surnames_pool": cult["surnames_pool"],
+							"unemp_rate": float(arch.get("unemployment_rate_range", [0.10, 0.15])[0])
+						})
+						current_household_id += 1
+
+					est_id += 1
+					district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+
+					# Co-located Household Domestic Service Establishment & Tied Quarters (driven by building_classes)
+					var co_cat_code: String = str(arch.get("establishment_category", "")).strip_edges().to_upper()
+					if is_vacant == 0 and not co_cat_code.is_empty() and not bool(arch.get("is_public_landmark", false)):
+						var co_class_def: Dictionary = _lookup_building_class(building_classes, co_cat_code)
+						assert(not co_class_def.is_empty(),
+							"FATAL: [PremisesWorkplaceBuilder] Co-located establishment_category '%s' on residential archetype '%s' not found in building_classes!" % [co_cat_code, district_type])
+						var co_estab_id: int = est_id
+						var co_cap: int = int(co_class_def.get("default_capacity", 4))
+						var co_cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", co_cat_code)
+						var co_title: String = ("%s — Household Service" % unit_name).replace("'", "''")
+						var co_sector: String = str(co_class_def.get("sector", "COMMERCIAL")).to_upper()
+
+						estab_inserts.append("""
+							INSERT INTO establishments (
+								establishment_id, district_id, building_index, unit_door_number,
+								owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
+							) VALUES (%d, '%s', %d, 'HOUSEHOLD_SERVICE', NULL, '%s', %d, %d, 0, %d, NULL, %d);
+						""" % [co_estab_id, dist_id, b_idx, co_title, co_cat_id, co_cap, sim_start_day, reason_world_gen_id])
+
+						_register_est_cat(by_cat, co_cat_code, co_estab_id, dist_id, co_cap)
+						var co_wage_bias: float = _roll_employer_wage_bias(rng)
+						employer_wage_biases[co_estab_id] = co_wage_bias
+						current_slot_id = expand_staffing_slots(
+							available_job_slots, job_slot_inserts, current_slot_id, co_estab_id, dist_id,
+							co_sector, co_class_def, job_definitions, co_wage_bias, sim_start_day, reason_world_gen_id, rng
+						)
+						est_id += 1
+						district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+
+						var tied_res_co: Dictionary = _generate_tied_units_from_building_class(
+							co_class_def, building_classes, available_tied_housing, estab_inserts,
+							est_id, total_tied_units_count, dist_id, b_idx, unit_name, "",
+							co_estab_id, initial_wealth_bracket, res_unit_cat_id,
+							sim_start_day, reason_world_gen_id, district_estab_counts
+						)
+						est_id = int(tied_res_co["est_id"])
+						total_tied_units_count = int(tied_res_co["total_tied_units_count"])
 
 		if block_idx > 0 and block_idx % batch_size == 0:
 			DB_MANAGER.execute_batch(estab_inserts)
 			DB_MANAGER.execute_batch(household_inserts)
+			if not job_slot_inserts.is_empty():
+				DB_MANAGER.execute_batch(job_slot_inserts)
+				job_slot_inserts.clear()
 			estab_inserts.clear()
 			household_inserts.clear()
 			if on_progress.is_valid():
@@ -701,9 +718,13 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 		DB_MANAGER.execute_batch(estab_inserts)
 	if not household_inserts.is_empty():
 		DB_MANAGER.execute_batch(household_inserts)
+	if not job_slot_inserts.is_empty():
+		DB_MANAGER.execute_batch(job_slot_inserts)
 
 	state["est_id"] = est_id
 	state["current_household_id"] = current_household_id
+	state["current_slot_id"] = current_slot_id
+	state["total_tied_units_count"] = total_tied_units_count
 
 ## Phase C: Allocates commercial & industrial establishments based on population/demand rules and generates job slots
 static func build_commercial_industrial_and_slots(state: Dictionary, on_progress: Callable = Callable()) -> void:
@@ -748,7 +769,7 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 		var d: Dictionary = districts[dist_id]
 		var district_type: String = str(d.get("district_type", ""))
 		var arch: Dictionary = archetypes[district_type]
-		if bool(d.get("is_vacant_plot", arch.get("is_vacant_plot", false))):
+		if bool(d.get("is_vacant_plot", false)) or bool(arch.get("is_vacant_plot", false)):
 			block_idx += 1
 			continue
 
@@ -1230,18 +1251,100 @@ static func _resolve_proprietor_culture(
 		"surnames_pool": eth_profile.get("surnames_pool", "surnames")
 	}
 
-static func _extract_housing_profiles(arch: Dictionary) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if not arch.has("housing_profile"):
-		return result
-	var hp = arch["housing_profile"]
-	if hp is Array:
-		for item in hp:
-			if item is Dictionary:
-				result.append(item)
-	elif hp is Dictionary and not hp.is_empty():
-		result.append(hp)
-	return result
+static func _generate_tied_units_from_building_class(
+	class_def: Dictionary,
+	building_classes: Dictionary,
+	available_tied_housing: Dictionary,
+	estab_inserts: Array[String],
+	starting_est_id: int,
+	starting_tied_count: int,
+	dist_id: String,
+	building_idx: int,
+	parent_display_label: String,
+	owner_org_id: String,
+	parent_workplace_id: int,
+	initial_wealth_bracket: int,
+	res_unit_cat_id: int,
+	sim_start_day: int,
+	reason_world_gen_id: int,
+	district_estab_counts: Dictionary
+) -> Dictionary:
+	var est_id: int = starting_est_id
+	var total_tied_units_count: int = starting_tied_count
+	var tied_accomms_cfg: Dictionary = building_classes.get("tied_accommodations", {})
+	var requested_counts: Dictionary = {}
+
+	if class_def.has("staffing_roster") and class_def["staffing_roster"] is Array:
+		for r_item in class_def["staffing_roster"]:
+			if not (r_item is Dictionary):
+				continue
+			var t_key: String = str(r_item.get("tied_accomodation", "")).strip_edges()
+			if t_key.is_empty():
+				continue
+			var t_range: Array = r_item.get("target_count", [1, 1])
+			var t_max: int = maxi(1, int(t_range[t_range.size() - 1]))
+			requested_counts[t_key] = int(requested_counts.get(t_key, 0)) + t_max
+
+	if class_def.has("client_profile") and class_def["client_profile"] is Dictionary:
+		var c_prof: Dictionary = class_def["client_profile"]
+		var ct_key: String = str(c_prof.get("tied_accomodation", "")).strip_edges()
+		if not ct_key.is_empty():
+			var c_cap: int = int(class_def.get("default_capacity", 60))
+			requested_counts[ct_key] = maxi(int(requested_counts.get(ct_key, 0)), maxi(1, int(round(float(c_cap) / 2.0))))
+
+	var owner_sql: String = "'%s'" % owner_org_id if not owner_org_id.is_empty() else "NULL"
+
+	for tied_type in requested_counts.keys():
+		var t_code: String = str(tied_type)
+		assert(tied_accomms_cfg.has(t_code) and tied_accomms_cfg[t_code] is Dictionary,
+			"FATAL: [PremisesWorkplaceBuilder] Tied accommodation '%s' missing from building_classes['tied_accommodations']." % t_code)
+		var t_spec: Dictionary = tied_accomms_cfg[t_code]
+		assert(t_spec.has("tenure_type") and t_spec.has("default_capacity"),
+			"FATAL: [PremisesWorkplaceBuilder] tied_accommodations['%s'] missing tenure_type or default_capacity." % t_code)
+
+		var int_res_type_id: int = DB_MANAGER.get_label_id("RESIDENCE_TYPE", t_code)
+		var int_tenure_type: String = str(t_spec["tenure_type"])
+		var max_cap_units: int = maxi(1, int(round(float(t_spec["default_capacity"]) / 2.0)))
+		var units_to_generate: int = clampi(int(requested_counts[t_code]), 1, mini(max_cap_units, 60))
+
+		if not available_tied_housing.has(t_code):
+			available_tied_housing[t_code] = []
+
+		for u_idx in range(units_to_generate):
+			var unit_num: int = u_idx + 1
+			var unit_door: String = "Room %d" % unit_num
+			var unit_title: String = "%s %s %s" % [parent_display_label, t_code.replace("_", " ").capitalize(), unit_door]
+
+			estab_inserts.append("""
+				INSERT INTO establishments (
+					establishment_id, district_id, building_index, unit_door_number,
+					owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
+				) VALUES (%d, '%s', %d, '%s', %s, '%s', %d, 2, 1, %d, NULL, %d);
+			""" % [
+				est_id, dist_id, building_idx, unit_door, owner_sql,
+				unit_title.replace("'", "''"), res_unit_cat_id, sim_start_day, reason_world_gen_id
+			])
+
+			available_tied_housing[t_code].append({
+				"establishment_id": est_id,
+				"district_id": dist_id,
+				"residence_type": t_code,
+				"residence_type_id": int_res_type_id,
+				"wealth_bracket_id": initial_wealth_bracket,
+				"tenure_type": int_tenure_type,
+				"parent_workplace_id": parent_workplace_id,
+				"require_unmarried": bool(t_spec.get("require_unmarried", false)),
+				"relocates_family": bool(t_spec.get("relocates_family", false))
+			})
+
+			total_tied_units_count += 1
+			est_id += 1
+			district_estab_counts[dist_id] = int(district_estab_counts.get(dist_id, 0)) + 1
+
+	return {
+		"est_id": est_id,
+		"total_tied_units_count": total_tied_units_count
+	}
 
 ## Resolves standardized schedule, wage bracket, and unsocial/shift uplift for a role
 static func resolve_standardized_compensation(
@@ -1455,7 +1558,7 @@ static func expand_staffing_slots(
 		var contract_type_id: int = DB_MANAGER.get_label_id("CONTRACT_TYPE", contract_type_code)
 		var contract_class: String = str(master.get("contract_class", "FORMAL_LEGAL"))
 		var formal_class_id: int = DB_MANAGER.get_label_id("CONTRACT_CLASS", contract_class)
-		var default_edu: String = str(master.get("education_required", "NO_FORMAL"))
+		var default_edu: String = str(master.get("education_required", "EDUCATION_LEVEL_1"))
 		var fallback_edu_id: int = DB_MANAGER.get_label_id("EDUCATION_LEVEL", default_edu)
 		var fallback_role_id: int = DB_MANAGER.get_label_id("ROLE_TITLE", fallback_job)
 

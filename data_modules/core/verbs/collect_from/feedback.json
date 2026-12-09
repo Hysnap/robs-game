@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "verb_token": "COLLECT_FROM"
+  },
+  "SUCCESS": [
+    "Picked up {amount}x {item_id} from {source_id} at {target_node_id}. All {done}, {boss}.",
+    "Collected {amount}x {item_id} from {source_id} without any fuss. Everything's {done}.",
+    "Made the run to {target_node_id} and got the {item_id} off {source_id}, {boss}."
+  ],
+  "SUCCESS:CONSENSUAL": [
+    "Called in at {target_node_id} and collected {amount}x {item_id} from {source_id}. All {done}, {boss}.",
+    "{source_id} had the {amount}x {item_id} ready and waiting. Signed off and {done}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Got to {source_id}, {boss}, but they didn't have {amount}x {item_id} on hand.",
+    "{source_id} came up short on {item_id}—couldn't lift the full lot."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't get over to {target_node_id} to make the pickup, {boss}.",
+    "No sign of {source_id} at {target_node_id}—came back empty-handed."
+  ],
+  "OUTSIDE_HOURS": [
+    "Turned up at {target_node_id} for the pickup, {boss}, but {shut}.",
+    "Was {waiting} outside {target_node_id}, {boss}, but {shut} before I could collect."
+  ]
+}

@@ -42,6 +42,7 @@ static func _project_residential_payload(raw_docket: Dictionary) -> Dictionary:
 		view_data["local_pub_name"] = ""
 
 	var residents_summary: Array[String] = []
+	var residents_links: Array[Dictionary] = []
 	for r in view_data.get("residents", []):
 		if not (r is Dictionary):
 			continue
@@ -49,13 +50,22 @@ static func _project_residential_payload(raw_docket: Dictionary) -> Dictionary:
 			var decade: int = int(r.get("age_decade", 30))
 			residents_summary.append("%s (Age %d+)" % [TranslationServer.translate("UI_MASKED_OCCUPANT"), decade])
 		else:
+			var r_id: int = int(r.get("resident_id", 0))
 			var r_name: String = str(r.get("full_name", ""))
 			var r_age: int = int(r.get("age", 0))
 			var r_occ: String = str(r.get("occupation", ""))
+			var sub_line: String = ("Age %d • %s" % [r_age, r_occ]) if not r_occ.is_empty() else ("Age %d" % r_age)
 			if not r_occ.is_empty():
 				residents_summary.append("%s (Age %d) — %s" % [r_name, r_age, r_occ])
 			else:
 				residents_summary.append("%s (Age %d)" % [r_name, r_age])
+			if r_id > 0:
+				residents_links.append({
+					"resident_id": r_id,
+					"name": r_name,
+					"summary_line": sub_line
+				})
 
 	view_data["residents_summary"] = residents_summary
+	view_data["residents_links"] = residents_links
 	return view_data

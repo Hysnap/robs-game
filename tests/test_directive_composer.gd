@@ -41,6 +41,11 @@ func _init() -> void:
 	# TEST SUITE 2: Authentic District Display Name Resolution
 	# -------------------------------------------------------------
 	print("\n--- [SUITE 2] Testing District Name Resolution ---")
+	var district_known_at_zero: bool = INTEL_MANAGER.is_entity_known(0.0, "DISTRICT")
+	var zero_district_fields: Array[String] = INTEL_MANAGER.get_exposed_fields(0.0, "DISTRICT")
+	print("  District known at 0.0 score: %s | Fields: %s" % [str(district_known_at_zero), str(zero_district_fields)])
+	assert(district_known_at_zero, "FAILED: intel_exposure rules must treat DISTRICT as known at 0.0 score.")
+
 	var mock_world_state: Dictionary = {
 		"metadata": {"current_sim_day": 10},
 		"residents": {
@@ -79,10 +84,11 @@ func _init() -> void:
 			assert(loc.get("display") == "Digbeth High Street", "FAILED: Expected 'Digbeth High Street', got '%s'" % loc.get("display"))
 		elif loc.get("id") == "DISTRICT_HIDDEN_01":
 			found_hidden = true
+			assert(loc.get("display") == "Hidden Yard", "FAILED: Expected 'Hidden Yard', got '%s'" % loc.get("display"))
 
 	assert(found_nechells and found_digbeth, "FAILED: Could not find resolved known districts in cache.")
-	assert(not found_hidden, "FAILED: Undiscovered district should not be included in locations cache.")
-	print("  ✓ PASS: Internal engine tokens cleanly resolved to authentic ward names via continuous intel scores.")
+	assert(found_hidden, "FAILED: Zero-intel district must be included with display name per intel_exposure rules.")
+	print("  ✓ PASS: District display names resolve cleanly at 0.0 intel score per intel_exposure rules.")
 
 	# -------------------------------------------------------------
 	# TEST SUITE 3: Imprecise Cost Estimation & Perception Fuzzing

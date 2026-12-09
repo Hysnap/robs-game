@@ -1,0 +1,460 @@
+{
+  "_meta": {
+    "era": "1870-1914",
+    "region": "United Kingdom",
+    "version": "1.0.0",
+    "description": "Victorian and Edwardian UK (1870-1914) municipal clustering scales, Bank Holidays Act 1871 calendar, Municipal Corporation, Poor Law Union, Voluntary Infirmary, GPO, and Friendly Societies."
+  },
+  "hierarchy_scales": {
+    "blocks_per_borough": 90,
+    "neighbourhood_block_span": 16,
+    "family_size_min": 1,
+    "family_size_max": 6
+  },
+  "borough_clustering": {
+    "allocation_model": "uk_concentric_organic",
+    "target_population_per_ward": 25000.0,
+    "core_radius_ratio": 0.22,
+    "cardinal_sectors": 4,
+    "outer_ring_angle_offset_deg": 60.0,
+    "central_core_borough": {
+      "borough_id": "BOROUGH_CORE",
+      "display_name": "Municipal Corporation & Central Ward"
+    }
+  },
+  "holiday_calendar": {
+    "non_working_days_of_week": [7],
+    "banking_non_working_days_of_week": [7],
+    "rules": [
+      {
+        "id": "GOOD_FRIDAY",
+        "type": "EASTER_OFFSET",
+        "offset_days": -2,
+        "valid_from_year": 1752
+      },
+      {
+        "id": "EASTER_MONDAY",
+        "type": "EASTER_OFFSET",
+        "offset_days": 1,
+        "valid_from_year": 1871
+      },
+      {
+        "id": "WHIT_MONDAY",
+        "type": "EASTER_OFFSET",
+        "offset_days": 50,
+        "valid_from_year": 1871
+      },
+      {
+        "id": "AUGUST_BANK_HOLIDAY",
+        "type": "NTH_WEEKDAY",
+        "month": 8,
+        "weekday": 1,
+        "nth": 1,
+        "valid_from_year": 1871
+      },
+      {
+        "id": "CHRISTMAS_DAY",
+        "type": "FIXED",
+        "month": 12,
+        "day": 25,
+        "observed": "NEXT_WEEKDAY",
+        "valid_from_year": 1752
+      },
+      {
+        "id": "BOXING_DAY",
+        "type": "FIXED",
+        "month": 12,
+        "day": 26,
+        "observed": "NEXT_WEEKDAY",
+        "valid_from_year": 1871
+      }
+    ],
+    "one_off_dates": [
+      { "id": "GOLDEN_JUBILEE_1887", "year": 1887, "month": 6, "day": 21 },
+      { "id": "DIAMOND_JUBILEE_1897", "year": 1897, "month": 6, "day": 22 },
+      { "id": "CORONATION_1902", "year": 1902, "month": 8, "day": 9 },
+      { "id": "CORONATION_1911", "year": 1911, "month": 6, "day": 22 }
+    ]
+  },
+  "institutions": {
+    "default_civic_org_id": "ORG:CIVIC",
+    "seeded_organizations": [
+      {
+        "org_id": "ORG:CIVIC",
+        "parent_org_id": null,
+        "autonomy_mode": "DIRECT",
+        "display_name": "Municipal Corporation & Town Council",
+        "org_type": "CIVIC",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "PUBLIC_DISBURSER",
+        "owns_civic_anchors": true,
+        "owns_council_housing": false,
+        "matched_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:CORPORATION_CLERK",
+        "parent_org_id": "ORG:CIVIC",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Town Clerk & Borough Administration",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:CORPORATION_SANITARY",
+        "parent_org_id": "ORG:CIVIC",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Inspector of Nuisances & Sanitary Department",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:PARISH_OVERSEERS",
+        "parent_org_id": "ORG:CIVIC",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Overseers of the Poor & Borough Rate Collectors",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "PUBLIC_DISBURSER",
+        "host_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:CORPORATION_SURVEYOR",
+        "parent_org_id": "ORG:CIVIC",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Borough Surveyor, Paving & Nightsoil Works",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["LOCAL_GOVERNMENT", "TOWN_HALL"],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:POOR_LAW_UNION",
+        "parent_org_id": null,
+        "autonomy_mode": "ARMS_LENGTH",
+        "display_name": "Board of Guardians & Poor Law Union",
+        "org_type": "INSTITUTION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "PUBLIC_DISBURSER",
+        "matched_categories": ["JOBCENTRE"],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:POLICE_FORCE",
+        "parent_org_id": null,
+        "autonomy_mode": "DIRECT",
+        "display_name": "Borough Police Force & Watch Committee",
+        "org_type": "INSTITUTION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "matched_categories": ["POLICE_HQ", "POLICE_STATION"],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:POLICE_BOROUGH_DIVISIONS",
+        "parent_org_id": "ORG:POLICE_FORCE",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Ward Police Divisions",
+        "org_type": "DIVISION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "per_borough_template": {
+          "org_id_pattern": "ORG:POLICE_DIV_{borough_slug}",
+          "display_name_pattern": "{borough_name} Police Division"
+        },
+        "matched_categories": ["POLICE_STATION"],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:POLICE_DETECTIVE",
+        "parent_org_id": "ORG:POLICE_FORCE",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Detective Department",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["POLICE_HQ", "POLICE_STATION"],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:VOLUNTARY_INFIRMARY",
+        "parent_org_id": null,
+        "autonomy_mode": "ARMS_LENGTH",
+        "display_name": "Voluntary General Infirmary & Dispensary",
+        "org_type": "INSTITUTION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "matched_categories": ["HOSPITAL", "CLINIC"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_ACCIDENT_WARD",
+        "parent_org_id": "ORG:VOLUNTARY_INFIRMARY",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Casualty & Accident Ward",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_PHYSICIANS",
+        "parent_org_id": "ORG:VOLUNTARY_INFIRMARY",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Physicians & Fever Wards",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_SURGEONS",
+        "parent_org_id": "ORG:VOLUNTARY_INFIRMARY",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Surgical Wards & Operating Theatre",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_DEADHOUSE",
+        "parent_org_id": "ORG:VOLUNTARY_INFIRMARY",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Deadhouse & Apothecary Dispensary",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "MONTHLY_LAST_WORKING_DAY"
+      },
+      {
+        "org_id": "ORG:HOSP_DOMESTIC",
+        "parent_org_id": "ORG:VOLUNTARY_INFIRMARY",
+        "autonomy_mode": "DIRECT",
+        "display_name": "Matron's Staff, Nurses & Porters",
+        "org_type": "DEPARTMENT",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "host_categories": ["HOSPITAL"],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:POST_OFFICE",
+        "parent_org_id": null,
+        "autonomy_mode": "DIRECT",
+        "display_name": "General Post Office (GPO)",
+        "org_type": "INSTITUTION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "POSTAL_AGENT",
+        "matched_categories": [
+          "POST_OFFICE",
+          "SUB_POST_OFFICE",
+          "POSTAL_SORTING_OFFICE"
+        ],
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:PRUDENTIAL",
+        "parent_org_id": null,
+        "autonomy_mode": "ARMS_LENGTH",
+        "display_name": "Prudential Assurance Company",
+        "org_type": "COMPANY",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:PROVIDENT_FINANCIAL",
+        "parent_org_id": null,
+        "autonomy_mode": "ARMS_LENGTH",
+        "display_name": "Provident Clothing & Supply Company",
+        "org_type": "COMPANY",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      },
+      {
+        "org_id": "ORG:FRIENDLY_SOCIETY",
+        "parent_org_id": null,
+        "autonomy_mode": "ARMS_LENGTH",
+        "display_name": "Ancient Order of Foresters & Oddfellows",
+        "org_type": "INSTITUTION",
+        "legal_status": "FORMAL",
+        "institution_rail_class": "STANDARD",
+        "default_pay_cadence": "WEEKLY_FRIDAY"
+      }
+    ],
+    "site_wing_templates": {
+      "HOSPITAL": [
+        {
+          "wing_code": "ACCIDENT_WARD",
+          "name_suffix": "Casualty & Accident Ward",
+          "category_code": "HOSPITAL",
+          "owner_org_id": "ORG:HOSP_ACCIDENT_WARD",
+          "capacity_ratio": 0.25
+        },
+        {
+          "wing_code": "DEADHOUSE_DISPENSARY",
+          "name_suffix": "Deadhouse & Apothecary Dispensary",
+          "category_code": "HOSPITAL",
+          "owner_org_id": "ORG:HOSP_DEADHOUSE",
+          "capacity_ratio": 0.15
+        },
+        {
+          "wing_code": "NURSING_DOMESTIC",
+          "name_suffix": "Nurses' Home, Washhouse & Porters Lodge",
+          "category_code": "HOSPITAL",
+          "owner_org_id": "ORG:HOSP_DOMESTIC",
+          "capacity_ratio": 0.2
+        }
+      ],
+      "POLICE_HQ": [
+        {
+          "wing_code": "DETECTIVE_OFFICE",
+          "name_suffix": "Detective Department & Rogues' Gallery",
+          "category_code": "POLICE_HQ",
+          "owner_org_id": "ORG:POLICE_DETECTIVE",
+          "capacity_ratio": 0.3
+        },
+        {
+          "wing_code": "WATCH_CELLS",
+          "name_suffix": "Charge Room & Bridewell Cells",
+          "category_code": "POLICE_HQ",
+          "owner_org_id": "ORG:POLICE_FORCE",
+          "capacity_ratio": 0.3
+        }
+      ],
+      "LOCAL_GOVERNMENT": [
+        {
+          "wing_code": "RATES_OVERSEERS",
+          "name_suffix": "Poor Rate & Overseers' Office",
+          "category_code": "LOCAL_GOVERNMENT",
+          "owner_org_id": "ORG:PARISH_OVERSEERS",
+          "capacity_ratio": 0.3
+        },
+        {
+          "wing_code": "SANITARY_SURVEYOR",
+          "name_suffix": "Borough Surveyor & Sanitary Yard",
+          "category_code": "LOCAL_GOVERNMENT",
+          "owner_org_id": "ORG:CORPORATION_SURVEYOR",
+          "capacity_ratio": 0.3
+        }
+      ]
+    }
+  },
+  "anchor_controls": {
+    "default_spatial_radius_m": 2500.0,
+    "prefer_same_district": true,
+    "dole_civic_categories": ["JOBCENTRE", "LOCAL_GOVERNMENT"],
+    "fallback_establishment_id": 1,
+    "school_categories": {
+      "CHILD": "PRIMARY_SCHOOL",
+      "STUDENT": "SECONDARY_SCHOOL",
+      "HIGHER_ED_STUDENT": "UNIVERSITY_OR_POLYTECHNIC"
+    },
+    "category_aliases": {
+      "CLINIC": ["HOSPITAL", "GP_SURGERY"],
+      "TOWN_HALL": ["LOCAL_GOVERNMENT"],
+      "COURT": ["MAGISTRATES_COURT"]
+    }
+  },
+  "wealth_bracket_rules": {
+    "initial_wealth_bracket": 2,
+    "recalculation_mode": "RESIDENT_EARNINGS_AND_DEPENDENTS",
+    "dependent_weight": 0.25,
+    "brackets": [
+      {
+        "bracket_id": 1,
+        "min_effective_income": 0.0
+      },
+      {
+        "bracket_id": 2,
+        "min_effective_income": 0.85
+      },
+      {
+        "bracket_id": 3,
+        "min_effective_income": 1.75
+      },
+      {
+        "bracket_id": 4,
+        "min_effective_income": 3.5
+      }
+    ]
+  },
+  "labor_allocation_controls": {
+    "labor_allocation_mode": "RESIDENT_TO_JOB",
+    "consolidate_existing_employers_first": false,
+    "leave_unfilled_slots_vacant": true
+  },
+  "civic_schedules": {
+    "authority_org_id": "ORG:POOR_LAW_UNION",
+    "unemployment_sign_on": {
+      "cohort_count": 5,
+      "cohort_weekdays": [1, 2, 3, 4, 5],
+      "recurrence_days": 7,
+      "giro_settlement_working_days": 0,
+      "sign_on_location_category": "JOBCENTRE",
+      "giro_encash_location_category": "JOBCENTRE"
+    },
+    "state_pension": {
+      "weekday": 5,
+      "recurrence_days": 7,
+      "encash_location_category": "POST_OFFICE"
+    },
+    "employer_default_paydays": {
+      "WEEKLY": { "weekday": 6, "recurrence_days": 7 },
+      "FORTNIGHTLY": { "weekday": 6, "recurrence_days": 14 },
+      "MONTHLY": { "rule": "LAST_WORKING_DAY", "recurrence_days": 28 }
+    }
+  },
+  "postal_rules": {
+    "classes": {
+      "FIRST_CLASS": {
+        "label_token": "UI_POST_FIRST_CLASS",
+        "is_physical": true,
+        "stamps_commodity_id": "POSTAGE_STAMP_1ST"
+      },
+      "SECOND_CLASS": {
+        "label_token": "UI_POST_SECOND_CLASS",
+        "is_physical": true,
+        "stamps_commodity_id": "POSTAGE_STAMP_2ND"
+      },
+      "ELECTRONIC_NOTICE": {
+        "label_token": "UI_POST_ELECTRONIC_NOTICE",
+        "is_physical": false,
+        "stamps_commodity_id": ""
+      }
+    },
+    "era_schedules": [
+      {
+        "valid_from_year": 1840,
+        "valid_to_year": 1914,
+        "deliveries_per_day": 3,
+        "delivery_windows": [
+          "MORNING_ROUND",
+          "MIDDAY_ROUND",
+          "AFTERNOON_ROUND"
+        ],
+        "distance_days_per_hop": 0.0,
+        "postage_paid_by": "SENDER",
+        "transit_days": {
+          "FIRST_CLASS": 1,
+          "SECOND_CLASS": 2,
+          "ELECTRONIC_NOTICE": 0
+        }
+      }
+    ]
+  }
+}

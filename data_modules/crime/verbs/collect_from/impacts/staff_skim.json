@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "scope": "VERB_IMPACT_RULE",
+    "description": "Staff skim rule when collecting goods or cash from a source entity."
+  },
+  "metric_id": "STAFF_SKIM",
+  "flow": "TAKE_FROM_SOURCE",
+  "entity_field": "source_id",
+  "item_field": "item_id",
+  "volume_fields": ["amount"]
+}

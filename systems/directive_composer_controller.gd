@@ -205,7 +205,7 @@ static func should_show_telemetry(verb_token: String) -> bool:
 		return false
 	return bool(layout.get("target_section", {}).get("visible", true))
 
-## Filters player-known locations from IntelManager by allowed_scopes and sorts alphabetically by display name
+## Filters player-known locations from IntelManager (always preserving DISTRICT rows for district navigation) and sorts alphabetically
 static func build_locations_cache(verb_token: String, active_district_id: String, world_state: Dictionary) -> Array[Dictionary]:
 	var allowed_scopes := get_allowed_scopes(verb_token)
 	var known_locations: Array[Dictionary] = IntelManagerScript.get_known_locations(active_district_id, world_state)
@@ -215,7 +215,7 @@ static func build_locations_cache(verb_token: String, active_district_id: String
 	else:
 		for loc in known_locations:
 			var loc_type: String = str(loc.get("type", ""))
-			if allowed_scopes.has(loc_type):
+			if loc_type == "DISTRICT" or allowed_scopes.has(loc_type):
 				filtered.append(loc)
 
 	filtered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:

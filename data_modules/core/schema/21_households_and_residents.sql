@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS residents (
 	machiavellianism REAL NOT NULL DEFAULT 0.35,
 	empathy_affective REAL NOT NULL DEFAULT 0.5,
 	power_entitlement REAL NOT NULL DEFAULT 0.35,
+	available_hours_week TEXT DEFAULT NULL,
 	is_active_agent INTEGER DEFAULT 0,
 	valid_from INTEGER NOT NULL,
 	valid_to INTEGER,

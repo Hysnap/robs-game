@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "scope": "VERB_IMPACT_RULE",
+    "description": "Staff skim rule when encashing a financial instrument for cash and splitting proceeds with employer."
+  },
+  "metric_id": "STAFF_SKIM",
+  "flow": "SPLIT_ACTOR_CREDIT",
+  "destination": "ACTOR_EMPLOYER",
+  "item_id": "CASH",
+  "result_path": ["verb_impacts", "OBLIGATION", "encashed_amount"]
+}

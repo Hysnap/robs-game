@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "verb_token": "INVESTIGATE"
+  },
+  "SUCCESS": [
+    "Ran a close look into {target_entity_id} over at {target_node_id}. All {done}, {boss}.",
+    "Put {duration_ticks} ticks into checking {target_entity_id} at {target_node_id}—no bother at all.",
+    "Finished probing {target_entity_id} at {target_node_id} as asked, {boss}."
+  ],
+  "SUCCESS:CASUAL_PROBE": [
+    "Had a quick, quiet look around {target_entity_id} at {target_node_id} without raising eyebrows. All {done}, {boss}.",
+    "Did a light check on {target_entity_id} at {target_node_id}—picked up the basics cleanly, {boss}."
+  ],
+  "SUCCESS:STAKEOUT": [
+    "Kept a steady stakeout on {target_entity_id} at {target_node_id} over {duration_ticks} ticks. All {done}, {boss}.",
+    "Sat on {target_entity_id} at {target_node_id} through {duration_ticks} ticks and noted who came and went, {boss}."
+  ],
+  "SUCCESS:CASE_JOINT": [
+    "Cased {target_entity_id} at {target_node_id} top to bottom—lay of the land and routines are {done}, {boss}.",
+    "Finished a full casing of {target_entity_id} at {target_node_id} over {duration_ticks} ticks, {boss}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't get to {target_node_id} to look into {target_entity_id}, {boss}.",
+    "Wasn't in {target_node_id} with {target_entity_id} when I went to run the check."
+  ],
+  "OUTSIDE_HOURS": [
+    "Turned up at {target_node_id} to check {target_entity_id}, {boss}, but {shut}.",
+    "Was {waiting} around {target_node_id} on {target_entity_id}, {boss}, but {shut} before I could finish."
+  ],
+  "INVALID_PARAMETER": [
+    "Couldn't run that check on {target_entity_id} at {target_node_id}, {boss}—the setup on the order didn't line up."
+  ]
+}

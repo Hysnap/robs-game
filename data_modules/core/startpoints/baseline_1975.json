@@ -1,0 +1,111 @@
+{
+  "_meta": {
+    "scenario_id": "BASELINE_NA_1975",
+    "theme": "core",
+    "era": "1975",
+    "description": "Generic North America 1975 baseline startpoint with a single principal operator."
+  },
+  "starting_metadata": {
+    "calendar_year": 1975,
+    "calendar_month": 1,
+    "current_week_tick": 1,
+    "current_day_tick": 1
+  },
+  "starting_obligations": {
+    "clean_bank_balance": 250.0,
+    "debt_balance": 0.0
+  },
+  "starting_inventory": {
+    "CASH": 150.0
+  },
+  "starting_operations": {
+    "fatigue": 0.0,
+    "active_device": "LANDLINE_BOOTH"
+  },
+  "debug_rules": {
+    "all_items_in_all_stores": false,
+    "infinite_stock": false,
+    "infinite_funds": false,
+    "crew_cognition": false
+  },
+  "crew_generation_criteria": {
+    "target_count": 1,
+    "age_min": 22,
+    "age_max": 35,
+    "pipeline": [
+      {
+        "strategy": "SAME_HOUSEHOLD_KIN"
+      }
+    ],
+    "secondary_contract": {
+      "employer_entity_id": "PRINCIPAL_ENTERPRISE",
+      "contract_class_code": "FORMAL_LEGAL",
+      "schedule_window_code": "FLEXIBLE",
+      "fallback_schedule_window_code": "FLEXIBLE",
+      "weekly_hours": 40.0,
+      "compensation_rate": 0.0
+    }
+  },
+  "starting_staff": {
+    "crew_0": {
+      "slot_id": "crew_0",
+      "role": "LEADER",
+      "tier": "TIER_1_COORDINATOR",
+      "stress": 0.0,
+      "fatigue": 0.0,
+      "loyalty": 1.0,
+      "inventory": {
+        "CASH": 50.0
+      }
+    }
+  },
+  "starting_knowledge_seeding": {
+    "org_share_scope": "ALL",
+    "org_share_disclosure_level": 0.8,
+    "org_hq_commercial_radius_m": 1500.0,
+    "key_personnel_roles": ["LEADER"],
+    "additional_org_operating_establishments": [],
+    "efforts": {
+      "home_district": 85.0,
+      "home_establishment": 9999.0,
+      "housemate": 250.0,
+      "inter_crew": 200.0,
+      "work_establishment": 120.0,
+      "local_pub": 80.0,
+      "church": 60.0,
+      "direct_contact": 65.0,
+      "direct_contact_home": 65.0,
+      "direct_contact_work": 55.0,
+      "home_street_establishment": 6.0,
+      "home_commercial_establishment": 30.0,
+      "hq_establishment": 150.0,
+      "key_personnel_residence": 90.0,
+      "org_operating_establishment": 120.0,
+      "org_hq_commercial": 15.0,
+      "org_hq_orbit_district": 15.0,
+      "public_landmark_establishment": 15.0,
+      "public_city_centre_district": 15.0
+    },
+    "caps": {
+      "home_district": 75.0,
+      "home_establishment": 99.95,
+      "housemate": 95.0,
+      "inter_crew": 95.0,
+      "work_establishment": 75.0,
+      "local_pub": 65.0,
+      "church": 55.0,
+      "direct_contact": 65.0,
+      "direct_contact_home": 60.0,
+      "direct_contact_work": 55.0,
+      "home_street_establishment": 15.0,
+      "home_commercial_establishment": 40.0,
+      "hq_establishment": 99.95,
+      "key_personnel_residence": 85.0,
+      "org_operating_establishment": 90.0,
+      "org_hq_commercial": 25.0,
+      "org_hq_orbit_district": 25.0,
+      "public_landmark_establishment": 25.0,
+      "public_city_centre_district": 25.0
+    }
+  }
+}

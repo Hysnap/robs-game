@@ -4,6 +4,7 @@ extends SceneTree
 const ImpactRouterScript = preload("res://systems/impacts/impact_router.gd")
 const UniversalMetricSinkScript = preload("res://systems/impacts/universal_metric_sink.gd")
 const IntelManagerScript = preload("res://systems/multilayer_info_loop/intel_manager.gd")
+const SpatialRoutePlannerScript = preload("res://systems/spatial_route_planner.gd")
 
 func _init() -> void:
 	print("\n--- [Test] Verifying Impact Routing, STANDINGS Inheritance & INTOXICATION ---")
@@ -71,6 +72,7 @@ func _test_standings_routes_and_inheritance() -> bool:
 func _test_intoxication_resident_route_zero_staff_fallback() -> bool:
 	ImpactRouterScript.reset()
 	ImpactRouterScript.autoload_sinks("res://data_modules/core/impacts/")
+	ImpactRouterScript.autoload_sinks("res://data_modules/crime/impacts/")
 
 	if not ImpactRouterScript.has_sink("INTOXICATION"):
 		printerr("FAIL [Intoxication]: INTOXICATION sink not mounted.")
@@ -103,16 +105,27 @@ func _test_intoxication_resident_route_zero_staff_fallback() -> bool:
 func _test_profile_scale_bounds_and_cycle_reset() -> bool:
 	ImpactRouterScript.reset()
 	ImpactRouterScript.autoload_sinks("res://data_modules/core/impacts/")
+	ImpactRouterScript.autoload_sinks("res://data_modules/crime/impacts/")
 
 	var ws: Dictionary = {
+		"commodity_registry": {
+			"FRESH_MILK": {
+				"decay_properties": {
+					"impact": {"model": "LINEAR_PER_UNIT", "factor": -0.25, "params": {}},
+					"degrades_to": "SPOILED_MILK"
+				}
+			}
+		},
 		"districts": {"D1": {"zone_health_index": 80.0, "actual_police_heat": 0.0}},
 		"residents": {
-			"101": {"shift_time_spent": 167.0, "fatigue": 95.0, "actual_skim": 90.0}
+			'101': {"shift_time_spent": 667.0, "fatigue": 95.0, "skim_willingness": 90.0}
+		},
+		"establishments": {
+			501: {"inventory": {"FRESH_MILK": 4.0}}
 		},
 		"staff": {
-			"101": {"shift_time_spent": 10.0, "fatigue": 10.0, "actual_skim": 10.0}
-		},
-		"inventory": {"ITEM_A": {"STOCK": 3.0}}
+			'101': {"shift_time_spent": 10.0, "fatigue": 10.0, "skim_willingness": 10.0}
+		}
 	}
 
 	ImpactRouterScript.dispatch_delta(ws, "D1", "ZONE_HEALTH", -10.0)
@@ -130,40 +143,36 @@ func _test_profile_scale_bounds_and_cycle_reset() -> bool:
 		return false
 
 	ImpactRouterScript.dispatch_delta(ws, "101", "OPERATIONAL_TIME", 10.0)
-	if not is_equal_approx(float(ws["residents"]["101"]["shift_time_spent"]), 168.0):
-		printerr("FAIL [Profile Scales]: OPERATIONAL_TIME must respect its declared 168-hour ceiling.")
+	if not is_equal_approx(float(ws["residents"]["101"]["shift_time_spent"]), 672.0):
+		printerr("FAIL [Profile Scales]: OPERATIONAL_TIME must respect its declared 672-lot ceiling.")
+		return false
+	if not _test_route_operational_time_lots():
 		return false
 
 	ImpactRouterScript.dispatch_delta(ws, "101", "WORKER_FATIGUE", 10.0)
 	ImpactRouterScript.dispatch_delta(ws, "101", "STAFF_SKIM", 20.0)
 	if not (
 		is_equal_approx(float(ws["residents"]["101"]["fatigue"]), 100.0)
-		and is_equal_approx(float(ws["residents"]["101"]["actual_skim"]), 100.0)
+		and is_equal_approx(float(ws["residents"]["101"]["skim_willingness"]), 100.0)
 	):
 		printerr("FAIL [Profile Routes]: Actor fallback metrics must write to RESIDENT records and honor their ceilings.")
 		return false
 	if not (
 		is_equal_approx(float(ws["staff"]["101"]["fatigue"]), 10.0)
-		and is_equal_approx(float(ws["staff"]["101"]["actual_skim"]), 10.0)
+		and is_equal_approx(float(ws["staff"]["101"]["skim_willingness"]), 10.0)
 		and is_equal_approx(float(ws["staff"]["101"]["shift_time_spent"]), 10.0)
 	):
 		printerr("FAIL [Profile Routes]: Actor fallback metrics must not mutate the staff container.")
 		return false
-
-	ImpactRouterScript.dispatch_delta(ws, "ITEM_A", "INVENTORY", -10.0)
-	if not is_equal_approx(float(ws["inventory"]["ITEM_A"]["STOCK"]), 0.0):
-		printerr("FAIL [Profile Scales]: INVENTORY must route to STOCK and clamp at zero.")
+	ws["residents"]["101"]["skim_willingness"] = 40.0
+	ImpactRouterScript.dispatch_ambient_tick(ws)
+	if not is_equal_approx(float(ws["residents"]["101"]["skim_willingness"]), 40.0):
+		printerr("FAIL [Profile Ambient]: STAFF_SKIM willingness must not grow through ambient ticks.")
 		return false
 
-	var baseline_sink = UniversalMetricSinkScript.new({
-		"metric_id": "TEST_BASELINE",
-		"metric_class": "FACTUAL_COUNTER",
-		"target_scope": "INVENTORY",
-		"tuning": {"default_baseline_test": 10.0}
-	})
-	baseline_sink.apply_delta(ws, "ITEM_BASELINE", 1.0)
-	if not is_equal_approx(float(ws["inventory"]["ITEM_BASELINE"]["STOCK"]), 11.0):
-		printerr("FAIL [Profile Scales]: Profile-specific default baselines must initialize new routed values.")
+	var est_inv: Dictionary = ws["establishments"][501]["inventory"]
+	if not is_equal_approx(float(est_inv.get("FRESH_MILK", 0.0)), 3.0) or not is_equal_approx(float(est_inv.get("SPOILED_MILK", 0.0)), 1.0):
+		printerr("FAIL [Entity Inventory Decay]: Expected FRESH_MILK=3.0 and SPOILED_MILK=1.0 on establishment 501, got %s." % str(est_inv))
 		return false
 
 	ImpactRouterScript.dispatch_cycle_start(ws)
@@ -171,7 +180,52 @@ func _test_profile_scale_bounds_and_cycle_reset() -> bool:
 		printerr("FAIL [Profile Scales]: OPERATIONAL_TIME must reset at cycle start.")
 		return false
 
-	print("  PASS [3/4]: Profile bounds, baseline, inventory route and cycle reset verified.")
+	print("  PASS [3/4]: Profile bounds, entity inventory decay and cycle reset verified.")
+	return true
+
+func _test_route_operational_time_lots() -> bool:
+	var path_nodes: Array[String] = ["A", "B"]
+	var leg_a: Dictionary = SpatialRoutePlannerScript._evaluate_service_leg(
+		{}, {}, "WALK", "A", "B", 1000.0, 15.0, 0.0, path_nodes
+	)
+	var leg_b: Dictionary = SpatialRoutePlannerScript._evaluate_service_leg(
+		{}, {}, "WALK", "B", "C", 1000.0, 15.0, 0.0, path_nodes
+	)
+	if not (
+		is_equal_approx(float(leg_a.get("duration_minutes", 0.0)), 4.0)
+		and int(leg_a.get("operational_time", 0)) == 1
+	):
+		printerr("FAIL [Route Time]: A four-minute leg must round up to one 15-minute lot.")
+		return false
+
+	var route_legs: Array[Dictionary] = [leg_a, leg_b]
+	var route: Dictionary = SpatialRoutePlannerScript._finalize_plan_totals(
+		"TEST", "WALK", "SHORTEST", route_legs, 0.0, 0.0
+	)
+	if not (
+		is_equal_approx(float(route.get("total_duration_minutes", 0.0)), 8.0)
+		and int(route.get("total_operational_time", 0)) == 1
+	):
+		printerr("FAIL [Route Time]: The complete route must round its total duration once.")
+		return false
+
+	var waited_leg: Dictionary = SpatialRoutePlannerScript._evaluate_service_leg(
+		{}, {}, "WALK", "A", "B", 1000.0, 15.0, 12.0, path_nodes
+	)
+	if not (
+		is_equal_approx(float(waited_leg.get("duration_minutes", 0.0)), 16.0)
+		and int(waited_leg.get("operational_time", 0)) == 2
+	):
+		printerr("FAIL [Route Time]: Waiting minutes must be included before rounding to 15-minute lots.")
+		return false
+
+	var long_leg: Dictionary = SpatialRoutePlannerScript._evaluate_service_leg(
+		{}, {}, "WALK", "A", "B", 4000.0, 15.0, 0.0, path_nodes
+	)
+	if not is_equal_approx(float(long_leg.get("operational_time", 0)), 2.0):
+		printerr("FAIL [Route Time]: A 16-minute leg must round up to two 15-minute lots.")
+		return false
+
 	return true
 
 func _test_unmapped_scope_fails_loud() -> bool:

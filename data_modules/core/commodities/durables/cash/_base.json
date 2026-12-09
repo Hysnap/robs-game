@@ -1,9 +1,13 @@
 {
-  "_meta": {
-    "schema_version": "1.0.0",
-    "tier_level": 3,
-    "scope_id": "CRIME_DURABLES_CASH",
-    "display_scope": "Crime -> Durables -> Cash",
-    "description": "Establishes baseline properties for the Crime -> Durables -> Cash commodity scope."
-  }
+	"_meta": {
+		"schema_version": "1.0.0",
+		"tier_level": 3,
+		"scope_id": "CORE_DURABLES_CASH",
+		"display_scope": "Core -> Durables -> Cash",
+		"description": "Sets pricing basis for physical cash while inheriting durable properties from durables/_base.json."
+	},
+	"pricing_basis": {
+		"quantity": 1,
+		"unit": "UNIT"
+	}
 }

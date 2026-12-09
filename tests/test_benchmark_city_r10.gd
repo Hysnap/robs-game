@@ -3,7 +3,6 @@ extends SceneTree
 
 const CITY_RADIUS: int = 10
 const BENCH_SEED: String = "bench-r10-deferred-index"
-const BENCH_DB_PATH: String = "user://benchmark_r10.db"
 
 func _initialize() -> void:
 	call_deferred("_run_benchmark")
@@ -11,55 +10,34 @@ func _initialize() -> void:
 func _run_benchmark() -> void:
 	await process_frame
 
-	var gs := ScenarioManifestManager.get_game_state()
-	assert(gs != null and "world_state" in gs, "FATAL: [BenchmarkR10] GameState autoload unavailable.")
-	gs.initialize_fresh_state()
-	gs.world_state["metadata"]["active_seed"] = BENCH_SEED
-
 	var gen_cfg: Dictionary = DBManager.get_city_generation_config()
 	var mode: String = str(gen_cfg.get("pipeline_mode", "UNKNOWN"))
 	print("\n==========================================================================")
 	print("   HEADLESS BENCHMARK: RADIUS %d CITY (%s)" % [CITY_RADIUS, mode])
 	print("==========================================================================")
 
-	var total_t0: int = Time.get_ticks_msec()
 	var mem_start_mb: float = float(OS.get_static_memory_usage()) / (1024.0 * 1024.0)
 
-	# 1. Fresh isolated SQLite DB
-	var ok_db: bool = DBManager.initialize_database(true, BENCH_DB_PATH)
-	assert(ok_db, "FATAL: [BenchmarkR10] Failed to initialize %s" % BENCH_DB_PATH)
+	# 1. Run full live city + society generation pipeline via shared TestSocietyFactory (force_rebuild = true)
+	var ws: Dictionary = await TestSocietyFactory.create_test_world(
+		CITY_RADIUS, CITY_RADIUS, BENCH_SEED, true
+	)
+	assert(not ws.is_empty(), "FATAL: [BenchmarkR10] TestSocietyFactory returned an empty world_state.")
 
-	# 2. Concentric Radial Layout via CustomCityCrafter (no 3D building meshes)
-	var city_crafter := CustomCityCrafter.new()
-	city_crafter.name = "BenchmarkCityCrafter"
-	var base_config: Resource = ScenarioManifestManager.get_city_configuration()
-	var config_instance: Resource = base_config.duplicate()
-	config_instance.set("city_radius", CITY_RADIUS)
-	if "enable_building_spawning" in config_instance:
-		config_instance.set("enable_building_spawning", false)
-	city_crafter.city_configuration = config_instance
-	root.add_child(city_crafter)
-	await process_frame
+	var metrics: Dictionary = TestSocietyFactory.get_last_build_metrics()
+	assert(not metrics.is_empty() and not bool(metrics.get("used_cache", true)),
+		"FATAL: [BenchmarkR10] Expected fresh uncached build metrics from TestSocietyFactory.")
 
-	var t0_streets: int = Time.get_ticks_msec()
-	await city_crafter.generate_city_async(BENCH_SEED)
-	var streets_ms: int = Time.get_ticks_msec() - t0_streets
+	var district_count: int = int(metrics.get("district_count", 0))
+	var streets_ms: int = int(metrics.get("streets_ms", 0))
+	var districts_ms: int = int(metrics.get("districts_ms", 0))
+	var soc_ms: Dictionary = metrics.get("society_stage_ms", {})
+	var total_ms: int = int(metrics.get("total_ms", 0))
 
-	# 3. Ingest Districts
-	var t0_districts: int = Time.get_ticks_msec()
-	CitySpatialAdapter.ingest_citycrafter_generation(city_crafter, gs.world_state, BENCH_SEED)
-	var districts_ms: int = Time.get_ticks_msec() - t0_districts
-	var district_count: int = gs.world_state.get("districts", {}).size()
-
-	# 4. Run Society Generation (deferred-index phased pipeline or legacy via business_rules.cfg)
-	await SocialNetworkGenerator.generate_city_society(gs.world_state, BENCH_SEED, false)
-	var soc_ms: Dictionary = SocialNetworkGenerator.get_last_stage_durations_ms()
-
-	var total_ms: int = Time.get_ticks_msec() - total_t0
 	var mem_end_mb: float = float(OS.get_static_memory_usage()) / (1024.0 * 1024.0)
 	var mem_peak_mb: float = float(OS.get_static_memory_peak_usage()) / (1024.0 * 1024.0)
 
-	# 5. Query Final Entity Counts from SQLite
+	# 2. Query Final Entity Counts from SQLite
 	var counts: Array = SocietyQueries.get_audit_entity_counts(DBManager)
 
 	print("\n==========================================================================")
@@ -79,9 +57,6 @@ func _run_benchmark() -> void:
 		print("  • %-22s: %d" % [str(row["entity"]), int(row["count"])])
 	print("==========================================================================\n")
 
-	# 6. Clean Teardown
-	if city_crafter.get_parent():
-		city_crafter.get_parent().remove_child(city_crafter)
-	city_crafter.free()
+	# 3. Clean Teardown
 	DBManager.close_database()
 	quit(0)

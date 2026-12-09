@@ -1,0 +1,91 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "scope": "STAFF_SKIM_RULES",
+    "description": "Turn-start willingness parameters, logarithmic skim curve, and eligible action flows for STAFF_SKIM."
+  },
+  "willingness": {
+    "loyalty_field": "loyalty",
+    "state_field": "skim_willingness",
+    "scale": 100.0
+  },
+  "calculation": {
+    "threshold_loyalty": 0.6,
+    "maximum_fraction": 0.25,
+    "curve_scale": 9.0
+  },
+  "actions": {
+    "BUY": {
+      "flow": "TAKE_FROM_SOURCE",
+      "entity_field": "supplier_id",
+      "item_field": "item_id",
+      "volume_fields": ["amount"]
+    },
+    "COLLECT_FROM": {
+      "flow": "TAKE_FROM_SOURCE",
+      "entity_field": "source_id",
+      "item_field": "item_id",
+      "volume_fields": ["amount"]
+    },
+    "COLLECT_OBLIGATION": {
+      "flow": "TAKE_FROM_SOURCE",
+      "entity_field": "counterparty_id",
+      "item_id": "CASH",
+      "volume_fields": ["amount"]
+    },
+    "ENCASH_INSTRUMENT": {
+      "flow": "SPLIT_ACTOR_CREDIT",
+      "destination": "ACTOR_EMPLOYER",
+      "item_id": "CASH",
+      "result_path": ["verb_impacts", "OBLIGATION", "encashed_amount"]
+    },
+    "MAKE": {
+      "flow": "SPLIT_ACTOR_CREDIT",
+      "destination": "ACTOR_EMPLOYER",
+      "item_field": "target_item",
+      "volume_fields": ["amount"]
+    },
+    "GIVE": {
+      "flow": "RECOVER_FROM_RECIPIENT",
+      "entity_field": "recipient_id",
+      "item_field": "item_id",
+      "volume_fields": ["amount"]
+    },
+    "RECEIVE": {
+      "flow": "TAKE_FROM_SOURCE",
+      "entity_field": "source_id",
+      "item_field": "item_id",
+      "volume_fields": ["amount"]
+    },
+    "RETRIEVE_ITEMS": {
+      "flow": "TAKE_FROM_SOURCE",
+      "entity_field": "cache_id",
+      "item_field": "item_id",
+      "volume_fields": ["amount"]
+    },
+    "SECRETE_ITEMS": {
+      "flow": "RECOVER_FROM_RECIPIENT",
+      "entity_field": "cache_id",
+      "item_field": "item_id",
+      "volume_fields": ["amount"]
+    },
+    "SELL": {
+      "flow": "SPLIT_ACTOR_CREDIT",
+      "destination": "ACTOR_EMPLOYER",
+      "item_id": "CASH",
+      "volume_fields": ["amount", "unit_cost"]
+    },
+    "STORE_ITEMS": {
+      "flow": "RECOVER_FROM_RECIPIENT",
+      "entity_field": "venue_id",
+      "item_field": "item_id",
+      "volume_fields": ["amount"]
+    },
+    "WITHDRAW_ITEMS": {
+      "flow": "TAKE_FROM_SOURCE",
+      "entity_field": "establishment_id",
+      "item_field": "item_id",
+      "volume_fields": ["amount"]
+    }
+  }
+}

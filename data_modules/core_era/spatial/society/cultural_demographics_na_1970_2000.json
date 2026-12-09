@@ -1,0 +1,155 @@
+{
+  "_meta": {
+    "region": "North America",
+    "era": "1970-2000",
+    "description": "Generic North America 1970-2000 demographic weights for ethnic background and religious denominations by district density."
+  },
+  "defaults": {
+    "fallback_ethnicity": "WHITE_AMERICAN",
+    "secular_or_unaffiliated_religion_key": "SECULAR_NONE"
+  },
+  "ethnicities": {
+    "WHITE_AMERICAN": {
+      "display_name": "White American",
+      "religion_distribution": {
+        "PROTESTANT_OTHER": 0.44,
+        "CATHOLIC": 0.24,
+        "PENTECOSTAL_PROTESTANT": 0.12,
+        "JEWISH_PROGRESSIVE": 0.01,
+        "SECULAR_NONE": 0.19
+      },
+      "surnames_pool": "surnames"
+    },
+    "WHITE_IRISH": {
+      "display_name": "Irish American",
+      "religion_distribution": {
+        "CATHOLIC": 0.78,
+        "PROTESTANT_OTHER": 0.12,
+        "SECULAR_NONE": 0.1
+      },
+      "surnames_pool": "surnames_irish"
+    },
+    "AFRICAN_AMERICAN": {
+      "display_name": "African American",
+      "religion_distribution": {
+        "PENTECOSTAL_PROTESTANT": 0.48,
+        "PROTESTANT_OTHER": 0.34,
+        "CATHOLIC": 0.06,
+        "MUSLIM": 0.02,
+        "SECULAR_NONE": 0.1
+      },
+      "surnames_pool": "surnames"
+    },
+    "HISPANIC_LATINO": {
+      "display_name": "Hispanic / Latino",
+      "religion_distribution": {
+        "CATHOLIC": 0.76,
+        "PENTECOSTAL_PROTESTANT": 0.1,
+        "PROTESTANT_OTHER": 0.05,
+        "SECULAR_NONE": 0.09
+      },
+      "surnames_pool": "surnames_mediterranean"
+    },
+    "ITALIAN_MEDITERRANEAN": {
+      "display_name": "Italian / Mediterranean American",
+      "religion_distribution": {
+        "CATHOLIC": 0.74,
+        "EASTERN_ORTHODOX": 0.1,
+        "PROTESTANT_OTHER": 0.06,
+        "SECULAR_NONE": 0.1
+      },
+      "surnames_pool": "surnames_mediterranean"
+    },
+    "POLISH_CENTRAL_EUROPEAN": {
+      "display_name": "Polish / Central European American",
+      "religion_distribution": {
+        "CATHOLIC": 0.68,
+        "PROTESTANT_OTHER": 0.12,
+        "EASTERN_ORTHODOX": 0.06,
+        "JEWISH_PROGRESSIVE": 0.02,
+        "SECULAR_NONE": 0.12
+      },
+      "surnames_pool": "surnames_polish_czech"
+    },
+    "EASTERN_EUROPEAN": {
+      "display_name": "Eastern European American",
+      "religion_distribution": {
+        "EASTERN_ORTHODOX": 0.56,
+        "CATHOLIC": 0.22,
+        "PROTESTANT_OTHER": 0.08,
+        "JEWISH_CONSERVATIVE": 0.02,
+        "SECULAR_NONE": 0.12
+      },
+      "surnames_pool": "surnames_eastern_european"
+    },
+    "JEWISH_AMERICAN": {
+      "display_name": "Jewish American",
+      "religion_distribution": {
+        "JEWISH_ORTHODOX": 0.08,
+        "JEWISH_CONSERVATIVE": 0.32,
+        "JEWISH_PROGRESSIVE": 0.44,
+        "SECULAR_NONE": 0.16
+      },
+      "surnames_pool": "surnames_jewish"
+    },
+    "CHINESE_EAST_ASIAN": {
+      "display_name": "Chinese / East Asian American",
+      "religion_distribution": {
+        "BUDDHIST": 0.38,
+        "PROTESTANT_OTHER": 0.2,
+        "CATHOLIC": 0.08,
+        "SECULAR_NONE": 0.34
+      },
+      "surnames_pool": "surnames_chinese"
+    },
+    "SOUTH_ASIAN": {
+      "display_name": "South Asian American",
+      "religion_distribution": {
+        "HINDU": 0.44,
+        "MUSLIM": 0.28,
+        "SIKH": 0.14,
+        "PROTESTANT_OTHER": 0.04,
+        "SECULAR_NONE": 0.1
+      },
+      "surnames_pool": "surnames_south_asian"
+    }
+  },
+  "district_ethnic_weights": {
+    "high_density": {
+      "WHITE_AMERICAN": 0.38,
+      "AFRICAN_AMERICAN": 0.28,
+      "HISPANIC_LATINO": 0.15,
+      "WHITE_IRISH": 0.06,
+      "ITALIAN_MEDITERRANEAN": 0.045,
+      "POLISH_CENTRAL_EUROPEAN": 0.03,
+      "CHINESE_EAST_ASIAN": 0.02,
+      "JEWISH_AMERICAN": 0.015,
+      "EASTERN_EUROPEAN": 0.01,
+      "SOUTH_ASIAN": 0.01
+    },
+    "suburban_low_density": {
+      "WHITE_AMERICAN": 0.72,
+      "WHITE_IRISH": 0.08,
+      "AFRICAN_AMERICAN": 0.055,
+      "HISPANIC_LATINO": 0.045,
+      "ITALIAN_MEDITERRANEAN": 0.035,
+      "JEWISH_AMERICAN": 0.025,
+      "POLISH_CENTRAL_EUROPEAN": 0.02,
+      "CHINESE_EAST_ASIAN": 0.01,
+      "SOUTH_ASIAN": 0.006,
+      "EASTERN_EUROPEAN": 0.004
+    },
+    "commercial": {
+      "WHITE_AMERICAN": 0.54,
+      "AFRICAN_AMERICAN": 0.17,
+      "HISPANIC_LATINO": 0.11,
+      "WHITE_IRISH": 0.06,
+      "ITALIAN_MEDITERRANEAN": 0.04,
+      "JEWISH_AMERICAN": 0.025,
+      "CHINESE_EAST_ASIAN": 0.02,
+      "POLISH_CENTRAL_EUROPEAN": 0.018,
+      "SOUTH_ASIAN": 0.01,
+      "EASTERN_EUROPEAN": 0.007
+    }
+  }
+}

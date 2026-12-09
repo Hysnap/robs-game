@@ -35,12 +35,12 @@ static func emit_binding_logic(row: Dictionary) -> Array[String]:
 	var r_type: String = row.get("type", "TEXT_METRIC").to_upper()
 	
 	# Map legacy aliases
-	if r_type == "CIVIC_SUMMARY":
-		r_type = "LINKED_LIST"
-	elif r_type == "LIST":
-		r_type = "ITEM_LIST"
-	elif r_type == "DROPDOWN":
-		r_type = "OPTION_DROPDOWN"
+	# if r_type == "CIVIC_SUMMARY":
+	#	r_type = "LINKED_LIST"
+	# elif r_type == "LIST":
+	# 	r_type = "ITEM_LIST"
+	# elif r_type == "DROPDOWN":
+	#	r_type = "OPTION_DROPDOWN"
 
 	if _cached_binders.has(r_type):
 		var binder_script = _cached_binders[r_type]

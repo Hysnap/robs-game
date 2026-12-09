@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "verb_token": "PAUSE_STANDING_ORDERS"
+  },
+  "SUCCESS": [
+    "Put the regular standing orders on hold for today, {boss}—back to normal tomorrow.",
+    "Paused recurring orders for today's run. All {done}, {boss}.",
+    "Standing off the usual routine for today so we can focus, {boss}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't pause recurring orders, {boss}—no valid operative lined up for that.",
+    "No active operative found to put today's standing orders on hold, {boss}."
+  ]
+}

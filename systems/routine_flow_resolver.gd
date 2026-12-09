@@ -688,7 +688,7 @@ static func _resolve_pub_block(
 		return {}
 
 	var visits_per_week: float = float(pub_cfg["base_weekly_visits"]) + ((float(res_row["extraversion"]) - 0.5) * float(pub_cfg["extraversion_weight"]))
-	if _resident_has_tag(int(res_row["resident_id"]), "ADDICTION_ALCOHOL"):
+	if _resident_has_tag(int(res_row["resident_id"]), "BEHAVIORAL_TAG", "ADDICTION_ALCOHOL"):
 		visits_per_week += float(pub_cfg["alcohol_tag_bonus_visits"])
 	var daily_prob: float = clampf((visits_per_week / 7.0) * (1.6 if is_weekend else 0.75), 0.0, 0.95)
 
@@ -837,15 +837,22 @@ static func _is_away_at_hour(schedule: Array, hour: float) -> bool:
 			return true
 	return false
 
-static func _resident_has_tag(resident_id: int, tag_code: String) -> bool:
+static func _resident_has_tag(resident_id: int, tag_domain: String, tag_code: String) -> bool:
+	var clean_domain: String = tag_domain.strip_edges()
+	var clean_code: String = tag_code.strip_edges()
+	assert(not clean_domain.is_empty() and not clean_code.is_empty(),
+		"FATAL: [RoutineFlowResolver] _resident_has_tag requires explicit non-empty tag_domain and tag_code.")
 	if not _has_table("resident_behavioral_tags"):
 		return false
 	var rows: Array = _DBManager.query_rows("""
 		SELECT 1 FROM resident_behavioral_tags t
 		JOIN system_labels l ON t.tag_label_id = l.label_id
-		WHERE t.resident_id = %d AND t.valid_to IS NULL AND l.code = '%s'
+		WHERE t.resident_id = %d
+		  AND t.valid_to IS NULL
+		  AND l.domain = '%s'
+		  AND l.code = '%s'
 		LIMIT 1;
-	""" % [resident_id, tag_code.replace("'", "''")])
+	""" % [resident_id, clean_domain.replace("'", "''"), clean_code.replace("'", "''")])
 	return not rows.is_empty()
 
 static func _int_array_has(arr: Array, target: int) -> bool:

@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "verb_token": "WITHDRAW_ITEMS"
+  },
+  "SUCCESS": [
+    "Drew {amount}x {item_id} out of {establishment_id} at {target_node_id}. All {done}, {boss}.",
+    "Pulled {amount}x {item_id} from {establishment_id}—no bother at all.",
+    "Got {amount}x {item_id} out of {establishment_id} as asked, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to draw {amount}x {item_id} from {establishment_id}, {boss}, but there wasn't enough stock in there.",
+    "{establishment_id} came up short on {item_id}—couldn't pull the full lot."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to draw from {establishment_id}, {boss}.",
+    "Wasn't at {target_node_id} when I went to pull stock from {establishment_id}."
+  ],
+  "OUTSIDE_HOURS": [
+    "Turned up at {target_node_id} for {establishment_id}, {boss}, but {shut}.",
+    "Was {waiting} outside {establishment_id}, {boss}, but {shut} before I could draw anything."
+  ]
+}

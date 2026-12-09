@@ -1,0 +1,307 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "scope": "FISCAL_REGIMES",
+    "jurisdiction": "UK_ENG_WALES",
+    "description": "Victorian and Edwardian UK (1870-1914) fiscal regimes in decimal GBP (£1 = 20s = 240d), covering 1870-1893, 1894-1907, and 1908-1914 Liberal welfare reforms."
+  },
+  "defaults": {
+    "wage_index_multiplier": 1.0,
+    "price_index_multiplier": 1.0,
+    "paye_income_tax": {
+      "pay_period_weeks_per_year": 52.0,
+      "personal_allowance_annual": 150.0,
+      "married_couple_allowance_annual": 0.0,
+      "bands": [
+        {
+          "band_id": "VICTORIAN_STANDARD",
+          "up_to_taxable_annual": -1.0,
+          "rate": 0.025
+        }
+      ]
+    },
+    "national_insurance": {
+      "lower_earnings_limit_weekly": 0.0,
+      "upper_earnings_limit_weekly": 3.0,
+      "employee_rate": 0.0,
+      "employer_rate": 0.0,
+      "contracted_out_rebate": 0.0
+    },
+    "vat": {
+      "registration_threshold_annual": 0.0,
+      "rates": {
+        "STANDARD": 0.0,
+        "REDUCED": 0.0,
+        "ZERO_RATED": 0.0,
+        "EXEMPT": 0.0
+      }
+    },
+    "excise_duties": {
+      "EXCISE_ALCOHOL_BEER": {
+        "calc_mode": "PER_LITRE_PURE_ALCOHOL",
+        "rate": 0.35
+      },
+      "EXCISE_ALCOHOL_SPIRITS": {
+        "calc_mode": "PER_LITRE_PURE_ALCOHOL",
+        "rate": 0.55
+      },
+      "EXCISE_TOBACCO_CIGARETTES": {
+        "calc_mode": "SPECIFIC_PLUS_AD_VALOREM",
+        "specific_per_unit": 0.0005,
+        "ad_valorem_rate": 0.1
+      },
+      "EXCISE_FUEL_HYDROCARBON": {
+        "calc_mode": "PER_UNIT_VOLUME",
+        "rate": 0.0
+      }
+    },
+    "state_pension": {
+      "pension_age_male": 99,
+      "pension_age_female": 99,
+      "single_weekly_rate": 0.0,
+      "couple_weekly_rate": 0.0,
+      "default_rail_code": "PHYSICAL_CASH",
+      "encash_location_category": "POST_OFFICE"
+    },
+    "welfare_benefits": {
+      "primary_means_tested_obligation": "INCOME_SUPPORT",
+      "unemployment_obligation": "UNEMPLOYMENT_BENEFIT",
+      "child_benefit_obligation": "CHILD_BENEFIT",
+      "disability_obligation": "DISABILITY_SUPPORT",
+      "applicable_amounts_weekly": {
+        "SINGLE_PERSON": 0.22,
+        "COUPLE_NO_DEP": 0.38,
+        "COUPLE_WITH_DEP": 0.42,
+        "LONE_PARENT": 0.28,
+        "MULTI_ADULT": 0.38
+      },
+      "dependent_child_addition_weekly": 0.075,
+      "child_benefit_per_child_weekly": 0.0,
+      "lone_parent_premium_weekly": 0.0,
+      "earnings_disregard_weekly": 0.05,
+      "taper_rate": 1.0,
+      "unemployment_benefit_flat_weekly": 0.0,
+      "default_rail_code": "PHYSICAL_CASH"
+    },
+    "housing_and_local_tax": {
+      "local_tax_mode": "PARISH_POOR_RATES",
+      "council_rent_weekly_base": 0.25,
+      "private_rent_weekly_base": 0.32,
+      "domestic_rates_weekly_base": 0.08,
+      "mortgage_base_interest_rate_annual": 0.05,
+      "housing_benefit_social_coverage_ratio": 0.0,
+      "housing_benefit_private_cap_ratio": 0.0,
+      "housing_benefit_income_taper": 1.0,
+      "direct_to_landlord_social_housing": false
+    },
+    "socioeconomic_liquidity_profiles": {
+      "BENEFIT_DEPENDENT": {
+        "unbanked_probability": 0.99,
+        "pocket_cash_target_ratio_of_weekly_net": 0.25,
+        "home_cash_target_ratio_of_weekly_net": 0.72,
+        "bank_retention_ratio": 0.02,
+        "contents_insured_probability": 0.02,
+        "crime_reporting_probability": 0.32
+      },
+      "WORKING_CLASS_MANUAL": {
+        "unbanked_probability": 0.94,
+        "pocket_cash_target_ratio_of_weekly_net": 0.28,
+        "home_cash_target_ratio_of_weekly_net": 0.62,
+        "bank_retention_ratio": 0.08,
+        "contents_insured_probability": 0.08,
+        "crime_reporting_probability": 0.48
+      },
+      "MIDDLE_INCOME_SUBURBAN": {
+        "unbanked_probability": 0.35,
+        "pocket_cash_target_ratio_of_weekly_net": 0.22,
+        "home_cash_target_ratio_of_weekly_net": 0.25,
+        "bank_retention_ratio": 0.55,
+        "contents_insured_probability": 0.68,
+        "crime_reporting_probability": 0.82
+      },
+      "AFFLUENT_UPPER": {
+        "unbanked_probability": 0.05,
+        "pocket_cash_target_ratio_of_weekly_net": 0.15,
+        "home_cash_target_ratio_of_weekly_net": 0.14,
+        "bank_retention_ratio": 0.75,
+        "contents_insured_probability": 0.92,
+        "crime_reporting_probability": 0.96
+      },
+      "INFORMAL_ILLICIT_OPERATOR": {
+        "unbanked_probability": 0.98,
+        "pocket_cash_target_ratio_of_weekly_net": 0.3,
+        "home_cash_target_ratio_of_weekly_net": 0.68,
+        "bank_retention_ratio": 0.02,
+        "contents_insured_probability": 0.02,
+        "crime_reporting_probability": 0.05
+      }
+    },
+    "crime_victimization_ripples": {
+      "insured_recovery_delay_days": 28,
+      "insured_excess_ratio": 0.1,
+      "insured_security_upgrade_delta": 0.1,
+      "default_initial_security_level": 0.15,
+      "uninsured_distress_strain_delta": 0.38,
+      "uninsured_desperation_delta": 0.15,
+      "reported_crime_district_heat_delta": 0.04,
+      "affluent_reporting_heat_multiplier": 1.85,
+      "retail_demand_contraction_per_pound_lost": 0.08,
+      "zone_health_erosion_per_uninsured_loss": 0.05
+    },
+    "macro_cohort_model": {
+      "avg_persons_per_household": 4,
+      "baseline_employment_rate": 0.78,
+      "fallback_base_weekly_wage": 1.35,
+      "disposable_to_retail_spending_ratio": 0.72,
+      "default_wealth_bracket": "WORKING_CLASS",
+      "wealth_bracket_profiles": {
+        "DESTITUTE": {
+          "socioeconomic_tier": "BENEFIT_DEPENDENT",
+          "wealth_multiplier": 0.55,
+          "default_tenure": "PRIVATE_RENT"
+        },
+        "DEPRIVED": {
+          "socioeconomic_tier": "BENEFIT_DEPENDENT",
+          "wealth_multiplier": 0.65,
+          "default_tenure": "PRIVATE_RENT"
+        },
+        "LOW_INCOME": {
+          "socioeconomic_tier": "BENEFIT_DEPENDENT",
+          "wealth_multiplier": 0.75,
+          "default_tenure": "PRIVATE_RENT"
+        },
+        "WORKING_CLASS": {
+          "socioeconomic_tier": "WORKING_CLASS_MANUAL",
+          "wealth_multiplier": 1.0,
+          "default_tenure": "PRIVATE_RENT"
+        },
+        "LOWER_MIDDLE": {
+          "socioeconomic_tier": "WORKING_CLASS_MANUAL",
+          "wealth_multiplier": 1.25,
+          "default_tenure": "PRIVATE_RENT"
+        },
+        "MIDDLE_CLASS": {
+          "socioeconomic_tier": "MIDDLE_INCOME_SUBURBAN",
+          "wealth_multiplier": 1.85,
+          "default_tenure": "MORTGAGED"
+        },
+        "SUBURBAN": {
+          "socioeconomic_tier": "MIDDLE_INCOME_SUBURBAN",
+          "wealth_multiplier": 1.85,
+          "default_tenure": "MORTGAGED"
+        },
+        "AFFLUENT": {
+          "socioeconomic_tier": "AFFLUENT_UPPER",
+          "wealth_multiplier": 3.5,
+          "default_tenure": "OWNER_OCCUPIED"
+        },
+        "UPPER_CLASS": {
+          "socioeconomic_tier": "AFFLUENT_UPPER",
+          "wealth_multiplier": 4.2,
+          "default_tenure": "OWNER_OCCUPIED"
+        },
+        "WEALTHY": {
+          "socioeconomic_tier": "AFFLUENT_UPPER",
+          "wealth_multiplier": 4.5,
+          "default_tenure": "OWNER_OCCUPIED"
+        }
+      },
+      "idiosyncratic_shortfall_defaults": {
+        "shortfall_trigger_threshold": 0.25,
+        "base_shortfall_debt": 0.5,
+        "shortfall_interest_rate": 0.2,
+        "shortfall_recurrence_days": 7,
+        "shortfall_due_offset_days": 7,
+        "default_desperation_delta": 0.06
+      }
+    }
+  },
+  "regimes": [
+    {
+      "regime_id": "UK_1870_1893",
+      "label_token": "UI_FISCAL_REGIME_UK_1870_1893",
+      "valid_from_year": 1870,
+      "valid_to_year": 1893,
+      "wage_index_multiplier": 0.92,
+      "price_index_multiplier": 0.98,
+      "paye_income_tax": {
+        "personal_allowance_annual": 150.0,
+        "bands": [
+          {
+            "band_id": "VICTORIAN_6D",
+            "up_to_taxable_annual": -1.0,
+            "rate": 0.025
+          }
+        ]
+      }
+    },
+    {
+      "regime_id": "UK_1894_1907",
+      "label_token": "UI_FISCAL_REGIME_UK_1894_1907",
+      "valid_from_year": 1894,
+      "valid_to_year": 1907,
+      "wage_index_multiplier": 1.0,
+      "price_index_multiplier": 0.96,
+      "paye_income_tax": {
+        "personal_allowance_annual": 160.0,
+        "bands": [
+          {
+            "band_id": "EDWARDIAN_9D",
+            "up_to_taxable_annual": 400.0,
+            "rate": 0.0375
+          },
+          {
+            "band_id": "EDWARDIAN_1S",
+            "up_to_taxable_annual": -1.0,
+            "rate": 0.05
+          }
+        ]
+      }
+    },
+    {
+      "regime_id": "UK_1908_1914",
+      "label_token": "UI_FISCAL_REGIME_UK_1908_1914",
+      "valid_from_year": 1908,
+      "valid_to_year": 1914,
+      "wage_index_multiplier": 1.08,
+      "price_index_multiplier": 1.04,
+      "paye_income_tax": {
+        "personal_allowance_annual": 160.0,
+        "bands": [
+          {
+            "band_id": "LIBERAL_9D",
+            "up_to_taxable_annual": 2000.0,
+            "rate": 0.0375
+          },
+          {
+            "band_id": "LIBERAL_1S2D",
+            "up_to_taxable_annual": 3000.0,
+            "rate": 0.0583
+          },
+          {
+            "band_id": "SUPERTAX_1S8D",
+            "up_to_taxable_annual": -1.0,
+            "rate": 0.0833
+          }
+        ]
+      },
+      "national_insurance": {
+        "lower_earnings_limit_weekly": 0.5,
+        "upper_earnings_limit_weekly": 3.08,
+        "employee_rate": 0.015,
+        "employer_rate": 0.012
+      },
+      "state_pension": {
+        "pension_age_male": 70,
+        "pension_age_female": 70,
+        "single_weekly_rate": 0.25,
+        "couple_weekly_rate": 0.5,
+        "default_rail_code": "PHYSICAL_CASH",
+        "encash_location_category": "POST_OFFICE"
+      },
+      "welfare_benefits": {
+        "unemployment_benefit_flat_weekly": 0.35
+      }
+    }
+  ]
+}

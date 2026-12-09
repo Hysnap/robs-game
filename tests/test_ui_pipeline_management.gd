@@ -72,11 +72,37 @@ func _run_tests_async() -> void:
 	gs.world_state = ws
 
 	var home_dist: String = str(ws.get("operations", {}).get("home_district_id", "block_0_0"))
+	var startpoint: Dictionary = ScenarioManifestManager.load_module("startpoint")
+	assert(startpoint.has("crew_generation_criteria") and startpoint["crew_generation_criteria"] is Dictionary,
+		"Active startpoint missing crew_generation_criteria.")
+	var criteria: Dictionary = startpoint["crew_generation_criteria"]
+	assert(criteria.has("target_count"), "Active startpoint crew_generation_criteria missing target_count.")
+	var expected_crew_count: int = int(criteria["target_count"])
+	assert(expected_crew_count >= 1, "Expected startpoint target_count >= 1, got %d." % expected_crew_count)
+
 	var crew_ids: Array = ws.get("residents", {}).keys()
-	assert(crew_ids.size() >= 2, "Expected at least 2 crew operatives from TestSocietyFactory.")
+	assert(crew_ids.size() == expected_crew_count,
+		"Expected %d crew operative(s) for active startpoint, got %d." % [expected_crew_count, crew_ids.size()])
 	var mgr_a_id: int = int(crew_ids[0])
-	var mgr_b_id: int = int(crew_ids[1])
-	assert(mgr_a_id > 0 and mgr_b_id > 0, "Expected integer resident IDs in ws['residents'].")
+	assert(mgr_a_id > 0, "Expected integer resident ID in ws['residents'][0].")
+
+	var mgr_b_id: int = 0
+	if crew_ids.size() >= 2:
+		mgr_b_id = int(crew_ids[1])
+	else:
+		var extra_rows: Array = DBManagerScript.query_rows(
+			"SELECT resident_id, first_name || ' ' || current_surname AS full_name FROM residents WHERE dod IS NULL AND resident_id != %d LIMIT 1;" % mgr_a_id
+		)
+		assert(not extra_rows.is_empty(), "Expected at least one additional living resident in SQLite for dyadic mandate test.")
+		mgr_b_id = int(extra_rows[0]["resident_id"])
+		ws["residents"][mgr_b_id] = {
+			"resident_id": mgr_b_id,
+			"name": str(extra_rows[0].get("full_name", str(mgr_b_id))),
+			"is_crew": true,
+			"current_district_id": home_dist,
+			"inventory": {}
+		}
+	assert(mgr_b_id > 0 and mgr_b_id != mgr_a_id, "Expected distinct integer resident IDs for managers A and B.")
 
 	TestSocietyFactoryScript.ensure_test_organization(
 		ws, "ORG:CHICKEN_FRONT", "Digbeth Fried Chicken", "ORG:CREW_ENTERPRISE", "ARMS_LENGTH", 0.72, 0.45
@@ -137,12 +163,14 @@ func _run_tests_async() -> void:
 	print("PASS 4/5: Verified create_org_mandate, grant_mandate_assistance, and revoke_org_mandate commands.")
 
 	# 5. Test complete snapshot reset & clean node teardown
+	var org_nav: Node = mgmt_view.find_child("org_hierarchy_nav", true, false)
+	assert(org_nav != null, "Expected GenOrgManagementDocket to mount org_hierarchy_nav (HIERARCHY_NAVIGATOR).")
 	mgmt_view.inscribe_entry({"author": "HQ", "text": "Manager report entry"})
 	mgmt_view.bind_data({})
-	var org_list: Node = mgmt_view.find_child("org_hierarchy_list", true, false)
-	if org_list != null:
-		for child in org_list.get_children():
-			assert(not (child is Button), "Expected org_hierarchy_list buttons cleared on empty snapshot reset.")
+	var mandate_list: Node = mgmt_view.find_child("mandate_cards", true, false)
+	if mandate_list != null:
+		for child in mandate_list.get_children():
+			assert(not (child is Button), "Expected mandate_cards buttons cleared on empty snapshot reset.")
 	print("PASS 5/5: Snapshot reset cleared bound lists cleanly.")
 
 	# Teardown

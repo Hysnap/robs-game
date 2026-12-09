@@ -1,0 +1,606 @@
+{
+  "_meta": {
+    "locale": "en_US",
+    "display_language": "English (North American)",
+    "version": "1.0.0",
+    "description": "Civic landmarks, district toponyms, borough labels, street names, street property caps, building identifiers, and era-windowed commercial/civic naming rules for generic North American urban generation."
+  },
+  "civic_sites": {
+    "local_government": [
+      "City Hall Plaza",
+      "Municipal Building",
+      "County Courthouse",
+      "Civic Center",
+      "Federal Plaza",
+      "City Council Chambers",
+      "Tax & Revenue Annex",
+      "Department of Social Services",
+      "Hall of Justice",
+      "Municipal Registry"
+    ],
+    "hospital_site": [
+      "St. Luke's General Hospital",
+      "Mercy Memorial Hospital",
+      "Metropolitan Medical Center",
+      "County General Hospital",
+      "Community Health Clinic",
+      "St. Mary's Outpatient Center",
+      "Memorial Orthopedic Annex"
+    ],
+    "university_campus": [
+      "State University Campus",
+      "St. Jude's College",
+      "Community College Annex",
+      "Faculty Row",
+      "University Avenue",
+      "Student Union Building",
+      "Science & Engineering Quadrangle",
+      "Residence Halls"
+    ]
+  },
+  "prefixes": {
+    "commercial": [
+      "Market",
+      "Main",
+      "Broadway",
+      "Liberty",
+      "Union",
+      "State",
+      "Commerce",
+      "Exchange",
+      "Central",
+      "Grand",
+      "Plaza",
+      "Midtown",
+      "Downtown",
+      "Park",
+      "First",
+      "Congress",
+      "Federal",
+      "Franklin",
+      "Washington",
+      "Lincoln"
+    ],
+    "high_density_low_rise": [
+      "Oak",
+      "Maple",
+      "Cedar",
+      "Pine",
+      "Elm",
+      "River",
+      "Harbor",
+      "Bridge",
+      "Canal",
+      "Mill",
+      "Railroad",
+      "Southside",
+      "Northside",
+      "Eastside",
+      "Westside",
+      "Spring",
+      "Cherry",
+      "Walnut",
+      "Chestnut",
+      "Spruce"
+    ],
+    "high_density_high_rise": [
+      "Parkview",
+      "Riverview",
+      "Greenfield",
+      "Fairview",
+      "Hillcrest",
+      "Crestview",
+      "Highland",
+      "Morningside",
+      "Sunnyside",
+      "Lakeside",
+      "Metro",
+      "Towers",
+      "Plaza",
+      "Lincoln",
+      "Washington",
+      "Jefferson",
+      "Madison",
+      "Harborview",
+      "Skyline",
+      "Westfield"
+    ],
+    "industrial": [
+      "Foundry",
+      "Ironworks",
+      "Canal",
+      "Rail",
+      "Freight",
+      "Mill",
+      "Wharf",
+      "Harbor",
+      "Forge",
+      "Depot",
+      "Terminal",
+      "Siding",
+      "Basin",
+      "Steel",
+      "Switchyard",
+      "Stockyards",
+      "Powerhouse",
+      "Refinery",
+      "Arsenal",
+      "Commerce"
+    ],
+    "suburban_low_density": [
+      "Oakwood",
+      "Maplewood",
+      "Cedar Grove",
+      "Pinehurst",
+      "Elmwood",
+      "Meadowbrook",
+      "Brookside",
+      "Briarwood",
+      "Greenwood",
+      "Lakewood",
+      "Silver Lake",
+      "Highland Park",
+      "Forest Hills",
+      "Pleasant Valley",
+      "Willow Creek",
+      "Fairfax",
+      "Belmont",
+      "Arlington",
+      "Beverly",
+      "Westwood"
+    ]
+  },
+  "suffixes": {
+    "commercial": [
+      "Square",
+      "Plaza",
+      "Center",
+      "Mall",
+      "Street",
+      "Avenue",
+      "Corner",
+      "Arcade",
+      "Walk",
+      "Concourse",
+      "Promenade",
+      "District",
+      "Row"
+    ],
+    "high_density_low_rise": [
+      "Street",
+      "Row",
+      "Terrace",
+      "Avenue",
+      "Corner",
+      "Alley",
+      "Place",
+      "Court",
+      "Block",
+      "Landing"
+    ],
+    "high_density_high_rise": [
+      "Projects",
+      "Towers",
+      "Plaza",
+      "Court",
+      "Heights",
+      "Gardens",
+      "Park",
+      "Apartments",
+      "Terrace",
+      "View",
+      "Commons"
+    ],
+    "industrial": [
+      "Works",
+      "Wharf",
+      "Basin",
+      "Yard",
+      "Sidings",
+      "Foundry",
+      "Industrial Park",
+      "Terminal",
+      "District",
+      "Corridor",
+      "Complex"
+    ],
+    "suburban_low_density": [
+      "Hills",
+      "Grove",
+      "Park",
+      "Heights",
+      "Meadows",
+      "Avenue",
+      "Valley",
+      "Drive",
+      "Gardens",
+      "Woods",
+      "Estates",
+      "Ridge",
+      "Creek",
+      "Hollow"
+    ]
+  },
+  "grammar": {
+    "format": "{prefix} {suffix}",
+    "duplicate_fallback": "{prefix} Heights",
+    "duplicate_fallbacks": [
+      "{prefix} Heights",
+      "North {prefix}",
+      "South {prefix}",
+      "East {prefix}",
+      "West {prefix}",
+      "Lower {prefix}",
+      "Upper {prefix}",
+      "{prefix} Park",
+      "Old {prefix}",
+      "New {prefix}"
+    ]
+  },
+  "borough_names": [
+    "Midtown",
+    "Northside",
+    "Southside",
+    "Eastgate",
+    "West End",
+    "Oakwood",
+    "Riverside",
+    "Highland Park",
+    "Cedar Grove",
+    "Fairview",
+    "Maplewood",
+    "Brookside",
+    "Silver Lake",
+    "Franklin",
+    "Lincoln",
+    "Washington",
+    "Jefferson",
+    "Madison",
+    "Bayview",
+    "Harborview",
+    "Hillcrest",
+    "Crestview",
+    "Lakewood",
+    "Meadowbrook",
+    "Sunnyside",
+    "Elmwood",
+    "Morningside",
+    "Greenwood",
+    "Westwood",
+    "Briarwood"
+  ],
+  "street_property_cap": {
+    "min": 40,
+    "max": 200
+  },
+  "street_names": {
+    "roots": [
+      "Main",
+      "Oak",
+      "Maple",
+      "Pine",
+      "Cedar",
+      "Elm",
+      "Washington",
+      "Lincoln",
+      "Jefferson",
+      "Madison",
+      "Franklin",
+      "Broadway",
+      "Market",
+      "Center",
+      "Church",
+      "Park",
+      "Lake",
+      "River",
+      "Hill",
+      "Mill",
+      "Commerce",
+      "Union",
+      "Liberty",
+      "State",
+      "First",
+      "Second",
+      "Third",
+      "Fourth",
+      "Fifth",
+      "Grant",
+      "Jackson",
+      "Chestnut",
+      "Walnut"
+    ],
+    "suffixes": [
+      "Street",
+      "Avenue",
+      "Boulevard",
+      "Road",
+      "Drive",
+      "Lane",
+      "Way",
+      "Court",
+      "Place",
+      "Terrace",
+      "Circle",
+      "Parkway"
+    ]
+  },
+  "residential_building_names": {
+    "roots": [
+      "Parkview",
+      "Riverview",
+      "Oakwood",
+      "Maplewood",
+      "Lincoln",
+      "Washington",
+      "Jefferson",
+      "Madison",
+      "Franklin",
+      "Liberty",
+      "Union",
+      "Harbor",
+      "Hillcrest",
+      "Crestview",
+      "Highland",
+      "Fairview",
+      "Greenwood",
+      "Belmont",
+      "Arlington",
+      "Lexington",
+      "Windsor",
+      "Meridian",
+      "grand",
+      "Imperial",
+      "Ambassador",
+      "Carlton",
+      "Biltmore",
+      "Astor",
+      "Century",
+      "Colonial"
+    ],
+    "suffixes": [
+      "Apartments",
+      "Towers",
+      "Arms",
+      "Plaza",
+      "Manor",
+      "Court",
+      "Terrace",
+      "Gardens",
+      "Heights",
+      "View",
+      "Commons",
+      "House"
+    ]
+  },
+  "address_formats": {
+    "flat_unit": "Apt {door}, {building}",
+    "flat_door": "Apt {door}",
+    "street_unit": "{door} {street}",
+    "street_door": "{door}",
+    "street_name": "{root} {suffix}",
+    "building_name": "{root} {suffix}"
+  },
+  "civic_naming_formats": [
+    "{district_name} {trade}",
+    "{borough_name} {trade}",
+    "{street_root} {trade}"
+  ],
+  "commercial_naming": {
+    "family_formats": [
+      "{initial}. {surname} {trade}",
+      "{surname}'s {trade}",
+      "{surname} & Sons {trade}",
+      "{surname} Family {trade}",
+      "{surname} Bros. {trade}"
+    ],
+    "location_formats": [
+      "{street_root} {trade}",
+      "{district_prefix} {trade}",
+      "{street_root} Corner {trade}"
+    ],
+    "industrial_formats": [
+      "{surname} Manufacturing & {trade}",
+      "{district_prefix} {trade}",
+      "{surname} & Co. {trade}",
+      "{street_root} {trade}",
+      "Allied {trade} Corp.",
+      "{surname} Precision {trade}"
+    ],
+    "family_trade_probability": 0.65,
+    "named_pools": {
+      "LOCAL_PUB": [
+        "Murphy's Tavern",
+        "The Corner Tap",
+        "O'Malley's Pub",
+        "The Brass Rail",
+        "The Rusty Nail",
+        "The Anchor Bar",
+        "The Cloverleaf Lounge",
+        "The Railcar Tavern",
+        "The Millwheel Bar & Grill",
+        "The Harbor Inn",
+        "The Shamrock Lounge",
+        "The Silver Dollar Saloon",
+        "The Red Barn Tavern",
+        "The Downtown Taproom",
+        "The Pine Street Bar",
+        "The Crossroads Inn",
+        "The Blue Moon Lounge",
+        "The Old Town Tavern",
+        "The Sportsman's Bar",
+        "The Ironhorse Saloon"
+      ]
+    },
+    "era_brands": {
+      "SUPERMARKET": [
+        {
+          "org_id": "ORG:AP_SUPERMARKETS",
+          "name": "A&P",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1950,
+          "valid_to_year": 2015
+        },
+        {
+          "org_id": "ORG:KROGER",
+          "name": "Kroger",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1950,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:SAFEWAY_US",
+          "name": "Safeway",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1950,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:ACME_MARKETS",
+          "name": "Acme Markets",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1950,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:PATHMARK",
+          "name": "Pathmark",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1968,
+          "valid_to_year": 2015
+        },
+        {
+          "org_id": "ORG:GRAND_UNION",
+          "name": "Grand Union",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1950,
+          "valid_to_year": 2001
+        },
+        {
+          "org_id": "ORG:FOOD_LION",
+          "name": "Food Lion",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1970,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:PIGGLY_WIGGLY",
+          "name": "Piggly Wiggly",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1950,
+          "valid_to_year": 2020
+        }
+      ],
+      "RETAIL_BANK": [
+        {
+          "org_id": "ORG:FIRST_NATIONAL_BANK",
+          "name": "First National Bank",
+          "institution_rail_class": "CLEARING_BANK",
+          "valid_from_year": 1900,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:CITIBANK",
+          "name": "Citibank",
+          "institution_rail_class": "CLEARING_BANK",
+          "valid_from_year": 1976,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:CHASE_MANHATTAN",
+          "name": "Chase Manhattan Bank",
+          "institution_rail_class": "CLEARING_BANK",
+          "valid_from_year": 1955,
+          "valid_to_year": 2000
+        },
+        {
+          "org_id": "ORG:BANK_OF_AMERICA",
+          "name": "Bank of America",
+          "institution_rail_class": "CLEARING_BANK",
+          "valid_from_year": 1930,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:CHEMICAL_BANK",
+          "name": "Chemical Bank",
+          "institution_rail_class": "CLEARING_BANK",
+          "valid_from_year": 1950,
+          "valid_to_year": 1996
+        },
+        {
+          "org_id": "ORG:MANUFACTURERS_HANOVER",
+          "name": "Manufacturers Hanover",
+          "institution_rail_class": "CLEARING_BANK",
+          "valid_from_year": 1961,
+          "valid_to_year": 1991
+        },
+        {
+          "org_id": "ORG:WELLS_FARGO",
+          "name": "Wells Fargo Bank",
+          "institution_rail_class": "CLEARING_BANK",
+          "valid_from_year": 1900,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:CITIZENS_SAVINGS_AND_LOAN",
+          "name": "Citizens Savings & Loan",
+          "institution_rail_class": "SAVINGS_INSTITUTION",
+          "valid_from_year": 1950,
+          "valid_to_year": 1995
+        }
+      ],
+      "CHEMIST_PHARMACY": [
+        {
+          "org_id": "ORG:WALGREENS",
+          "name": "Walgreens",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1920,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:CVS_PHARMACY",
+          "name": "CVS Pharmacy",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1963,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:RITE_AID",
+          "name": "Rite Aid",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1962,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:ECKERD_DRUGS",
+          "name": "Eckerd Drugs",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1950,
+          "valid_to_year": 2007
+        },
+        {
+          "org_id": "ORG:REVCO_DRUGS",
+          "name": "Revco Drugs",
+          "institution_rail_class": "STANDARD",
+          "valid_from_year": 1956,
+          "valid_to_year": 1997
+        }
+      ],
+      "SUB_POST_OFFICE": [
+        {
+          "org_id": "ORG:POST_OFFICE",
+          "name": "{street_root} Post Office",
+          "institution_rail_class": "POSTAL_AGENT",
+          "valid_from_year": 1900,
+          "valid_to_year": 2020
+        },
+        {
+          "org_id": "ORG:POST_OFFICE",
+          "name": "{district_prefix} Postal Station",
+          "institution_rail_class": "POSTAL_AGENT",
+          "valid_from_year": 1900,
+          "valid_to_year": 2020
+        }
+      ]
+    }
+  }
+}

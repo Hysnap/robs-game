@@ -6,9 +6,6 @@ signal district_selected(district_id: String)
 signal district_updated(district_id: String)
 signal world_state_reset
 
-## Path to active configuration (can be switched by scenario loaders)
-@export var active_rules_path: String = "res://data_modules/core/business_rules.cfg"
-
 ## The Canonical World State (Single Source of Truth)
 var world_state: Dictionary = {}
 
@@ -32,8 +29,15 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	initialize_fresh_state()
 
-## Discovers all installed flavour directories under res://data_modules/ (excluding core and shared)
+## Discovers all installed era directories under res://data_modules/ containing era_manifest.json
+static func discover_installed_eras() -> Array[String]:
+	return _discover_modules_by_manifest(ScenarioManifestManager.ERA_MANIFEST_FILENAME)
+
+## Discovers all installed flavour directories under res://data_modules/ containing flavour_manifest.json
 static func discover_installed_flavours() -> Array[String]:
+	return _discover_modules_by_manifest(ScenarioManifestManager.FLAVOUR_MANIFEST_FILENAME)
+
+static func _discover_modules_by_manifest(manifest_filename: String) -> Array[String]:
 	var found: Array[String] = []
 	var dir := DirAccess.open("res://data_modules/")
 	if dir == null:
@@ -44,7 +48,9 @@ static func discover_installed_flavours() -> Array[String]:
 		if entry != "." and entry != ".." and dir.current_is_dir():
 			var slug := entry.strip_edges()
 			if slug != "core" and slug != "shared" and not found.has(slug):
-				found.append(slug)
+				var manifest_path := "res://data_modules/%s/%s" % [slug, manifest_filename]
+				if FileAccess.file_exists(manifest_path):
+					found.append(slug)
 		entry = dir.get_next()
 	dir.list_dir_end()
 	found.sort()
@@ -61,16 +67,15 @@ func get_active_module_chain() -> Array[String]:
 				chain.append(slug)
 	return chain
 
-## Initializes world_state entirely from external definition files and selected flavour packs
+## Initializes world_state entirely from external definition files and selected era/flavour packs
 func initialize_fresh_state(custom_flavours: Array = []) -> void:
-	# 1. Load business_rules.cfg first so scenario flavour stack can mount before manifest modules load
-	var config := ConfigFile.new()
-	var err := config.load(active_rules_path)
-	assert(err == OK, "FATAL: [GAME_STATE] Failed to load active_rules_path '%s' (Error: %d)" % [active_rules_path, err])
+	# 1. Resolve base rules via ScenarioManifestManager before mounting era -> flavour layers
+	ScenarioManifestManager.set_active_flavours([])
+	var base_config: ConfigFile = ScenarioManifestManager.get_business_rules_config()
 
 	var raw_flavour_list: Array = custom_flavours.duplicate()
-	if raw_flavour_list.is_empty() and config.has_section_key("scenario", "active_flavours"):
-		var cfg_flavours = config.get_value("scenario", "active_flavours", [])
+	if raw_flavour_list.is_empty() and base_config.has_section_key("scenario", "active_flavours"):
+		var cfg_flavours = base_config.get_value("scenario", "active_flavours", [])
 		if cfg_flavours is Array:
 			raw_flavour_list = cfg_flavours.duplicate()
 
@@ -81,11 +86,12 @@ func initialize_fresh_state(custom_flavours: Array = []) -> void:
 			continue
 		var mod_dir := "res://data_modules/%s" % slug
 		assert(DirAccess.dir_exists_absolute(mod_dir),
-			"FATAL: [GAME_STATE] Selected flavour pack '%s' does not exist at '%s'." % [slug, mod_dir])
+			"FATAL: [GAME_STATE] Selected module pack '%s' does not exist at '%s'." % [slug, mod_dir])
 		if not normalized_flavours.has(slug):
 			normalized_flavours.append(slug)
 
 	ScenarioManifestManager.set_active_flavours(normalized_flavours)
+	var config: ConfigFile = ScenarioManifestManager.get_business_rules_config()
 
 	assert(ScenarioManifestManager.has_module("startpoint"),
 		"FATAL: [GAME_STATE] Active scenario manifest missing 'startpoint' registration.")
@@ -109,7 +115,6 @@ func initialize_fresh_state(custom_flavours: Array = []) -> void:
 		},
 		"knowledge_pools": {},
 		"staff": scenario.get("starting_staff", {}).duplicate(true),
-		"inventory": {},
 		"commodity_registry": {},
 		"recipe_registry": {},
 		"transport_registry": {},
@@ -118,13 +123,12 @@ func initialize_fresh_state(custom_flavours: Array = []) -> void:
 		"counterparties": {},
 		"selected_district_id": ""
 	}
-
-	# 3. Overlay starting metadata & operations from business_rules.cfg and persist active_flavours
+# 3. Overlay starting metadata & operations from layered rules config and persist canonical active_flavours
 	_load_section_into_state(config, "starting_metadata", "metadata")
 	_load_section_into_state(config, "starting_operations", "operations")
-	SystemLogger.log_info("[GAME_STATE] Successfully loaded baseline state from: %s" % active_rules_path)
+	SystemLogger.log_info("[GAME_STATE] Successfully loaded baseline state via ScenarioManifestManager.")
 
-	# Include any additional flavours declared inside startpoint.starting_metadata.active_flavours
+	# Include any additional layers declared inside startpoint.starting_metadata.active_flavours
 	var sp_flavours = world_state.get("metadata", {}).get("active_flavours", [])
 	if sp_flavours is Array:
 		var added_from_sp := false
@@ -134,30 +138,32 @@ func initialize_fresh_state(custom_flavours: Array = []) -> void:
 				continue
 			var sp_dir := "res://data_modules/%s" % sp_slug
 			assert(DirAccess.dir_exists_absolute(sp_dir),
-				"FATAL: [GAME_STATE] Startpoint flavour pack '%s' does not exist at '%s'." % [sp_slug, sp_dir])
+				"FATAL: [GAME_STATE] Startpoint module pack '%s' does not exist at '%s'." % [sp_slug, sp_dir])
 			if not normalized_flavours.has(sp_slug):
 				normalized_flavours.append(sp_slug)
 				added_from_sp = true
 		if added_from_sp:
 			ScenarioManifestManager.set_active_flavours(normalized_flavours)
+			config = ScenarioManifestManager.get_business_rules_config()
 
-	world_state["metadata"]["active_flavours"] = normalized_flavours
+	var canonical_flavours: Array[String] = ScenarioManifestManager.get_active_flavours()
+	world_state["metadata"]["active_flavours"] = canonical_flavours
 	var module_chain: Array[String] = get_active_module_chain()
 
-	# 4. Dynamic Catalog Ingestion across ["core", ...active_flavours]
+	# 4. Dynamic Catalog Ingestion across ["core", ...era, ...flavour]
 	var commodities_root: String = str(config.get_value("catalogs", "commodities_root", "")).strip_edges()
 	var recipes_root: String = str(config.get_value("catalogs", "recipes_root", "")).strip_edges()
 	var transports_root: String = str(config.get_value("catalogs", "transports_root", "")).strip_edges()
 
-	assert(not commodities_root.is_empty(), "FATAL: [GAME_STATE] [catalogs] commodities_root missing in %s" % active_rules_path)
-	assert(not recipes_root.is_empty(), "FATAL: [GAME_STATE] [catalogs] recipes_root missing in %s" % active_rules_path)
-	assert(not transports_root.is_empty(), "FATAL: [GAME_STATE] [catalogs] transports_root missing in %s" % active_rules_path)
+	assert(not commodities_root.is_empty(), "FATAL: [GAME_STATE] [catalogs] commodities_root missing in layered rules config.")
+	assert(not recipes_root.is_empty(), "FATAL: [GAME_STATE] [catalogs] recipes_root missing in layered rules config.")
+	assert(not transports_root.is_empty(), "FATAL: [GAME_STATE] [catalogs] transports_root missing in layered rules config.")
 
 	var merged_commodities: Dictionary = COMMODITY_MANAGER.load_hierarchical_commodities(commodities_root)
 	var merged_recipes: Dictionary = COMMODITY_MANAGER.load_hierarchical_commodities(recipes_root)
 	var merged_transports: Dictionary = COMMODITY_MANAGER.load_hierarchical_transports(transports_root)
 
-	for mod_slug in normalized_flavours:
+	for mod_slug in canonical_flavours:
 		var mod_comm_dir := "res://data_modules/%s/commodities/" % mod_slug
 		if DirAccess.dir_exists_absolute(mod_comm_dir):
 			var extra_comm := COMMODITY_MANAGER.load_hierarchical_commodities(mod_comm_dir)
@@ -204,7 +210,7 @@ func initialize_fresh_state(custom_flavours: Array = []) -> void:
 		if DirAccess.dir_exists_absolute(impacts_dir):
 			IMPACT_ROUTER.autoload_sinks(impacts_dir)
 
-	SystemLogger.log_info("[GAME_STATE] Data-driven world_state initialized via ScenarioManifestManager (flavours=%s)." % str(normalized_flavours))
+	SystemLogger.log_info("[GAME_STATE] Data-driven world_state initialized via ScenarioManifestManager (layers=%s)." % str(canonical_flavours))
 	world_state_reset.emit()
 
 ## Pure State Setter: Records the confirmed home district and seeds initial crew & home establishment intel
@@ -227,6 +233,7 @@ func set_home_district(district_id: String) -> void:
 		var rec = residents_dict[res_key]
 		if rec is Dictionary and bool(rec.get("is_crew", true)):
 			rec["current_district_id"] = district_id
+			rec["base_district_id"] = district_id
 			var r_id: int = int(rec.get("resident_id", 0))
 			var obs_id: String = str(r_id) if r_id > 0 else str(res_key)
 			if not obs_id.is_empty():

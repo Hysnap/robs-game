@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "verb_token": "SECRETE_ITEMS"
+  },
+  "SUCCESS": [
+    "Tucked {amount}x {item_id} away into cache {cache_id} at {target_node_id}. All {done}, {boss}.",
+    "Stashed {amount}x {item_id} in {cache_id} out of sight—no bother at all.",
+    "Slipped {amount}x {item_id} into {cache_id} at {target_node_id} as asked, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to stash {amount}x {item_id} into {cache_id}, {boss}, but I didn't have enough on me.",
+    "Came up short on {item_id}—couldn't fill the full stash for {cache_id}."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't reach {target_node_id} to stash items in {cache_id}, {boss}.",
+    "Wasn't at {target_node_id} when I went to put that into {cache_id}."
+  ]
+}

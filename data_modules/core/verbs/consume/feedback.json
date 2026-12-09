@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "verb_token": "CONSUME"
+  },
+  "SUCCESS": [
+    "Put away {amount}x {item_id} at {target_node_id}. All {done}, {boss}.",
+    "Used {amount}x {item_id} as asked—no bother at all.",
+    "Sorted {amount}x {item_id} at {target_node_id}, {boss}."
+  ],
+  "INSUFFICIENT_RESOURCE": [
+    "Went to use {amount}x {item_id}, {boss}, but I didn't have enough on me.",
+    "Came up short on {item_id}—couldn't finish the lot."
+  ],
+  "INVALID_TARGET": [
+    "Couldn't find the {item_id} to consume at {target_node_id}, {boss}.",
+    "No sign of that {item_id} on me when I tried to use it."
+  ],
+  "ACTOR_FATIGUED": [
+    "Too {tired} to take on any more right now, {boss}.",
+    "Had to leave the rest of that {item_id}—feeling {tired}."
+  ]
+}

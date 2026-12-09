@@ -3,6 +3,7 @@ class_name ImpactRouter
 extends RefCounted
 
 const UNIVERSAL_SINK = preload("res://systems/impacts/universal_metric_sink.gd")
+const AMBIENT_DECAY_PROCESSOR = preload("res://systems/impacts/ambient_decay_processor.gd")
 
 ## Registry maps: metric_id -> UniversalMetricSink instance
 static var _sinks: Dictionary = {}
@@ -25,7 +26,15 @@ static func register_sink(metric_key: String, sink: Variant) -> void:
 static func has_sink(metric_key: String) -> bool:
 	return _sinks.has(metric_key)
 
-## Returns the declared target scope ("SPATIAL", "ACTOR", "GLOBAL")
+## Returns the registered sink instance for metric_key (or null if unmounted)
+static func get_sink(metric_key: String) -> Variant:
+	return _sinks.get(metric_key, null)
+
+## Returns a shallow copy of all registered metric_key -> sink entries
+static func get_all_sinks() -> Dictionary:
+	return _sinks.duplicate()
+
+## Returns the declared target scope ("SPATIAL", "RESIDENT", "GLOBAL")
 static func get_metric_scope(metric_key: String) -> String:
 	return str(_metric_scopes.get(metric_key, "SPATIAL"))
 
@@ -37,12 +46,13 @@ static func dispatch_delta(world_state: Dictionary, target_id: String, metric_ke
 	if sink.has_method("apply_delta"):
 		sink.apply_delta(world_state, target_id, delta)
 
-## Ambient turn-boundary heartbeat: ticks all registered sinks
+## Ambient turn-boundary heartbeat: ticks all registered sinks and entity inventory decay
 static func dispatch_ambient_tick(world_state: Dictionary) -> void:
 	for metric_key in _sinks.keys():
 		var sink = _sinks[metric_key]
 		if sink.has_method("process_ambient"):
 			sink.process_ambient(world_state)
+	AMBIENT_DECAY_PROCESSOR.process_inventory_decay(world_state)
 
 ## Resets profile metrics marked reset_on_cycle before turn-cycle work begins
 static func dispatch_cycle_start(world_state: Dictionary) -> void:

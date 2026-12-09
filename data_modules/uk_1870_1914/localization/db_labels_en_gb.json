@@ -1,0 +1,184 @@
+{
+  "_meta": {
+    "description": "Victorian and Edwardian UK (1870-1914) additive database taxonomy labels extending core db_labels_en_gb.json.",
+    "era": "1870-1914",
+    "locale": "en_GB"
+  },
+  "labels": [
+    {
+      "code": "FISH_AND_CHIP_SHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Fried Fish & Eel Shop"
+    },
+    {
+      "code": "PAWNBROKER",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Pawnbroker & Three-Balls Pledge Office"
+    },
+    {
+      "code": "VICTORIAN_FAMILY_RESIDENCE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Gentleman's Townhouse & Domestic Establishment"
+    },
+    {
+      "code": "AFRO_CARIBBEAN",
+      "domain": "ETHNICITY",
+      "title": "West Indian & African"
+    },
+    {
+      "code": "CHINESE",
+      "domain": "ETHNICITY",
+      "title": "Chinese"
+    },
+    {
+      "code": "EUROPEAN_ITALIAN_MEDITERRANEAN",
+      "domain": "ETHNICITY",
+      "title": "Italian & Mediterranean"
+    },
+    {
+      "code": "EUROPEAN_JEWISH",
+      "domain": "ETHNICITY",
+      "title": "Anglo-Jewish & Ashkenazi"
+    },
+    {
+      "code": "EUROPEAN_POLISH_CZECH",
+      "domain": "ETHNICITY",
+      "title": "Polish & Central European"
+    },
+    {
+      "code": "EUROPEAN_UKRAINIAN_EASTERN",
+      "domain": "ETHNICITY",
+      "title": "Russian & Eastern European"
+    },
+    {
+      "code": "EUROPEAN_WESTERN_OTHER",
+      "domain": "ETHNICITY",
+      "title": "German, French & Western European"
+    },
+    {
+      "code": "WHITE_BRITISH",
+      "domain": "ETHNICITY",
+      "title": "White British"
+    },
+    {
+      "code": "ACUTE_BRONCHITIS",
+      "domain": "HEALTH_CONDITION",
+      "title": "Acute Bronchitis"
+    },
+    {
+      "code": "CHRONIC_CARDIOVASCULAR",
+      "domain": "HEALTH_CONDITION",
+      "title": "Chronic Cardiovascular"
+    },
+    {
+      "code": "CHRONIC_RESPIRATORY_COPD",
+      "domain": "HEALTH_CONDITION",
+      "title": "Chronic Respiratory Copd"
+    },
+    {
+      "code": "FOOD_POISONING",
+      "domain": "HEALTH_CONDITION",
+      "title": "Food Poisoning"
+    },
+    {
+      "code": "MEASLES",
+      "domain": "HEALTH_CONDITION",
+      "title": "Measles"
+    },
+    {
+      "code": "SCARLET_FEVER",
+      "domain": "HEALTH_CONDITION",
+      "title": "Scarlet Fever (Scarlatina)"
+    },
+    {
+      "code": "SEASONAL_INFLUENZA",
+      "domain": "HEALTH_CONDITION",
+      "title": "Seasonal Influenza"
+    },
+    {
+      "code": "TUBERCULOSIS",
+      "domain": "HEALTH_CONDITION",
+      "title": "Pulmonary Tuberculosis (Consumption)"
+    },
+    {
+      "code": "TYPHOID_FEVER",
+      "domain": "HEALTH_CONDITION",
+      "title": "Typhoid / Enteric Fever"
+    },
+    {
+      "code": "VIRAL_GASTROENTERITIS",
+      "domain": "HEALTH_CONDITION",
+      "title": "Viral Gastroenteritis"
+    },
+    {
+      "code": "WHOOPING_COUGH",
+      "domain": "HEALTH_CONDITION",
+      "title": "Whooping Cough"
+    },
+    {
+      "code": "PROTESTANT_COFE",
+      "domain": "RELIGION",
+      "title": "Protestant Cofe"
+    },
+    {
+      "code": "BUDDHIST",
+      "domain": "RELIGION",
+      "title": "Buddhist"
+    },
+    {
+      "code": "LARGE_DETACHED",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Large Detached"
+    },
+    {
+      "code": "SERVANTS_QUARTERS",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Servants' Attic & Basement Quarters"
+    },
+    {
+      "code": "DOMESTIC_COOK",
+      "domain": "ROLE_TITLE",
+      "title": "Live-In Domestic Cook"
+    },
+    {
+      "code": "HOUSEMAID_PARLOURMAID",
+      "domain": "ROLE_TITLE",
+      "title": "Housemaid / Parlourmaid"
+    },
+    {
+      "code": "MANSERVANT_GROOM",
+      "domain": "ROLE_TITLE",
+      "title": "Footman / Coachman & Groom"
+    },
+    {
+      "code": "COAL_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Coal Round"
+    },
+    {
+      "code": "INSURANCE_COLLECTION_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Insurance Collection Round"
+    },
+    {
+      "code": "MILK_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Milk Round"
+    },
+    {
+      "code": "PARCELFORCE_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Parcelforce Round"
+    },
+    {
+      "code": "POP_DELIVERY_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Pop Delivery Round"
+    },
+    {
+      "code": "RENT_AND_CHECK_ROUND",
+      "domain": "SERVICE_CODE",
+      "title": "Rent And Check Round"
+    }
+  ]
+}

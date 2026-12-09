@@ -1,0 +1,55 @@
+{
+  "id": "welsh",
+  "name": "Welsh",
+  "replacements": {
+    "boss": [
+      "boss",
+      "gaffer",
+      "butty"
+    ],
+    "wedge": [
+      "cash",
+      "brass",
+      "money",
+      "coin"
+    ],
+    "done": [
+      "sorted",
+      "finished",
+      "squared away",
+      "done"
+    ],
+    "shut": [
+      "shut up",
+      "closed",
+      "locked up"
+    ],
+    "tired": [
+      "knackered",
+      "wore out",
+      "done in"
+    ],
+    "waiting": [
+      "hanging about",
+      "biding my time",
+      "waiting"
+    ],
+    "night": [
+      "after dark",
+      "late",
+      "night"
+    ]
+  },
+  "affixes": {
+    "openers": [
+      "Look you,",
+      "Now then,",
+      "Listen,"
+    ],
+    "closers": [
+      "isn't it.",
+      "no bother at all.",
+      "just like you said."
+    ]
+  }
+}

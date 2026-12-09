@@ -1,14 +1,18 @@
 {
-  "_meta": {
-    "schema_version": "1.0.0",
-    "tier_level": 2,
-    "scope_id": "CORE_DURABLES",
-    "display_scope": "Core -> Durables",
-    "description": "Establishes baseline properties for the Core -> Durables commodity scope."
-  },
-  "category": "DURABLE",
-  "decay_properties": {
-    "shelf_life_ticks": 0,
-    "rot_rate_per_tick": 0.0
-  }
+	"_meta": {
+		"schema_version": "1.0.0",
+		"tier_level": 2,
+		"scope_id": "CORE_DURABLES",
+		"display_scope": "Core -> Durables",
+		"description": "Establishes baseline properties and pricing basis for the Core -> Durables commodity scope."
+	},
+	"category": "DURABLE",
+	"pricing_basis": {
+		"quantity": 1,
+		"unit": "ITEM"
+	},
+	"decay_properties": {
+		"shelf_life_ticks": 0,
+		"rot_rate_per_tick": 0.0
+	}
 }
