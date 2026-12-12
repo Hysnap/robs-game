@@ -88,12 +88,22 @@ static func _pick_weighted_residential_class(pool: Array[Dictionary], rng: Rando
 			return entry
 	return pool[0]
 
+static func _resolve_unit_footprint_sqm(class_code: String, building_classes: Dictionary, fallback_sqm: float) -> float:
+	if class_code.is_empty():
+		return fallback_sqm
+	var c_def: Dictionary = _lookup_building_class(building_classes, class_code.to_upper())
+	if c_def.has("footprint_sqm"):
+		return maxf(1.0, float(c_def["footprint_sqm"]))
+	return fallback_sqm
+
 static func _build_floor_allocation(
 	b_idx: int,
 	dtype: String,
 	arch: Dictionary,
 	res_pool: Array[Dictionary],
 	building_classes: Dictionary,
+	remaining_sqm: float,
+	bldg_budget_sqm: float,
 	rng: RandomNumberGenerator
 ) -> Dictionary:
 	var perc_arr: Array = arch.get("res_com_ind_perc", [100, 0, 0])
@@ -111,8 +121,10 @@ static func _build_floor_allocation(
 	var primary_res_class := ""
 	var building_class_code := ""
 	var floor_units: Array[Dictionary] = []
+	var consumed_sqm := 0.0
+	var avail_budget: float = minf(remaining_sqm, bldg_budget_sqm)
 
-	var wants_res: bool = (rng.randf() * 100.0) < r_chance and (hab_range[1] > 0 or not res_pool.is_empty())
+	var wants_res: bool = (rng.randf() * 100.0) < r_chance and (int(hab_range[1]) > 0 or not res_pool.is_empty())
 	if wants_res and not res_pool.is_empty():
 		var chosen_entry: Dictionary = _pick_weighted_residential_class(res_pool, rng)
 		var c_code: String = str(chosen_entry["code"])
@@ -134,25 +146,72 @@ static func _build_floor_allocation(
 				if fl_sector == "RESIDENTIAL":
 					assert(not fl_class.is_empty(),
 						"FATAL: [ParcelCivicPlanner] Mixed-use class '%s' floor %d missing 'building_class'." % [c_code, fl_level])
-					b_hab += fl_count
-					if primary_res_class.is_empty():
-						primary_res_class = fl_class
+					var res_unit_sqm: float = _resolve_unit_footprint_sqm(fl_class, building_classes, 0.0)
+					var accepted_res := 0
+					for _u in range(fl_count):
+						if fl_level == 0 and res_unit_sqm > 0.0:
+							if consumed_sqm + res_unit_sqm > avail_budget + 0.001:
+								break
+							consumed_sqm += res_unit_sqm
+						accepted_res += 1
+					if accepted_res > 0:
+						b_hab += accepted_res
+						if primary_res_class.is_empty():
+							primary_res_class = fl_class
+						floor_units.append({
+							"level": fl_level,
+							"stories_spanned": fl_stories,
+							"sector": fl_sector,
+							"building_class": fl_class,
+							"units": accepted_res
+						})
 				elif fl_sector == "COMMERCIAL":
-					b_comm += fl_count
+					var comm_unit_sqm: float = _resolve_unit_footprint_sqm(fl_class, building_classes, maxf(1.0, avail_budget / float(maxi(1, fl_count))))
+					var accepted_comm := 0
+					for _u in range(fl_count):
+						if fl_level == 0:
+							if consumed_sqm + comm_unit_sqm > avail_budget + 0.001:
+								break
+							consumed_sqm += comm_unit_sqm
+						accepted_comm += 1
+					if accepted_comm > 0:
+						b_comm += accepted_comm
+						floor_units.append({
+							"level": fl_level,
+							"stories_spanned": fl_stories,
+							"sector": fl_sector,
+							"building_class": fl_class,
+							"units": accepted_comm
+						})
 				elif fl_sector == "INDUSTRIAL":
-					b_ind += fl_count
-				floor_units.append({
-					"level": fl_level,
-					"stories_spanned": fl_stories,
-					"sector": fl_sector,
-					"building_class": fl_class,
-					"units": fl_count
-				})
+					var ind_unit_sqm: float = _resolve_unit_footprint_sqm(fl_class, building_classes, maxf(1.0, avail_budget / float(maxi(1, fl_count))))
+					var accepted_ind := 0
+					for _u in range(fl_count):
+						if fl_level == 0:
+							if consumed_sqm + ind_unit_sqm > avail_budget + 0.001:
+								break
+							consumed_sqm += ind_unit_sqm
+						accepted_ind += 1
+					if accepted_ind > 0:
+						b_ind += accepted_ind
+						floor_units.append({
+							"level": fl_level,
+							"stories_spanned": fl_stories,
+							"sector": fl_sector,
+							"building_class": fl_class,
+							"units": accepted_ind
+						})
 		else:
 			primary_res_class = c_code
 			var u_range: Array = c_def.get("units_per_building", hab_range)
 			if int(u_range[1]) > 0:
-				b_hab = rng.randi_range(int(u_range[0]), int(u_range[1]))
+				var rolled_hab: int = rng.randi_range(int(u_range[0]), int(u_range[1]))
+				var unit_sqm: float = _resolve_unit_footprint_sqm(c_code, building_classes, maxf(1.0, avail_budget / float(maxi(1, rolled_hab))))
+				for _u in range(rolled_hab):
+					if consumed_sqm + unit_sqm > avail_budget + 0.001:
+						break
+					consumed_sqm += unit_sqm
+					b_hab += 1
 			if b_hab > 0:
 				floor_units.append({
 					"level": 0,
@@ -161,8 +220,14 @@ static func _build_floor_allocation(
 					"building_class": c_code,
 					"units": b_hab
 				})
-			if (rng.randf() * 100.0) < c_chance and comm_range[1] > 0:
-				b_comm = rng.randi_range(int(comm_range[0]), int(comm_range[1]))
+			if (rng.randf() * 100.0) < c_chance and int(comm_range[1]) > 0:
+				var rolled_comm: int = rng.randi_range(int(comm_range[0]), int(comm_range[1]))
+				var c_unit_sqm: float = maxf(1.0, maxf(0.0, avail_budget - consumed_sqm) / float(maxi(1, rolled_comm)))
+				for _u in range(rolled_comm):
+					if consumed_sqm + c_unit_sqm > avail_budget + 0.001:
+						break
+					consumed_sqm += c_unit_sqm
+					b_comm += 1
 				if b_comm > 0:
 					floor_units.append({
 						"level": 0,
@@ -171,8 +236,14 @@ static func _build_floor_allocation(
 						"building_class": "",
 						"units": b_comm
 					})
-			if (rng.randf() * 100.0) < i_chance and ind_range[1] > 0:
-				b_ind = rng.randi_range(int(ind_range[0]), int(ind_range[1]))
+			if (rng.randf() * 100.0) < i_chance and int(ind_range[1]) > 0:
+				var rolled_ind: int = rng.randi_range(int(ind_range[0]), int(ind_range[1]))
+				var i_unit_sqm: float = maxf(1.0, maxf(0.0, avail_budget - consumed_sqm) / float(maxi(1, rolled_ind)))
+				for _u in range(rolled_ind):
+					if consumed_sqm + i_unit_sqm > avail_budget + 0.001:
+						break
+					consumed_sqm += i_unit_sqm
+					b_ind += 1
 				if b_ind > 0:
 					floor_units.append({
 						"level": 0,
@@ -184,13 +255,40 @@ static func _build_floor_allocation(
 	else:
 		assert(not wants_res or int(hab_range[1]) == 0,
 			"FATAL: [ParcelCivicPlanner] Archetype '%s' spawns habitable units but has no matching class in building_classes['residential_tenants' or 'mixed_use_buildings']." % dtype)
-		if (rng.randf() * 100.0) < c_chance and comm_range[1] > 0:
-			b_comm = rng.randi_range(int(comm_range[0]), int(comm_range[1]))
-		if (rng.randf() * 100.0) < i_chance and ind_range[1] > 0:
-			b_ind = rng.randi_range(int(ind_range[0]), int(ind_range[1]))
+		if (rng.randf() * 100.0) < c_chance and int(comm_range[1]) > 0:
+			var rolled_c: int = rng.randi_range(int(comm_range[0]), int(comm_range[1]))
+			var c_sqm: float = maxf(1.0, avail_budget / float(maxi(1, rolled_c)))
+			for _u in range(rolled_c):
+				if consumed_sqm + c_sqm > avail_budget + 0.001:
+					break
+				consumed_sqm += c_sqm
+				b_comm += 1
+			if b_comm > 0:
+				floor_units.append({
+					"level": 0,
+					"stories_spanned": 1,
+					"sector": "COMMERCIAL",
+					"building_class": "",
+					"units": b_comm
+				})
+		if (rng.randf() * 100.0) < i_chance and int(ind_range[1]) > 0:
+			var rolled_i: int = rng.randi_range(int(ind_range[0]), int(ind_range[1]))
+			var i_sqm: float = maxf(1.0, maxf(0.0, maxf(0.0, avail_budget - consumed_sqm) / float(maxi(1, rolled_i))))
+			for _u in range(rolled_i):
+				if consumed_sqm + i_sqm > avail_budget + 0.001:
+					break
+				consumed_sqm += i_sqm
+				b_ind += 1
+			if b_ind > 0:
+				floor_units.append({
+					"level": 0,
+					"stories_spanned": 1,
+					"sector": "INDUSTRIAL",
+					"building_class": "",
+					"units": b_ind
+				})
 
-	var footprint_ref: Dictionary = _lookup_building_class(building_classes, building_class_code) if not building_class_code.is_empty() else {}
-	var bldg_footprint: float = float(footprint_ref.get("footprint_sqm", arch.get("footprint_size", building_classes.get("default_footprint_sqm", 250.0))))
+	var bldg_footprint: float = clampf(consumed_sqm if consumed_sqm > 0.0 else bldg_budget_sqm, 0.0, avail_budget)
 
 	return {
 		"building_index": b_idx,
@@ -210,7 +308,7 @@ static func precalculate_district_metrics(world_state: Dictionary, archetypes: D
 		return
 
 	var setup: Dictionary = _get_parcel_setup(archetypes)
-	var std_lot_sqm: float = _get_standard_block_area_sqm()
+	var _std_lot_sqm: float = _get_standard_block_area_sqm()
 	var building_classes: Dictionary = MANIFEST_MGR.load_module("building_classes") if MANIFEST_MGR.has_module("building_classes") else {}
 
 	var vacant_prob: float = float(setup["initial_vacant_roll_probability"])
@@ -266,46 +364,53 @@ static func precalculate_district_metrics(world_state: Dictionary, archetypes: D
 		d["is_initially_vacant"] = false
 		d["initial_sector"] = str(arch.get("sector_class", "RESIDENTIAL"))
 
-		var area_ratio: float = area_sqm / std_lot_sqm
-		var base_pop_range: Array = arch.get("population_range", [0, 0])
-		d["expected_pop_min"] = int(round(float(base_pop_range[0]) * area_ratio))
-		d["expected_pop_max"] = int(round(float(base_pop_range[1]) * area_ratio))
-
 		var res_pool: Array[Dictionary] = _get_eligible_residential_classes(building_classes, dtype)
 		var base_footprint_sqm: float = float(arch.get("footprint_size", default_bldg_sqm))
-		if not res_pool.is_empty():
-			var fp_sum := 0.0
-			for r_entry in res_pool:
-				fp_sum += float(r_entry["data"].get("footprint_sqm", base_footprint_sqm))
-			base_footprint_sqm = fp_sum / float(res_pool.size())
-
 		var b_range: Array = arch.get("buildings", [1, 1])
 		var rolled_bldgs_for_base: int = rng.randi_range(int(b_range[0]), int(b_range[1]))
 		var avg_bldg_sqm: float = maxf(min_bldg_sqm, base_footprint_sqm / float(maxi(1, rolled_bldgs_for_base)))
 		d["avg_bldg_sqm"] = avg_bldg_sqm
 
-		var total_buildings: int = maxi(1, int(round(area_sqm / avg_bldg_sqm)))
-		d["actual_building_count"] = total_buildings
+		var expected_buildings_f: float = area_sqm / maxf(1.0, avg_bldg_sqm)
+		var base_pop_range: Array = arch.get("population_range", [0, 0])
+		d["expected_pop_min"] = int(round(float(base_pop_range[0]) * expected_buildings_f))
+		d["expected_pop_max"] = int(round(float(base_pop_range[1]) * expected_buildings_f))
 
+		var max_buildings: int = maxi(1, int(floor(area_sqm / maxf(1.0, avg_bldg_sqm))))
 		var allocations: Array[Dictionary] = []
 		var sum_hab := 0
 		var sum_comm := 0
 		var sum_ind := 0
+		var remaining_sqm: float = area_sqm
+		var committed_sqm := 0.0
 
-		for b_idx in range(total_buildings):
-			var b_alloc: Dictionary = _build_floor_allocation(b_idx, dtype, arch, res_pool, building_classes, rng)
+		for b_idx in range(max_buildings):
+			if remaining_sqm < min_bldg_sqm:
+				break
+			var b_alloc: Dictionary = _build_floor_allocation(
+				b_idx, dtype, arch, res_pool, building_classes, remaining_sqm, avg_bldg_sqm, rng
+			)
+			var used_sqm: float = float(b_alloc.get("footprint_sqm", 0.0))
+			if used_sqm <= 0.0 or used_sqm > remaining_sqm + 0.001:
+				break
 			sum_hab += int(b_alloc["habitable_units"])
 			sum_comm += int(b_alloc["commercial_units"])
 			sum_ind += int(b_alloc["industrial_units"])
+			remaining_sqm = maxf(0.0, remaining_sqm - used_sqm)
+			committed_sqm += used_sqm
 			allocations.append(b_alloc)
 
+		d["actual_building_count"] = allocations.size()
 		d["building_allocations"] = allocations
 		d["total_habitable_units"] = sum_hab
 		d["total_commercial_units"] = sum_comm
 		d["total_industrial_units"] = sum_ind
+		d["expected_residential_units"] = sum_hab
+		d["expected_commercial_units"] = sum_comm
+		d["expected_industrial_units"] = sum_ind
 		d["estimated_population"] = int(round(float(sum_hab) * persons_per_unit))
-		var initial_built_sqm: float = minf(area_sqm, float(total_buildings) * avg_bldg_sqm)
-		_apply_leftover_area_allocation(d, arch, archetypes, initial_built_sqm)
+		_apply_leftover_area_allocation(d, arch, archetypes, committed_sqm)
+
 
 ## Calculates the initial macro expected population of the city before civics are allocated
 static func calculate_city_expected_population(world_state: Dictionary, archetypes: Dictionary) -> float:
@@ -619,7 +724,9 @@ static func _apply_sub_block_carveout(
 		var sum_ind := 0
 
 		for b_idx in range(surround_bldgs):
-			var b_alloc: Dictionary = _build_floor_allocation(b_idx, fallback_type, infill_arch, infill_res_pool, b_classes, rng)
+			var b_alloc: Dictionary = _build_floor_allocation(
+				b_idx, fallback_type, infill_arch, infill_res_pool, b_classes, rem_area, vacant_avg_bldg, rng
+			)
 			sum_hab += int(b_alloc["habitable_units"])
 			sum_comm += int(b_alloc["commercial_units"])
 			sum_ind += int(b_alloc["industrial_units"])

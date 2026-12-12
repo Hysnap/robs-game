@@ -425,7 +425,7 @@
       "title": "Contract Cleaning Services"
     },
     {
-      "code": "CLOTHS_MANUFACTURER",
+      "code": "CLOTHES_MANUFACTURER",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Clothes Manufacturers"
     },
@@ -490,9 +490,19 @@
       "title": "Neighborhood Diner & Luncheonette"
     },
     {
+      "code": "DISTILLERY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Distillery"
+    },
+    {
       "code": "DRIVING_SCHOOL",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Motor School & Driving Tuition"
+    },
+    {
+      "code": "ELECTRONICS_WORKSHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Precision Engineering Workshop Electronics"
     },
     {
       "code": "ESTATE_AGENT_AND_VALUER",
@@ -503,6 +513,11 @@
       "code": "FILLING_STATION_GARAGE",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Petrol Filling Station & Forecourt"
+    },
+    {
+      "code": "FIREARM_WORKSHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Precision Engineering Workshop Guns"
     },
     {
       "code": "FIRE_STATION",
@@ -595,6 +610,11 @@
       "title": "Regional Infirmary & Medical Center"
     },
     {
+      "code": "HOUSE_DETATCHED",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Medium Detached Residence"
+    },
+    {
       "code": "HYPERMARKET",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Large Supermarket"
@@ -610,7 +630,7 @@
       "title": "Indian Take Away"
     },
     {
-      "code": "INDURSTRIAL_PRINTERS",
+      "code": "INDUSTRIAL_PRINTERS",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Printers"
     },
@@ -623,6 +643,11 @@
       "code": "INDUSTRIAL_AUTOMOTIVE_WORKS",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "industrial automotive works"
+    },
+    {
+      "code": "INDUSTRIAL_PRINTERS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Printers"
     },
     {
       "code": "INSURANCE_BROKERAGE",
@@ -638,6 +663,11 @@
       "code": "JEWELLER_AND_WATCHMAKER",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Jeweller & Horologist"
+    },
+    {
+      "code": "JEWELLRY_WORKSHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Precision Engineering Workshop Jewellry"
     },
     {
       "code": "JOBCENTRE",
@@ -775,6 +805,11 @@
       "title": "Sub-Post Office"
     },
     {
+      "code": "PRECISION_WORKSHOP",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Precision Engineering Workshop Generic"
+    },
+    {
       "code": "PRIMARY_SCHOOL",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Junior & Infant School"
@@ -788,6 +823,11 @@
       "code": "PRIVATE_LANDLORDS_OFFICE",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Private Landlord & Rent Collection Office"
+    },
+    {
+      "code": "PRODUCTION_LINE_ELECTRONICS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Electronics Production Line"
     },
     {
       "code": "PUBLIC_LIBRARY",
@@ -885,6 +925,16 @@
       "title": "Joinery Works & Timber Yard"
     },
     {
+      "code": "CATHEDRAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Cathedral"
+    },
+    {
+      "code": "DISTRICT_COURT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "District or Crown Court"
+    },
+    {
       "code": "TOY SHOP",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Toy Shop"
@@ -893,6 +943,11 @@
       "code": "TOY_SHOP",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Toy Shop"
+    },
+    {
+      "code": "TRADITIONAL_MARKET_SQUARE",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Historic Market Square & High Street"
     },
     {
       "code": "TRAVEL_AGENCY",
@@ -1388,6 +1443,16 @@
       "code": "CARETAKER_LODGE",
       "domain": "RESIDENCE_TYPE",
       "title": "Caretaker Lodge"
+    },
+    {
+      "code": "HOUSE_DETATCHED",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Detached House"
+    },
+    {
+      "code": "RESIDENTIAL_UNIT",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Residential Unit"
     },
     {
       "code": "CELL_BLOCK",

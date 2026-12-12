@@ -118,6 +118,7 @@ static func create_build_context(
 		"block_estimates": block_estimates,
 		"total_city_est_pop": total_city_est_pop,
 		"by_cat": {},
+		"class_city_counts": {},
 		"commercial_instances_by_type": {},
 		"generated_households": typed_households,
 		"district_residents_map": {},
@@ -280,6 +281,31 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 		var exp_min: int = int(d.get("expected_pop_min", pop_range[0]))
 		var exp_max: int = int(d.get("expected_pop_max", pop_range[1]))
 
+		var exp_comm_bldg_slots := 0
+		var exp_ind_bldg_slots := 0
+		if not is_vacant_plot:
+			var alloc_list: Array = d.get("building_allocations", [])
+			for alloc_item in alloc_list:
+				if not (alloc_item is Dictionary):
+					continue
+				if int(alloc_item.get("commercial_units", 0)) > 0:
+					exp_comm_bldg_slots += 1
+				if int(alloc_item.get("industrial_units", 0)) > 0:
+					exp_ind_bldg_slots += 1
+			var arch_sector_upper: String = str(arch.get("sector_class", "")).to_upper()
+			if exp_comm_bldg_slots == 0 and arch_sector_upper == "COMMERCIAL":
+				exp_comm_bldg_slots = 1
+			if exp_ind_bldg_slots == 0 and arch_sector_upper == "INDUSTRIAL":
+				exp_ind_bldg_slots = 1
+		var exp_res_units: int = 0 if is_vacant_plot else int(d.get("expected_residential_units", d.get("total_habitable_units", 0)))
+		var exp_comm_units: int = 0 if is_vacant_plot else int(d.get("expected_commercial_units", d.get("total_commercial_units", 0)))
+		var exp_ind_units: int = 0 if is_vacant_plot else int(d.get("expected_industrial_units", d.get("total_industrial_units", 0)))
+		d["expected_residential_units"] = exp_res_units
+		d["expected_commercial_units"] = exp_comm_units
+		d["expected_industrial_units"] = exp_ind_units
+		d["expected_commercial_building_slots"] = exp_comm_bldg_slots
+		d["expected_industrial_building_slots"] = exp_ind_bldg_slots
+
 		var borough_id: String = str(d.get("borough_id", "BOROUGH_UNASSIGNED"))
 		var borough_name: String = str(boroughs.get(borough_id, {}).get("display_name", "")).replace(" Council", "").strip_edges()
 
@@ -313,20 +339,29 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 			INSERT INTO districts (
 				district_id, borough_id, display_name, district_type,
 				grid_x, grid_z, grid_width, grid_height,
-				target_building_count, expected_pop_min, expected_pop_max,
+				target_building_count,
+				expected_residential_units, expected_commercial_units, expected_industrial_units,
+				expected_commercial_building_slots, expected_industrial_building_slots,
+				expected_pop_min, expected_pop_max,
 				base_unemployment_rate, base_disposable_income, base_zone_health, base_police_heat,
 				is_home_turf, valid_from, valid_to, change_reason_id
 			) VALUES (
 				'%s', '%s', '%s', '%s',
 				%d, %d, %d, %d,
+				%d,
 				%d, %d, %d,
+				%d, %d,
+				%d, %d,
 				%f, %f, %f, %f,
 				0, %d, NULL, %d
 			);
 		""" % [
 			dist_id, borough_id, district_display.replace("'", "''"), district_type,
 			coords.x, coords.y, g_size.x, g_size.y,
-			building_count, exp_min, exp_max,
+			building_count,
+			exp_res_units, exp_comm_units, exp_ind_units,
+			exp_comm_bldg_slots, exp_ind_bldg_slots,
+			exp_min, exp_max,
 			float(d.get("unemployment_rate", 0.0)) / 100.0, float(d.get("avg_disposable_income", 75.0)),
 			float(d.get("zone_health_index", 50.0)), float(d.get("actual_police_heat", 20.0)),
 			sim_start_day, reason_world_gen_id
@@ -338,9 +373,12 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 
 		# Dedicated Institutional Anchor (resolved from building_classes via establishment_category)
 		var building_classes: Dictionary = state["building_classes"]
+		var class_city_counts: Dictionary = state["class_city_counts"]
 		var anchor_cat_name: String = str(arch.get("establishment_category", "")).strip_edges().to_upper()
 		var anchor_class_def: Dictionary = _lookup_building_class(building_classes, anchor_cat_name) if not anchor_cat_name.is_empty() else {}
-		if not anchor_class_def.is_empty() and (str(arch.get("sector_class", "")).to_upper() == "CIVIC" or bool(arch.get("is_public_landmark", false))):
+		var anchor_at_cap: bool = anchor_class_def.has("max_per_city") and int(class_city_counts.get(anchor_cat_name, 0)) >= int(anchor_class_def["max_per_city"])
+		if not anchor_class_def.is_empty() and not anchor_at_cap and (str(arch.get("sector_class", "")).to_upper() == "CIVIC" or bool(arch.get("is_public_landmark", false))):
+			class_city_counts[anchor_cat_name] = int(class_city_counts.get(anchor_cat_name, 0)) + 1
 			var inst: Dictionary = anchor_class_def
 			var cat_name: String = anchor_cat_name
 			assert(arch.has("sector_class"), "FATAL: Archetype '%s' is missing mandatory 'sector_class'!" % district_type)
@@ -752,6 +790,7 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 
 	var block_estimates: Dictionary = state["block_estimates"]
 	var by_cat: Dictionary = state["by_cat"]
+	var class_city_counts: Dictionary = state["class_city_counts"]
 	var commercial_instances_by_type: Dictionary = state["commercial_instances_by_type"]
 	var available_job_slots: Array[Dictionary] = state["available_job_slots"]
 	var proprietor_hints: Dictionary = state["proprietor_hints"]
@@ -798,12 +837,20 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 
 					var max_per_block: int = 2 if cat_code in ["CORNER_SHOP", "LOCAL_PUB"] else 1
 					var attempts := 0
-					while block_tenancy_counts.get(cat_code, 0) >= max_per_block and attempts < 10:
+					while attempts < 10:
+						var over_block: bool = block_tenancy_counts.get(cat_code, 0) >= max_per_block
+						var over_city: bool = tenancy.has("max_per_city") and int(class_city_counts.get(cat_code, 0)) >= int(tenancy["max_per_city"])
+						if not over_block and not over_city:
+							break
 						attempts += 1
 						tenancy = pick_tenancy(rng, comm_classes, embedded_civic_classes, district_type)
 						cat_code = tenancy["code"]
 
+					if tenancy.has("max_per_city") and int(class_city_counts.get(cat_code, 0)) >= int(tenancy["max_per_city"]):
+						continue
+
 					block_tenancy_counts[cat_code] = block_tenancy_counts.get(cat_code, 0) + 1
+					class_city_counts[cat_code] = int(class_city_counts.get(cat_code, 0)) + 1
 
 					var name_result: Dictionary = _generate_business_name(
 						cat_code, tenancy, false, district_type,
@@ -816,18 +863,22 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 						proprietor_hints[est_id] = name_result["proprietor"]
 
 					var cap: int = int(tenancy.get("default_capacity", 20))
+					var is_exclusive: bool = bool(tenancy.get("exclusive_catchment", false))
 					var travel_dist: float = float(tenancy.get("customer_travel_distance_m", 600.0))
 					var req_threshold: float = float(tenancy.get("required_customer_threshold", 100))
 
 					var existing_list: Array = commercial_instances_by_type.get(cat_code, [])
 					var is_viable: bool = SPATIAL_RESOLVER.is_catchment_viable(
-						center_vec, existing_list, districts, block_estimates, travel_dist, req_threshold
+						center_vec, existing_list, districts, block_estimates, travel_dist, req_threshold, is_exclusive, cat_code
 					)
 
 					var is_vacant: int = 0
-					if not is_viable and rng.randf() < 0.50:
-						is_vacant = 1
-						cap = 0
+					if not is_viable:
+						if is_exclusive or rng.randf() < 0.50:
+							is_vacant = 1
+							cap = 0
+					elif is_exclusive:
+						SPATIAL_RESOLVER.mark_catchment_served_districts(center_vec, districts, travel_dist, cat_code)
 
 					var comm_owner_org: String = ""
 					if category_org_map.has(cat_code):
@@ -878,6 +929,9 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 				for _i in range(num_ind):
 					var ind_tenancy: Dictionary = pick_tenancy(rng, ind_classes, {}, district_type)
 					var i_code: String = ind_tenancy["code"]
+					if ind_tenancy.has("max_per_city") and int(class_city_counts.get(i_code, 0)) >= int(ind_tenancy["max_per_city"]):
+						continue
+					class_city_counts[i_code] = int(class_city_counts.get(i_code, 0)) + 1
 					var ind_name_res: Dictionary = _generate_business_name(
 						i_code, ind_tenancy, true, district_type,
 						street_root, district_prefix, district_display, borough_name, sim_start_year,
@@ -1484,9 +1538,11 @@ static func expand_staffing_slots(
 			var intel_clearance: float = float(master_job.get("intel_clearance", 0.3))
 
 			var count_range: Array = item.get("target_count", [1, 1])
-			var scaled_min: int = maxi(1, int(round(float(count_range[0]) * roster_scale)))
-			var scaled_max: int = maxi(scaled_min, int(round(float(count_range[1]) * roster_scale)))
-			var count: int = rng.randi_range(scaled_min, scaled_max)
+			var raw_min: int = maxi(0, int(count_range[0]))
+			var raw_max: int = maxi(raw_min, int(count_range[count_range.size() - 1]))
+			var min_functional_slots: int = int(round(float(raw_min) * clampf(roster_scale, 0.0, 1.0)))
+			var max_functional_slots: int = maxi(min_functional_slots, int(round(float(raw_max) * roster_scale)))
+			var count: int = rng.randi_range(min_functional_slots, max_functional_slots)
 			var role_id: int = DB_MANAGER.get_label_id("ROLE_TITLE", job_code)
 
 			for slot_idx in range(count):

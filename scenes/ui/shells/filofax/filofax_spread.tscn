@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://nf1qk7wlfug7"]
 
-[ext_resource type="Script" path="res://scenes/ui/shells/filofax/filofax_spread.gd" id="1_filo_spread"]
+[ext_resource type="Script" uid="uid://hso26s27q2v6" path="res://scenes/ui/shells/filofax/filofax_spread.gd" id="1_filo_spread"]
 
-[node name="FilofaxSpread" type="PanelContainer"]
+[node name="FilofaxSpread" type="PanelContainer" unique_id=1342865849]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -12,45 +12,51 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("1_filo_spread")
 
-[node name="SpreadHBox" type="HBoxContainer" parent="."]
+[node name="SpreadHBox" type="HBoxContainer" parent="." unique_id=1310497833]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="NavSlot" type="MarginContainer" parent="SpreadHBox"]
+[node name="NavSlot" type="MarginContainer" parent="SpreadHBox" unique_id=1420666246]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
-mouse_filter = 1
 
-[node name="LeftPageFrame" type="PanelContainer" parent="SpreadHBox"]
+[node name="LeftPageFrame" type="PanelContainer" parent="SpreadHBox" unique_id=1320085799]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ContentSlot" type="ScrollContainer" parent="SpreadHBox/LeftPageFrame"]
+[node name="ContentSlot" type="ScrollContainer" parent="SpreadHBox/LeftPageFrame" unique_id=544504675]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="RingSpine" type="VBoxContainer" parent="SpreadHBox"]
+[node name="RingSpine" type="VBoxContainer" parent="SpreadHBox" unique_id=1755521370]
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 alignment = 1
 
-[node name="SpineArt" type="Label" parent="SpreadHBox/RingSpine"]
+[node name="SpineArt" type="Label" parent="SpreadHBox/RingSpine" unique_id=1072454846]
 layout_mode = 2
 size_flags_vertical = 3
-text = "○\n○\n○\n\n\n○\n○\n○"
+text = "○
+○
+○
+
+
+○
+○
+○"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RightPageFrame" type="PanelContainer" parent="SpreadHBox"]
+[node name="RightPageFrame" type="PanelContainer" parent="SpreadHBox" unique_id=1486308817]
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ActionSlot" type="ScrollContainer" parent="SpreadHBox/RightPageFrame"]
+[node name="ActionSlot" type="ScrollContainer" parent="SpreadHBox/RightPageFrame" unique_id=963819158]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

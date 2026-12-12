@@ -7,9 +7,7 @@
   },
   "hierarchy_scales": {
     "blocks_per_borough": 90,
-    "neighbourhood_block_span": 16,
-    "family_size_min": 1,
-    "family_size_max": 6
+    "neighbourhood_block_span": 16
   },
   "borough_clustering": {
     "allocation_model": "uk_concentric_organic",

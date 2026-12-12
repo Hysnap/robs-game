@@ -1291,7 +1291,7 @@
         "industrial_automotive_works"
       ]
     },
-    "CLOTHS_MANUFACTURER": {
+    "CLOTHES_MANUFACTURER": {
       "spawns_in_archetypes": [
         "commercial",
         "industrial",
@@ -1301,7 +1301,7 @@
         "suburban_low_density"
       ]
     },
-    "INDURSTRIAL_PRINTERS": {
+    "INDUSTRIAL_PRINTERS": {
       "spawns_in_archetypes": [
         "commercial",
         "industrial",
@@ -1759,6 +1759,7 @@
       "is_public_landmark": true,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [],
+      "max_per_city": 2,
       "serves_role": "COMMUNITY_RECREATION",
       "default_capacity": 15000,
       "staffing_roster": [

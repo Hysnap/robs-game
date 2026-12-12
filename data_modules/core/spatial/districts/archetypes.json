@@ -6,13 +6,14 @@
     "description": "Timeless universal baseline map district archetypes: spatial footprints, building densities, leftover area allocation mode, vacant plot flags, establishment_category mappings, visuals, and demographic targets."
   },
   "setup": {
-    "default_fallback_archetype": "medium_density_residential",
+    "default_fallback_archetype": "high_density_low_rise",
     "leftover_area_mode": "VACANT",
-    "initial_vacant_roll_probability": 0.09,
+    "initial_vacant_roll_probability": 0.03,
     "vacant_avg_bldg_sqm": 800.0,
-    "persons_per_habitable_unit": 2.6,
-    "min_building_footprint_sqm": 50.0,
+    "persons_per_habitable_unit": 2.65,
+    "min_building_footprint_sqm": 100.0,
     "default_building_footprint_sqm": 1600.0,
+    "education_penalty_zone_health_threshold": 50.0,
     "multi_block_area_threshold_ratio": 1.05,
     "whole_block_campus_min_ratio": 0.7,
     "sub_block_max_carveout_ratio": 0.25,
@@ -29,7 +30,7 @@
       { "weight_key": "outer_weight" }
     ],
     "density_profiles": {
-      "default_profile": "balanced",
+      "default_profile": "dense",
       "profiles": {
         "suburban": {
           "label": "Predominantly Suburban (Low Density)",

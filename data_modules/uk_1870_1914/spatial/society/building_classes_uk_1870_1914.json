@@ -1338,7 +1338,7 @@
         }
       ]
     },
-    "CLOTHS_MANUFACTURER": {
+    "CLOTHES_MANUFACTURER": {
       "display_name": "Clothing, Hat & Boot Manufactory",
       "spawns_in_archetypes": [
         "commercial",
@@ -1363,7 +1363,7 @@
         }
       ]
     },
-    "INDURSTRIAL_PRINTERS": {
+    "INDUSTRIAL_PRINTERS": {
       "display_name": "Lithographic & Letterpress Printers",
       "spawns_in_archetypes": [
         "commercial",
@@ -1881,6 +1881,7 @@
     "UNIVERSITY_OR_POLYTECHNIC": {
       "display_name": "University College & Technical Institute",
       "footprint_sqm": 32000.0,
+      "max_per_city": 1,
       "default_capacity": 600,
       "client_profile": {
         "weekly_hours": 24.0,
@@ -1901,6 +1902,7 @@
       "use_proprietor_name": false,
       "spawns_in_archetypes": [],
       "serves_role": "COMMUNITY_RECREATION",
+      "max_per_city": 2,
       "default_capacity": 12000,
       "staffing_roster": [
         { "job_id": "GROUNDSMAN_OR_STEWARD", "target_count": [6, 12] },

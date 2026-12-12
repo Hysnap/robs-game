@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cpn7weuahunk7"]
 
-[ext_resource type="Script" path="res://scenes/menus/map_menu/map_menu.gd" id="1_3k8dc"]
+[ext_resource type="Script" uid="uid://d15e3bqmj57b4" path="res://scenes/menus/map_menu/map_menu.gd" id="1_3k8dc"]
 
-[node name="MapMenu" type="Control"]
+[node name="MapMenu" type="Control" unique_id=390242801]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_3k8dc")
 
-[node name="BackGround" type="PanelContainer" parent="."]
+[node name="BackGround" type="PanelContainer" parent="." unique_id=238868798]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,38 +19,38 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CenterMargin" type="MarginContainer" parent="BackGround"]
+[node name="CenterMargin" type="MarginContainer" parent="BackGround" unique_id=290497382]
 layout_mode = 2
 theme_override_constants/margin_left = 180
 theme_override_constants/margin_top = 48
 theme_override_constants/margin_right = 180
 theme_override_constants/margin_bottom = 48
 
-[node name="CardPanel" type="PanelContainer" parent="BackGround/CenterMargin"]
+[node name="CardPanel" type="PanelContainer" parent="BackGround/CenterMargin" unique_id=1194767512]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="VBoxControlsContainer" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel"]
+[node name="VBoxControlsContainer" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel" unique_id=467808962]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=877311001]
 layout_mode = 2
 text = "UI_HDR_CITY_CREATOR"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="HSeparator" type="HSeparator" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=163686176]
 layout_mode = 2
 
-[node name="HBoxCityName" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="HBoxCityName" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=894857052]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxCityName"]
+[node name="Label2" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxCityName" unique_id=1617370176]
 layout_mode = 2
 text = "UI_LBL_CITY_NAME"
 
-[node name="LineEditCityName" type="LineEdit" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxCityName"]
+[node name="LineEditCityName" type="LineEdit" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxCityName" unique_id=436637787]
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "UI_HINT_CITY_NAME"
@@ -58,14 +58,14 @@ alignment = 1
 max_length = 40
 expand_to_text_length = true
 
-[node name="HBoxSeedID" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="HBoxSeedID" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=276970550]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxSeedID"]
+[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxSeedID" unique_id=1080273846]
 layout_mode = 2
 text = "UI_LBL_SEED_ID"
 
-[node name="seed_text" type="LineEdit" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxSeedID"]
+[node name="seed_text" type="LineEdit" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxSeedID" unique_id=724432201]
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "UI_HINT_SEED_ID"
@@ -74,26 +74,26 @@ expand_to_text_length = true
 emoji_menu_enabled = false
 select_all_on_focus = true
 
-[node name="HSeparator2" type="HSeparator" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="HSeparator2" type="HSeparator" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=322463782]
 layout_mode = 2
 
-[node name="VBoxCitySize" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="VBoxCitySize" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=1672272511]
 layout_mode = 2
 
-[node name="Label3" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize"]
+[node name="Label3" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize" unique_id=1408549460]
 layout_mode = 2
 text = "UI_HDR_CITY_SIZE"
 horizontal_alignment = 1
 
-[node name="HBoxCityGrid" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize"]
+[node name="HBoxCityGrid" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize" unique_id=844152627]
 layout_mode = 2
 
-[node name="GridWidthLabel" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid"]
+[node name="GridWidthLabel" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid" unique_id=1587830392]
 visible = false
 layout_mode = 2
 text = "Width"
 
-[node name="GridWidth" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid"]
+[node name="GridWidth" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid" unique_id=1487891165]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
@@ -101,12 +101,12 @@ min_value = 5.0
 value = 5.0
 rounded = true
 
-[node name="GridHeightLabel" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid"]
+[node name="GridHeightLabel" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid" unique_id=466248727]
 visible = false
 layout_mode = 2
 text = "Height"
 
-[node name="GridHeight" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid"]
+[node name="GridHeight" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid" unique_id=1230886549]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
@@ -114,11 +114,11 @@ min_value = 5.0
 value = 5.0
 rounded = true
 
-[node name="RadiusSliderLabel" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid"]
+[node name="RadiusSliderLabel" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid" unique_id=1769498407]
 layout_mode = 2
 text = "UI_LBL_CITY_RADIUS"
 
-[node name="HSlider" type="HSlider" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid"]
+[node name="HSlider" type="HSlider" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid" unique_id=417552074]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 6.0
@@ -126,124 +126,124 @@ max_value = 25.0
 value = 14.0
 rounded = true
 
-[node name="RadiusValueLabel" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid"]
+[node name="RadiusValueLabel" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/VBoxCitySize/HBoxCityGrid" unique_id=1388165568]
 custom_minimum_size = Vector2(35, 0)
 layout_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HBoxContainer5" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="HBoxContainer5" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=7870489]
 visible = false
 layout_mode = 2
 
-[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxContainer5"]
+[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxContainer5" unique_id=414357176]
 layout_mode = 2
 text = "Block Size"
 
-[node name="BlockSize" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxContainer5"]
+[node name="BlockSize" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxContainer5" unique_id=401990604]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 500.0
 
-[node name="HBoxContainer6" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="HBoxContainer6" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=1696717413]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxContainer6"]
+[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxContainer6" unique_id=66488910]
 layout_mode = 2
 text = "UI_LBL_VACANT_BLOCK_CHANCE"
 
-[node name="VacantBlockChance" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxContainer6"]
+[node name="VacantBlockChance" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/HBoxContainer6" unique_id=1997221862]
 layout_mode = 2
 size_flags_horizontal = 3
 suffix = "%"
 
-[node name="HSeparator3" type="HSeparator" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="HSeparator3" type="HSeparator" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=2091987670]
 layout_mode = 2
 
-[node name="Vbox2" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="Vbox2" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=638934676]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2"]
+[node name="Label2" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2" unique_id=454255383]
 layout_mode = 2
 text = "UI_HDR_ZONE_RATIOS"
 
-[node name="HBoxContainer" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2"]
+[node name="HBoxContainer" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2" unique_id=1837947867]
 layout_mode = 2
 
-[node name="HBoxContainer7" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer"]
+[node name="HBoxContainer7" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer" unique_id=1995461725]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer7"]
+[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer7" unique_id=2144371462]
 layout_mode = 2
 text = "UI_LBL_ZONE_RES"
 
-[node name="ResidentialRatio" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer7"]
+[node name="ResidentialRatio" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer7" unique_id=1895044184]
 layout_mode = 2
 size_flags_horizontal = 3
 suffix = "%"
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer" unique_id=484475213]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer2"]
+[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer2" unique_id=1627537253]
 layout_mode = 2
 text = "UI_LBL_ZONE_COM"
 
-[node name="CommercialRatio" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer2"]
+[node name="CommercialRatio" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer2" unique_id=1463512297]
 layout_mode = 2
 size_flags_horizontal = 3
 suffix = "%"
 
-[node name="HBoxContainer9" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer"]
+[node name="HBoxContainer9" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer" unique_id=2079588663]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer9"]
+[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer9" unique_id=1548398837]
 layout_mode = 2
 text = "UI_LBL_ZONE_IND"
 
-[node name="IndustrialRatio" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer9"]
+[node name="IndustrialRatio" type="SpinBox" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer/HBoxContainer9" unique_id=879759364]
 layout_mode = 2
 size_flags_horizontal = 3
 suffix = "%"
 
-[node name="HBoxContainer11" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2"]
+[node name="HBoxContainer11" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2" unique_id=575192649]
 visible = false
 layout_mode = 2
 
-[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer11"]
+[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer11" unique_id=82511121]
 layout_mode = 2
 text = "Residential SubDivs"
 
-[node name="ResidentialSubdivs" type="CheckButton" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer11"]
+[node name="ResidentialSubdivs" type="CheckButton" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxContainer11" unique_id=1226085066]
 layout_mode = 2
 
-[node name="HBoxResidentialDensity" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2"]
+[node name="HBoxResidentialDensity" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2" unique_id=138488296]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxResidentialDensity"]
+[node name="Label" type="Label" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxResidentialDensity" unique_id=581713751]
 layout_mode = 2
 text = "UI_LBL_RESIDENTIAL_DENSITY"
 
-[node name="OptionDensityProfile" type="OptionButton" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxResidentialDensity"]
+[node name="OptionDensityProfile" type="OptionButton" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Vbox2/HBoxResidentialDensity" unique_id=490098996]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HSeparator4" type="HSeparator" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="HSeparator4" type="HSeparator" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=919929110]
 layout_mode = 2
 
-[node name="Generate_Reload" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer"]
+[node name="Generate_Reload" type="VBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer" unique_id=378602414]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Generate_Reload"]
+[node name="HBoxContainer" type="HBoxContainer" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Generate_Reload" unique_id=1537009465]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="ButtonGenerateCity" type="Button" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Generate_Reload/HBoxContainer"]
+[node name="ButtonGenerateCity" type="Button" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Generate_Reload/HBoxContainer" unique_id=780208098]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "UI_BTN_GENERATE_CITY"
 
-[node name="ButtonBack" type="Button" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Generate_Reload/HBoxContainer"]
+[node name="ButtonBack" type="Button" parent="BackGround/CenterMargin/CardPanel/VBoxControlsContainer/Generate_Reload/HBoxContainer" unique_id=1636948532]
 layout_mode = 2
 text = "MENU_BACK"

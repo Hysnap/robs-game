@@ -26,7 +26,7 @@
     "DEFAULT": "COMMERCIAL"
   },
   "legal_and_pension_thresholds": {
-    "majority_head_of_household_age": 18,
+    "majority_head_of_household_age": 16,
     "minimum_school_leaving_age": 16,
     "armed_forces_entry": 17,
     "univestity_start_age": 18,
@@ -35,6 +35,87 @@
     "pension_age_male": 65
   },
   "household_occupancy_mean": 2.65,
+  "hydration_rules": {
+    "deprivation_unemp_multiplier": 2.5,
+    "migrant_culture_archetype": "suburban_low_density",
+    "migrant_default_deprivation_ratio": 0.25,
+    "discretionary_hours": {
+      "ocean_lot_scale": 4.0,
+      "weekday_base_lots": 64,
+      "weekend_base_lots": 68,
+      "work_days_per_week": 5.0,
+      "lots_per_hour": 4.0,
+      "student_weekday_lots": 24,
+      "pensioner_bonus_lots": 4,
+      "max_lots_per_day": 96
+    }
+  },
+  "cohort_balancing_rules": {
+    "warmup_min_generated": 25,
+    "age_deficit_exponent": 1.35,
+    "age_deficit_min": 0.25,
+    "age_deficit_max": 4.0,
+    "range_smoothing": 2.0,
+    "range_deficit_min": 0.35,
+    "range_deficit_max": 3.0,
+    "sex_ratio_min": 0.5,
+    "sex_ratio_max": 2.0,
+    "child_deficit_age_min": 5,
+    "child_deficit_age_max": 15,
+    "child_deficit_trigger": 1.05,
+    "child_deficit_boost_max": 1.65,
+    "parity_deficit_age_min": 5,
+    "parity_deficit_age_max": 14,
+    "parity_deficit_trigger": 1.05,
+    "parity_deficit_exponent_scale": 0.85,
+    "parity_deficit_boost_max": 2.5,
+    "continuation_deficit_min": 0.85,
+    "continuation_deficit_max": 1.5,
+    "continuation_prob_min": 0.05,
+    "continuation_prob_max": 0.75,
+    "first_birth_deficit_exponent": 1.65,
+    "first_birth_deficit_min": 0.25,
+    "first_birth_deficit_max": 3.5,
+    "youth_throttle_age_min": 15,
+    "youth_throttle_scale": 1.25,
+    "youth_throttle_max_leave_prob": 0.45
+  },
+  "sexuality_and_relationships_model": {
+    "same_sex_marriage_legal": false,
+    "bisexual_same_sex_partner_prob": 0.3,
+    "cohabiting_unmarried_couple_prob": 0.12,
+    "non_cohabiting_in_relationship_prob": 0.22,
+    "orientations": {
+      "HETEROSEXUAL": {
+        "orientation_code": "HETEROSEXUAL",
+        "weight": 0.92,
+        "outness_min": 0.9,
+        "outness_max": 1.0,
+        "is_closeted": false
+      },
+      "HOMOSEXUAL_OPEN": {
+        "orientation_code": "HOMOSEXUAL",
+        "weight": 0.03,
+        "outness_min": 0.65,
+        "outness_max": 1.0,
+        "is_closeted": false
+      },
+      "HOMOSEXUAL_CLOSETED": {
+        "orientation_code": "HOMOSEXUAL",
+        "weight": 0.02,
+        "outness_min": 0.0,
+        "outness_max": 0.2,
+        "is_closeted": true
+      },
+      "BISEXUAL": {
+        "orientation_code": "BISEXUAL",
+        "weight": 0.03,
+        "outness_min": 0.25,
+        "outness_max": 0.85,
+        "is_closeted": false
+      }
+    }
+  },
   "population_pyramid": [
     { "min_age": 0, "max_age": 4, "male_pct": 3.7, "female_pct": 3.5 },
     { "min_age": 5, "max_age": 9, "male_pct": 3.9, "female_pct": 3.7 },
@@ -57,13 +138,70 @@
     { "min_age": 93, "max_age": 105, "male_pct": 0.1, "female_pct": 0.1 }
   ],
   "household_typology_model": {
+    "household_groups": {
+      "SINGLE_PERSON": {
+        "has_spouse": false,
+        "force_married": false,
+        "allow_unmarried_partner": false,
+        "head_gender_rule": "PYRAMID",
+        "children_rule": "NONE",
+        "peers_rule": "NONE",
+        "boost_on_child_deficit": false,
+        "spouse_age_min": 16,
+        "spouse_age_max": 105
+      },
+      "FLATSHARE_SHARED": {
+        "has_spouse": false,
+        "force_married": false,
+        "allow_unmarried_partner": false,
+        "head_gender_rule": "PYRAMID",
+        "children_rule": "NONE",
+        "peers_rule": "shared_household_rules",
+        "boost_on_child_deficit": false,
+        "spouse_age_min": 16,
+        "spouse_age_max": 105
+      },
+      "COUPLE_WITHOUT_DEP": {
+        "has_spouse": true,
+        "force_married": false,
+        "allow_unmarried_partner": true,
+        "head_gender_rule": "PYRAMID",
+        "children_rule": "NONE",
+        "peers_rule": "NONE",
+        "boost_on_child_deficit": false,
+        "spouse_age_min": 16,
+        "spouse_age_max": 105
+      },
+      "COUPLE_WITH_DEP": {
+        "has_spouse": true,
+        "force_married": false,
+        "allow_unmarried_partner": true,
+        "head_gender_rule": "PYRAMID",
+        "children_rule": "REQUIRE_DEPENDENT",
+        "peers_rule": "NONE",
+        "boost_on_child_deficit": true,
+        "spouse_age_min": 16,
+        "spouse_age_max": 105
+      },
+      "LONE_PARENT": {
+        "has_spouse": false,
+        "force_married": false,
+        "allow_unmarried_partner": false,
+        "head_gender_rule": "lone_parent_gender_split",
+        "children_rule": "REQUIRE_DEPENDENT",
+        "peers_rule": "NONE",
+        "boost_on_child_deficit": true,
+        "spouse_age_min": 16,
+        "spouse_age_max": 105
+      }
+    },
     "types_by_head_age": [
       {
         "age_min": 16,
         "age_max": 20,
         "weights": {
-          "SINGLE_PERSON": 0.36,
-          "FLATSHARE_SHARED": 0.24,
+          "SINGLE_PERSON": 0.24,
+          "FLATSHARE_SHARED": 0.36,
           "COUPLE_WITHOUT_DEP": 0.2,
           "COUPLE_WITH_DEP": 0.12,
           "LONE_PARENT": 0.08
@@ -73,8 +211,8 @@
         "age_min": 21,
         "age_max": 34,
         "weights": {
-          "SINGLE_PERSON": 0.15,
-          "FLATSHARE_SHARED": 0.08,
+          "SINGLE_PERSON": 0.08,
+          "FLATSHARE_SHARED": 0.15,
           "COUPLE_WITHOUT_DEP": 0.18,
           "COUPLE_WITH_DEP": 0.47,
           "LONE_PARENT": 0.12
@@ -84,8 +222,8 @@
         "age_min": 35,
         "age_max": 49,
         "weights": {
-          "SINGLE_PERSON": 0.09,
-          "FLATSHARE_SHARED": 0.02,
+          "SINGLE_PERSON": 0.05,
+          "FLATSHARE_SHARED": 0.06,
           "COUPLE_WITHOUT_DEP": 0.12,
           "COUPLE_WITH_DEP": 0.64,
           "LONE_PARENT": 0.13
@@ -106,8 +244,8 @@
         "age_min": 65,
         "age_max": 105,
         "weights": {
-          "SINGLE_PERSON": 0.52,
-          "FLATSHARE_SHARED": 0.0,
+          "SINGLE_PERSON": 0.42,
+          "FLATSHARE_SHARED": 0.1,
           "COUPLE_WITHOUT_DEP": 0.45,
           "COUPLE_WITH_DEP": 0.02,
           "LONE_PARENT": 0.01
@@ -123,8 +261,8 @@
         "age_min": 16,
         "age_max": 18,
         "married": 0.28,
-        "never_married": 0.72,
-        "divorced": 0.0,
+        "never_married": 0.71,
+        "divorced": 0.01,
         "widowed": 0.0
       },
       {
@@ -169,7 +307,7 @@
       },
       {
         "age_min": 75,
-        "age_max": 95,
+        "age_max": 105,
         "married": 0.31,
         "never_married": 0.07,
         "divorced": 0.04,
@@ -182,20 +320,23 @@
     },
     "shared_household_rules": {
       "min_peers": 1,
-      "max_peers": 3,
-      "max_age_difference": 4
+      "max_peers": 5,
+      "max_age_difference": 6,
+      "max_peer_age": 105
     }
   },
   "fertility_and_family_model": {
+    "male_birth_probability": 0.51,
     "maternal_age_rules": {
       "min_mother_age_at_birth": 16,
-      "max_mother_age_at_birth": 44,
+      "max_mother_age_at_birth": 48,
       "maternal_age_first_birth_distribution": [
         { "min_age": 16, "max_age": 19, "weight": 0.12 },
         { "min_age": 20, "max_age": 24, "weight": 0.38 },
         { "min_age": 25, "max_age": 29, "weight": 0.34 },
         { "min_age": 30, "max_age": 34, "weight": 0.12 },
-        { "min_age": 35, "max_age": 42, "weight": 0.04 }
+        { "min_age": 35, "max_age": 42, "weight": 0.03 },
+        { "min_age": 43, "max_age": 48, "weight": 0.01 }
       ]
     },
     "birth_spacing": {
@@ -209,30 +350,49 @@
     },
     "parity_distribution": {
       "base_weights": {
-        "1": 0.22,
-        "2": 0.45,
-        "3": 0.24,
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.21,
         "4": 0.09
       },
       "continuation_probability_beyond_4": 0.38,
       "absolute_max_children": 10
     },
     "cohabiting_adult_offspring_retention": {
-      "age_18_to_21_stay_rate": 0.42,
-      "age_22_to_25_stay_rate": 0.14,
-      "age_26_plus_stay_rate": 0.03
+      "start_age": 18,
+      "base_leave_rate": 0.58,
+      "stay_prob_min": 0.0,
+      "stay_prob_max": 0.6,
+      "leave_probability_curve": {
+        "mode": "CURVE",
+        "model": "LINEAR_PER_UNIT",
+        "factor": 0.05,
+        "params": {}
+      }
     },
     "female_labor_participation_modifiers": {
       "base_unmarried_rate": 0.9,
       "base_married_rate": 0.66,
-      "has_infant_under_5_multiplier": 0.46,
-      "has_school_child_5_to_15_multiplier": 0.86,
-      "education_boost": {
-        "EDUCATION_LEVEL_1": 0.85,
-        "EDUCATION_LEVEL_5": 1.0,
-        "EDUCATION_LEVEL_8": 1.08,
-        "EDUCATION_LEVEL_11": 1.15,
-        "EDUCATION_LEVEL_13": 1.25
+      "childcare_penalty_curve": {
+        "max_dependent_age": 15,
+        "base_multiplier": 0.45,
+        "min_multiplier": 0.4,
+        "max_multiplier": 0.95,
+        "curve_spec": {
+          "mode": "CURVE",
+          "model": "LINEAR_PER_UNIT",
+          "factor": 0.03,
+          "params": {}
+        }
+      },
+      "education_boost_curve": {
+        "base_multiplier": 0.82,
+        "curve_spec": {
+          "mode": "CURVE",
+          "model": "LINEAR_PER_UNIT",
+          "factor": 0.03,
+          "params": {}
+        }
       }
     },
     "kinship_weaving_rules": {
@@ -241,6 +401,59 @@
       "dispersed_parent_min_age_diff": 20,
       "dispersed_parent_max_age_diff": 38,
       "dispersed_parent_link_prob": 0.55,
+      "max_dispersed_siblings": 3,
+      "max_dispersed_offspring": 4,
+      "extended_kin_candidate_roles": ["HEAD", "SPOUSE"],
+      "intra_household_bond_rules": [
+        {
+          "pairing_mode": "CROSS_GROUP",
+          "from_roles": ["HEAD"],
+          "to_roles": ["SPOUSE"],
+          "bond_a_to_b": "MARRIED_SPOUSE",
+          "bond_b_to_a": "MARRIED_SPOUSE",
+          "marital_condition": "MARRIED_ONLY",
+          "valid_from_mode": "MAX_DOB",
+          "kin_graph_action": "NONE"
+        },
+        {
+          "pairing_mode": "CROSS_GROUP",
+          "from_roles": ["HEAD"],
+          "to_roles": ["SPOUSE"],
+          "bond_a_to_b": "UNMARRIED_COUPLE",
+          "bond_b_to_a": "UNMARRIED_COUPLE",
+          "marital_condition": "UNMARRIED_ONLY",
+          "valid_from_mode": "MAX_DOB",
+          "kin_graph_action": "NONE"
+        },
+        {
+          "pairing_mode": "CROSS_GROUP",
+          "from_roles": ["HEAD", "SPOUSE"],
+          "to_roles": ["CHILD"],
+          "bond_a_to_b": "PARENT_TO_CHILD",
+          "bond_b_to_a": "CHILD_TO_PARENT",
+          "marital_condition": "ANY",
+          "valid_from_mode": "TARGET_DOB",
+          "kin_graph_action": "PARENT_CHILD"
+        },
+        {
+          "pairing_mode": "ALL_PAIRS",
+          "from_roles": ["CHILD"],
+          "bond_a_to_b": "SIBLING",
+          "bond_b_to_a": "SIBLING",
+          "marital_condition": "ANY",
+          "valid_from_mode": "MAX_DOB",
+          "kin_graph_action": "SIBLING"
+        },
+        {
+          "pairing_mode": "ALL_PAIRS",
+          "from_roles": ["*"],
+          "bond_a_to_b": "HOUSEHOLD_PEER",
+          "bond_b_to_a": "HOUSEHOLD_PEER",
+          "marital_condition": "ANY",
+          "valid_from_mode": "MAX_DOB",
+          "kin_graph_action": "NONE"
+        }
+      ],
       "bonds": {
         "MARRIED_SPOUSE": {
           "MALE": "HUSBAND",
@@ -396,11 +609,28 @@
       "weekly_hours": 0.0,
       "compensation_rate": 0.0,
       "age_min_dynamic": "pension_age",
-      "age_max": 95
+      "age_max": 105
     }
   ],
+  "labor_market_profiles": {
+    "homemaker_profile": {
+      "role": "HOME_MAKER",
+      "anchor_category": "RESIDENTIAL_UNIT",
+      "contract_class": "INFORMAL_GREY",
+      "weekly_hours": 0.0,
+      "compensation_rate": 0.0
+    },
+    "worker_seeker_profile": {
+      "role": "WORKER_SEEKER",
+      "anchor_category": "COMMERCIAL",
+      "contract_class": "FORMAL_LEGAL",
+      "weekly_hours": 37.5,
+      "compensation_rate": 3.75
+    }
+  },
   "education_attainment_model": {
     "default_code": "EDUCATION_LEVEL_1",
+    "min_attainment_probability": 0.01,
     "tier_ranks": {
       "EDUCATION_LEVEL_0": 0,
       "EDUCATION_LEVEL_1": 1,
@@ -501,12 +731,15 @@
         "age_max": 24,
         "high_density_penalty": 0.05,
         "male_probabilities": {
+          "EDUCATION_LEVEL_16": 0.01,
           "EDUCATION_LEVEL_13": 0.16,
           "EDUCATION_LEVEL_11": 0.2,
           "EDUCATION_LEVEL_8": 0.24,
-          "EDUCATION_LEVEL_5": 0.78
+          "EDUCATION_LEVEL_5": 0.78,
+          "EDUCATION_LEVEL_1": 0.99
         },
         "female_probabilities": {
+          "EDUCATION_LEVEL_16": 0.01,
           "EDUCATION_LEVEL_13": 0.15,
           "EDUCATION_LEVEL_11": 0.19,
           "EDUCATION_LEVEL_8": 0.25,
@@ -518,12 +751,14 @@
         "age_max": 39,
         "high_density_penalty": 0.05,
         "male_probabilities": {
+          "EDUCATION_LEVEL_16": 0.01,
           "EDUCATION_LEVEL_13": 0.19,
           "EDUCATION_LEVEL_11": 0.22,
           "EDUCATION_LEVEL_8": 0.22,
           "EDUCATION_LEVEL_5": 0.74
         },
         "female_probabilities": {
+          "EDUCATION_LEVEL_16": 0.01,
           "EDUCATION_LEVEL_13": 0.15,
           "EDUCATION_LEVEL_11": 0.18,
           "EDUCATION_LEVEL_8": 0.21,
@@ -535,12 +770,14 @@
         "age_max": 54,
         "high_density_penalty": 0.04,
         "male_probabilities": {
+          "EDUCATION_LEVEL_16": 0.01,
           "EDUCATION_LEVEL_13": 0.14,
           "EDUCATION_LEVEL_11": 0.17,
           "EDUCATION_LEVEL_8": 0.16,
           "EDUCATION_LEVEL_5": 0.58
         },
         "female_probabilities": {
+          "EDUCATION_LEVEL_16": 0.01,
           "EDUCATION_LEVEL_13": 0.09,
           "EDUCATION_LEVEL_11": 0.13,
           "EDUCATION_LEVEL_8": 0.15,
@@ -549,15 +786,17 @@
       },
       {
         "age_min": 55,
-        "age_max": 95,
+        "age_max": 105,
         "high_density_penalty": 0.03,
         "male_probabilities": {
+          "EDUCATION_LEVEL_16": 0.01,
           "EDUCATION_LEVEL_13": 0.08,
           "EDUCATION_LEVEL_11": 0.12,
           "EDUCATION_LEVEL_8": 0.1,
           "EDUCATION_LEVEL_5": 0.36
         },
         "female_probabilities": {
+          "EDUCATION_LEVEL_16": 0.01,
           "EDUCATION_LEVEL_13": 0.05,
           "EDUCATION_LEVEL_11": 0.08,
           "EDUCATION_LEVEL_8": 0.09,

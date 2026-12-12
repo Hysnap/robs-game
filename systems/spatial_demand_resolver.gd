@@ -39,31 +39,68 @@ static func _resolve_vector2(val: Variant) -> Vector2:
 			return Vector2(float(parts[0]), float(parts[1]))
 	return Vector2.ZERO
 
-## Evaluates whether an additional facility/tenancy can be supported at 'center_pos'
+## Evaluates whether a facility/tenancy can be supported at 'center_pos'.
+## When exclusive_catchment is true, enforces non-overlapping catchments (dist >= 2 * travel_dist_m)
+## and excludes districts already served by an existing instance of 'class_code'.
 static func is_catchment_viable(
 	center_pos: Vector2,
 	existing_instance_positions: Array,
 	districts: Dictionary,
 	block_estimates: Dictionary,
 	travel_dist_m: float,
-	pop_ratio: float
+	pop_ratio: float,
+	exclusive_catchment: bool = false,
+	class_code: String = ""
 ) -> bool:
+	assert(travel_dist_m > 0.0, "FATAL: [SpatialDemandResolver] travel_dist_m must be positive.")
+	assert(pop_ratio >= 0.0, "FATAL: [SpatialDemandResolver] pop_ratio must be non-negative.")
+
 	var existing_count: int = 0
 	for p in existing_instance_positions:
-		if (p as Vector2).distance_to(center_pos) <= travel_dist_m:
+		var ex_pos: Vector2 = _resolve_vector2(p)
+		var dist_m: float = ex_pos.distance_to(center_pos)
+		if exclusive_catchment and dist_m < (travel_dist_m * 2.0):
+			return false
+		if dist_m <= travel_dist_m:
 			existing_count += 1
-
-	if existing_count == 0:
-		return true
 
 	var local_pop: float = 0.0
 	for d_id in districts.keys():
-		var d_pos: Vector2 = _resolve_vector2(districts[d_id].get("spatial_anchor", Vector2.ZERO))
+		var d: Dictionary = districts[d_id]
+		if exclusive_catchment and not class_code.is_empty():
+			var served_map: Dictionary = d.get("served_by_class", {})
+			if bool(served_map.get(class_code, false)):
+				continue
+		var d_pos: Vector2 = _resolve_vector2(d.get("spatial_anchor", Vector2.ZERO))
 		if center_pos.distance_to(d_pos) <= travel_dist_m:
 			local_pop += float(block_estimates.get(d_id, 0.0))
 
+	if existing_count == 0:
+		return local_pop >= pop_ratio
+
 	var required_pop: float = float(existing_count + 1) * pop_ratio
 	return local_pop >= required_pop
+
+## Tags all districts within 'travel_dist_m' of 'center_pos' as served by 'class_code'
+## so no district is served by more than one exclusive building of that class.
+static func mark_catchment_served_districts(
+	center_pos: Vector2,
+	districts: Dictionary,
+	travel_dist_m: float,
+	class_code: String
+) -> Array[String]:
+	assert(travel_dist_m > 0.0, "FATAL: [SpatialDemandResolver] travel_dist_m must be positive.")
+	assert(not class_code.is_empty(), "FATAL: [SpatialDemandResolver] class_code must not be empty.")
+	var served_ids: Array[String] = []
+	for d_id in districts.keys():
+		var d: Dictionary = districts[d_id]
+		var d_pos: Vector2 = _resolve_vector2(d.get("spatial_anchor", Vector2.ZERO))
+		if center_pos.distance_to(d_pos) <= travel_dist_m:
+			if not d.has("served_by_class") or not (d["served_by_class"] is Dictionary):
+				d["served_by_class"] = {}
+			(d["served_by_class"] as Dictionary)[class_code] = true
+			served_ids.append(str(d_id))
+	return served_ids
 
 ## Scores and picks the best host district from world_state for a given placement rule
 static func find_best_host_district(

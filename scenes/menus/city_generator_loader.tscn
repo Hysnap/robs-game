@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bb03biucdqwsf"]
 
-[ext_resource type="PackedScene" uid="uid://b3hsm84ltxcbu" path="res://scenes/menus/map_menu/map_menu.tscn" id="1_nfmt1"]
+[ext_resource type="PackedScene" path="res://scenes/menus/map_menu/map_menu.tscn" id="1_nfmt1"]
 [ext_resource type="Script" uid="uid://i0rmeok44x1r" path="res://scenes/menus/city_generator_loader.gd" id="1_t5xg2"]
 
 [node name="CityGeneratorLoader" type="Control" unique_id=1510388796]
