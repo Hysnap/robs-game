@@ -2,27 +2,56 @@
 class_name SpatialDemandResolver
 extends RefCounted
 
-# Education Tier Hierarchy Map
-const EDU_TIER_RANK: Dictionary = {
-	"EDUCATION_LEVEL_0": 0,
-	"EDUCATION_LEVEL_1": 1,
-	"EDUCATION_LEVEL_2": 2,
-	"EDUCATION_LEVEL_3": 3,
-	"EDUCATION_LEVEL_4": 4,
-	"EDUCATION_LEVEL_5": 5,
-	"EDUCATION_LEVEL_6": 6,
-	"EDUCATION_LEVEL_7": 7,
-	"EDUCATION_LEVEL_8": 8,
-	"EDUCATION_LEVEL_9": 9,
-	"EDUCATION_LEVEL_10": 10,
-	"EDUCATION_LEVEL_11": 11,
-	"EDUCATION_LEVEL_12": 12,
-	"EDUCATION_LEVEL_13": 13,
-	"EDUCATION_LEVEL_14": 14,
-	"EDUCATION_LEVEL_15": 15,
-	"EDUCATION_LEVEL_16": 16,
-	"EDUCATION_LEVEL_17": 17
-}
+const MANIFEST_MANAGER = preload("res://systems/scenario_manifest_manager.gd")
+
+static var _edu_tier_rank_cache: Dictionary = {}
+
+## Builds and caches the education rank map from ocean_personality_rules.cognitive_model.iq_covariates.education_tier_iq_bonus
+static func get_education_tier_rank_map(ocean_rules_override: Dictionary = {}) -> Dictionary:
+	if not _edu_tier_rank_cache.is_empty() and ocean_rules_override.is_empty():
+		return _edu_tier_rank_cache
+
+	var ocean_rules: Dictionary = ocean_rules_override
+	if ocean_rules.is_empty():
+		assert(MANIFEST_MANAGER.has_module("ocean_personality"),
+			"FATAL: [SpatialDemandResolver] Active manifest missing 'ocean_personality' module for education tier ranks.")
+		ocean_rules = MANIFEST_MANAGER.load_module("ocean_personality")
+
+	assert(ocean_rules is Dictionary and not ocean_rules.is_empty(),
+		"FATAL: [SpatialDemandResolver] Loaded 'ocean_personality' module is empty or invalid.")
+	assert(ocean_rules.has("cognitive_model") and ocean_rules["cognitive_model"] is Dictionary,
+		"FATAL: [SpatialDemandResolver] ocean_personality missing 'cognitive_model'.")
+	var cog_model: Dictionary = ocean_rules["cognitive_model"]
+	assert(cog_model.has("iq_covariates") and cog_model["iq_covariates"] is Dictionary,
+		"FATAL: [SpatialDemandResolver] cognitive_model missing 'iq_covariates'.")
+	var iq_cov: Dictionary = cog_model["iq_covariates"]
+	assert(iq_cov.has("education_tier_iq_bonus") and iq_cov["education_tier_iq_bonus"] is Dictionary,
+		"FATAL: [SpatialDemandResolver] iq_covariates missing 'education_tier_iq_bonus'.")
+
+	var bonus_map: Dictionary = iq_cov["education_tier_iq_bonus"]
+	assert(not bonus_map.is_empty(),
+		"FATAL: [SpatialDemandResolver] education_tier_iq_bonus cannot be empty.")
+
+	var built_ranks: Dictionary = {}
+	for raw_code in bonus_map.keys():
+		var code_str: String = str(raw_code).strip_edges()
+		assert(not code_str.is_empty(),
+			"FATAL: [SpatialDemandResolver] Empty education level key in education_tier_iq_bonus.")
+		var prefix := "EDUCATION_LEVEL_"
+		assert(code_str.begins_with(prefix),
+			"FATAL: [SpatialDemandResolver] Education level key '%s' must start with '%s'." % [code_str, prefix])
+		var level_part: String = code_str.substr(prefix.length()).strip_edges()
+		assert(level_part.is_valid_int(),
+			"FATAL: [SpatialDemandResolver] Education level key '%s' does not have a valid integer level suffix." % code_str)
+		var level_rank: int = int(level_part)
+		assert(level_rank >= 0,
+			"FATAL: [SpatialDemandResolver] Education level rank for '%s' must be >= 0, got %d." % [code_str, level_rank])
+		built_ranks[code_str] = level_rank
+
+	if ocean_rules_override.is_empty():
+		_edu_tier_rank_cache = built_ranks.duplicate(true)
+
+	return built_ranks
 
 ## Universal helper to resolve spatial coordinates regardless of whether they are Vector2, Vector2i, Array, or String
 static func _resolve_vector2(val: Variant) -> Vector2:
@@ -39,31 +68,75 @@ static func _resolve_vector2(val: Variant) -> Vector2:
 			return Vector2(float(parts[0]), float(parts[1]))
 	return Vector2.ZERO
 
-## Evaluates whether an additional facility/tenancy can be supported at 'center_pos'
+## Evaluates whether a facility/tenancy can be supported at 'center_pos'.
+## 'shared_population_ratio' is strictly in [0.0, 1.0]:
+##   0.0 = exclusive (no catchment overlap, no shared served districts)
+##   1.0 = unrestricted overlap / full shared population allowed
+##   (0.0, 1.0) = partial overlap/sharing allowed proportional to shared_population_ratio
 static func is_catchment_viable(
 	center_pos: Vector2,
 	existing_instance_positions: Array,
 	districts: Dictionary,
 	block_estimates: Dictionary,
 	travel_dist_m: float,
-	pop_ratio: float
+	pop_threshold: float,
+	shared_population_ratio: float = 0.0,
+	class_code: String = ""
 ) -> bool:
+	assert(travel_dist_m > 0.0, "FATAL: [SpatialDemandResolver] travel_dist_m must be positive.")
+	assert(pop_threshold >= 0.0, "FATAL: [SpatialDemandResolver] pop_threshold must be non-negative.")
+	assert(shared_population_ratio >= 0.0 and shared_population_ratio <= 1.0,
+		"FATAL: [SpatialDemandResolver] shared_population_ratio must be in [0.0, 1.0], got %f." % shared_population_ratio)
+
+	var exclusion_factor: float = 1.0 - shared_population_ratio
+	var min_sep_m: float = (travel_dist_m * 2.0) * exclusion_factor
+
 	var existing_count: int = 0
 	for p in existing_instance_positions:
-		if (p as Vector2).distance_to(center_pos) <= travel_dist_m:
+		var ex_pos: Vector2 = _resolve_vector2(p)
+		var dist_m: float = ex_pos.distance_to(center_pos)
+		if min_sep_m > 0.0 and dist_m < min_sep_m:
+			return false
+		if dist_m <= travel_dist_m:
 			existing_count += 1
 
-	if existing_count == 0:
-		return true
-
-	var local_pop: float = 0.0
+	var effective_pop: float = 0.0
 	for d_id in districts.keys():
-		var d_pos: Vector2 = _resolve_vector2(districts[d_id].get("spatial_anchor", Vector2.ZERO))
+		var d: Dictionary = districts[d_id]
+		var d_pos: Vector2 = _resolve_vector2(d.get("spatial_anchor", Vector2.ZERO))
 		if center_pos.distance_to(d_pos) <= travel_dist_m:
-			local_pop += float(block_estimates.get(d_id, 0.0))
+			var dist_pop: float = float(block_estimates.get(d_id, 0.0))
+			var already_served: bool = false
+			if not class_code.is_empty():
+				var served_map: Dictionary = d.get("served_by_class", {})
+				already_served = bool(served_map.get(class_code, false))
+			if already_served:
+				effective_pop += dist_pop * shared_population_ratio
+			else:
+				effective_pop += dist_pop
 
-	var required_pop: float = float(existing_count + 1) * pop_ratio
-	return local_pop >= required_pop
+	var required_pop: float = float(existing_count + 1) * pop_threshold
+	return effective_pop >= required_pop
+
+## Tags all districts within 'travel_dist_m' of 'center_pos' as served by 'class_code'
+static func mark_catchment_served_districts(
+	center_pos: Vector2,
+	districts: Dictionary,
+	travel_dist_m: float,
+	class_code: String
+) -> Array[String]:
+	assert(travel_dist_m > 0.0, "FATAL: [SpatialDemandResolver] travel_dist_m must be positive.")
+	assert(not class_code.is_empty(), "FATAL: [SpatialDemandResolver] class_code must not be empty.")
+	var served_ids: Array[String] = []
+	for d_id in districts.keys():
+		var d: Dictionary = districts[d_id]
+		var d_pos: Vector2 = _resolve_vector2(d.get("spatial_anchor", Vector2.ZERO))
+		if center_pos.distance_to(d_pos) <= travel_dist_m:
+			if not d.has("served_by_class") or not (d["served_by_class"] is Dictionary):
+				d["served_by_class"] = {}
+			(d["served_by_class"] as Dictionary)[class_code] = true
+			served_ids.append(str(d_id))
+	return served_ids
 
 ## Scores and picks the best host district from world_state for a given placement rule
 static func find_best_host_district(
@@ -119,7 +192,7 @@ static func find_best_host_district(
 			if too_close:
 				continue
 
-		if not is_catchment_viable(center, placed_coords_for_this_type, districts, block_estimates, travel_dist, pop_ratio):
+		if not is_catchment_viable(center, placed_coords_for_this_type, districts, block_estimates, travel_dist, pop_ratio, 1.0, type_code):
 			continue
 
 		var b_count: int = int(d.get("actual_building_count", 0))
@@ -187,9 +260,16 @@ static func pick_nearest_anchor(by_cat: Dictionary, requested_category: String, 
 
 	return best_id
 
-static func is_education_eligible(citizen_edu: String, required_edu: String) -> bool:
-	var citizen_rank: int = int(EDU_TIER_RANK.get(citizen_edu, 0))
-	var required_rank: int = int(EDU_TIER_RANK.get(required_edu, 0))
+static func is_education_eligible(citizen_edu: String, required_edu: String, ocean_rules_override: Dictionary = {}) -> bool:
+	var rank_map: Dictionary = get_education_tier_rank_map(ocean_rules_override)
+	var citizen_key: String = citizen_edu.strip_edges()
+	var required_key: String = required_edu.strip_edges()
+	assert(rank_map.has(citizen_key),
+		"FATAL: [SpatialDemandResolver] Unknown citizen education level '%s' in education_tier_iq_bonus." % citizen_key)
+	assert(rank_map.has(required_key),
+		"FATAL: [SpatialDemandResolver] Unknown required education level '%s' in education_tier_iq_bonus." % required_key)
+	var citizen_rank: int = int(rank_map[citizen_key])
+	var required_rank: int = int(rank_map[required_key])
 	return citizen_rank >= required_rank
 
 ## Fast sampling from pre-partitioned candidate slots with swap-and-pop O(1) removal
@@ -207,7 +287,11 @@ static func pick_commute_matched_slot(
 	if total_slots == 0:
 		return {}
 
-	var citizen_rank: int = int(EDU_TIER_RANK.get(citizen_edu_code, 0))
+	var rank_map: Dictionary = get_education_tier_rank_map()
+	var citizen_key: String = citizen_edu_code.strip_edges()
+	assert(rank_map.has(citizen_key),
+		"FATAL: [SpatialDemandResolver] Unknown citizen education level '%s' in education_tier_iq_bonus." % citizen_key)
+	var citizen_rank: int = int(rank_map[citizen_key])
 	var candidate_indices: Array[int] = []
 
 	# Direct stride sampling: samples evenly through the array to avoid hash-set overhead
@@ -218,8 +302,12 @@ static func pick_commute_matched_slot(
 	for i in range(max_checks):
 		var idx: int = (offset + (i * step)) % total_slots
 		var s: Dictionary = slots_array[idx]
-		var req_edu: String = str(s.get("edu_req", "EDUCATION_LEVEL_1"))
-		var req_rank: int = int(EDU_TIER_RANK.get(req_edu, 0))
+		assert(s.has("edu_req"),
+			"FATAL: [SpatialDemandResolver] Job slot missing 'edu_req'.")
+		var req_edu: String = str(s["edu_req"]).strip_edges()
+		assert(rank_map.has(req_edu),
+			"FATAL: [SpatialDemandResolver] Job slot has unknown 'edu_req' '%s'." % req_edu)
+		var req_rank: int = int(rank_map[req_edu])
 		if citizen_rank >= req_rank:
 			candidate_indices.append(idx)
 			if candidate_indices.size() >= sample_size:
@@ -232,8 +320,12 @@ static func pick_commute_matched_slot(
 		for j in range(linear_scan_limit):
 			var idx: int = (start_idx + j) % total_slots
 			var s: Dictionary = slots_array[idx]
-			var req_edu: String = str(s.get("edu_req", "EDUCATION_LEVEL_1"))
-			var req_rank: int = int(EDU_TIER_RANK.get(req_edu, 0))
+			assert(s.has("edu_req"),
+				"FATAL: [SpatialDemandResolver] Job slot missing 'edu_req'.")
+			var req_edu: String = str(s["edu_req"]).strip_edges()
+			assert(rank_map.has(req_edu),
+				"FATAL: [SpatialDemandResolver] Job slot has unknown 'edu_req' '%s'." % req_edu)
+			var req_rank: int = int(rank_map[req_edu])
 			if citizen_rank >= req_rank:
 				candidate_indices.append(idx)
 				break

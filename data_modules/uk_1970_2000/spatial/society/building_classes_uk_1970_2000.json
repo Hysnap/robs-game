@@ -44,6 +44,7 @@
       "default_capacity": 6,
       "customer_travel_distance_m": 1200.0,
       "required_customer_threshold": 120,
+      "shared_population_ratio": 1.0,
       "weight": 15,
       "staffing_roster": [
         {
@@ -91,6 +92,7 @@
       "default_capacity": 10,
       "customer_travel_distance_m": 5000.0,
       "required_customer_threshold": 200,
+      "shared_population_ratio": 1.0,
       "weight": 14,
       "staffing_roster": [
         {
@@ -125,6 +127,7 @@
       "default_capacity": 8,
       "customer_travel_distance_m": 6000.0,
       "required_customer_threshold": 350,
+      "shared_population_ratio": 1.0,
       "weight": 10,
       "staffing_roster": [
         {
@@ -158,6 +161,7 @@
       "default_capacity": 60,
       "customer_travel_distance_m": 1500.0,
       "required_customer_threshold": 250,
+      "shared_population_ratio": 1.0,
       "weight": 20,
       "staffing_roster": [
         {
@@ -198,6 +202,7 @@
       "default_capacity": 60,
       "customer_travel_distance_m": 1500.0,
       "required_customer_threshold": 250,
+      "shared_population_ratio": 1.0,
       "weight": 20,
       "staffing_roster": [
         {
@@ -237,6 +242,7 @@
       "default_capacity": 60,
       "customer_travel_distance_m": 1500.0,
       "required_customer_threshold": 250,
+      "shared_population_ratio": 1.0,
       "weight": 20,
       "staffing_roster": [
         {
@@ -268,6 +274,7 @@
       "footprint_sqm": 500.0,
       "customer_travel_distance_m": 3000.0,
       "required_customer_threshold": 550,
+      "shared_population_ratio": 1.0,
       "weight": 20,
       "staffing_roster": [
         {
@@ -308,6 +315,7 @@
       "footprint_sqm": 500.0,
       "customer_travel_distance_m": 3000.0,
       "required_customer_threshold": 550,
+      "shared_population_ratio": 1.0,
       "weight": 20,
       "staffing_roster": [
         {
@@ -357,6 +365,7 @@
       "default_capacity": 15,
       "customer_travel_distance_m": 1800.0,
       "required_customer_threshold": 180,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -429,6 +438,7 @@
       "footprint_sqm": 800.0,
       "customer_travel_distance_m": 1500.0,
       "required_customer_threshold": 26500,
+      "shared_population_ratio": 1.0,
       "weight": 15,
       "staffing_roster": [
         {
@@ -491,6 +501,7 @@
       "footprint_sqm": 1600.0,
       "customer_travel_distance_m": 1500.0,
       "required_customer_threshold": 140500,
+      "shared_population_ratio": 1.0,
       "weight": 15,
       "staffing_roster": [
         {
@@ -552,6 +563,7 @@
       "default_capacity": 8,
       "customer_travel_distance_m": 2000.0,
       "required_customer_threshold": 400,
+      "shared_population_ratio": 1.0,
       "weight": 15,
       "staffing_roster": [
         {
@@ -581,6 +593,7 @@
       "default_capacity": 8,
       "customer_travel_distance_m": 2000.0,
       "required_customer_threshold": 400,
+      "shared_population_ratio": 1.0,
       "weight": 15,
       "staffing_roster": [
         {
@@ -644,6 +657,7 @@
       "footprint_sqm": 500.0,
       "customer_travel_distance_m": 1000.0,
       "required_customer_threshold": 3200,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -683,6 +697,7 @@
       "default_capacity": 8,
       "customer_travel_distance_m": 3500.0,
       "required_customer_threshold": 8000,
+      "shared_population_ratio": 1.0,
       "weight": 10,
       "staffing_roster": [
         {
@@ -725,6 +740,7 @@
       "footprint_sqm": 1600.0,
       "customer_travel_distance_m": 2500.0,
       "required_customer_threshold": 3500,
+      "shared_population_ratio": 1.0,
       "weight": 14,
       "staffing_roster": [
         {
@@ -756,6 +772,7 @@
       "footprint_sqm": 1600.0,
       "customer_travel_distance_m": 7000.0,
       "required_customer_threshold": 22000,
+      "shared_population_ratio": 1.0,
       "weight": 8,
       "staffing_roster": [
         {
@@ -806,6 +823,7 @@
       "default_capacity": 8,
       "customer_travel_distance_m": 3500.0,
       "required_customer_threshold": 4500,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -833,6 +851,7 @@
       "default_capacity": 12,
       "customer_travel_distance_m": 4000.0,
       "required_customer_threshold": 3500,
+      "shared_population_ratio": 1.0,
       "weight": 14,
       "staffing_roster": [
         {
@@ -864,6 +883,7 @@
       "default_capacity": 8,
       "customer_travel_distance_m": 3500.0,
       "required_customer_threshold": 2800,
+      "shared_population_ratio": 1.0,
       "weight": 14,
       "staffing_roster": [
         {
@@ -895,6 +915,7 @@
       "default_capacity": 10,
       "customer_travel_distance_m": 3500.0,
       "required_customer_threshold": 3200,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -924,6 +945,7 @@
       "footprint_sqm": 800.0,
       "customer_travel_distance_m": 4500.0,
       "required_customer_threshold": 3500,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -957,6 +979,7 @@
       "footprint_sqm": 1600.0,
       "customer_travel_distance_m": 4000.0,
       "required_customer_threshold": 3000,
+      "shared_population_ratio": 1.0,
       "weight": 14,
       "staffing_roster": [
         {
@@ -993,6 +1016,7 @@
       "footprint_sqm": 800.0,
       "customer_travel_distance_m": 4500.0,
       "required_customer_threshold": 3200,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -1024,6 +1048,7 @@
       "default_capacity": 8,
       "customer_travel_distance_m": 5000.0,
       "required_customer_threshold": 7500,
+      "shared_population_ratio": 1.0,
       "weight": 10,
       "staffing_roster": [
         {
@@ -1051,6 +1076,7 @@
       "default_capacity": 8,
       "customer_travel_distance_m": 2500.0,
       "required_customer_threshold": 3500,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -1082,6 +1108,7 @@
       "default_capacity": 8,
       "customer_travel_distance_m": 2500.0,
       "required_customer_threshold": 3000,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -1106,6 +1133,7 @@
       "default_capacity": 6,
       "customer_travel_distance_m": 2000.0,
       "required_customer_threshold": 2200,
+      "shared_population_ratio": 1.0,
       "weight": 14,
       "staffing_roster": [
         {
@@ -1150,6 +1178,7 @@
       "default_capacity": 6,
       "customer_travel_distance_m": 3000.0,
       "required_customer_threshold": 2800,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -1183,6 +1212,7 @@
       "footprint_sqm": 1600.0,
       "customer_travel_distance_m": 8000.0,
       "required_customer_threshold": 4000,
+      "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [
         {
@@ -1238,6 +1268,7 @@
       "footprint_sqm": 800.0,
       "customer_travel_distance_m": 3000.0,
       "required_customer_threshold": 2000,
+      "shared_population_ratio": 1.0,
       "weight": 25,
       "staffing_roster": [
         {
@@ -1291,7 +1322,7 @@
         "industrial_automotive_works"
       ]
     },
-    "CLOTHS_MANUFACTURER": {
+    "CLOTHES_MANUFACTURER": {
       "spawns_in_archetypes": [
         "commercial",
         "industrial",
@@ -1301,7 +1332,7 @@
         "suburban_low_density"
       ]
     },
-    "INDURSTRIAL_PRINTERS": {
+    "INDUSTRIAL_PRINTERS": {
       "spawns_in_archetypes": [
         "commercial",
         "industrial",
@@ -1327,7 +1358,9 @@
       "default_capacity": 25,
       "footprint_sqm": 1600.0,
       "weight": 20,
+      "customer_travel_distance_m": 15000.0,
       "required_customer_threshold": 150000,
+      "shared_population_ratio": 1.0,
       "staffing_roster": [
         {
           "job_id": "OFFICE_MANAGER",
@@ -1367,24 +1400,44 @@
       "staffing_roster": [
         {
           "job_id": "OFFICE_MANAGER",
-          "target_count": [3, 5]
+          "min_count": 2,
+          "pop_threshold": 15000.0,
+          "residents_per_slot": 20000.0,
+          "max_count": 8,
+          "population_scope": "CITY"
         },
         {
           "job_id": "CLERK",
-          "target_count": [5, 10]
+          "min_count": 3,
+          "pop_threshold": 15000.0,
+          "residents_per_slot": 12000.0,
+          "max_count": 16,
+          "population_scope": "CITY"
         },
         {
           "job_id": "COMMERCIAL_CLEANER",
-          "target_count": [4, 6],
+          "min_count": 2,
+          "pop_threshold": 20000.0,
+          "residents_per_slot": 25000.0,
+          "max_count": 10,
+          "population_scope": "CITY",
           "weekly_hours": 15
         },
         {
           "job_id": "MANUAL_WORKS",
-          "target_count": [16, 50]
+          "min_count": 12,
+          "pop_threshold": 15000.0,
+          "residents_per_slot": 4000.0,
+          "max_count": 75,
+          "population_scope": "CITY"
         },
         {
           "job_id": "COACH_OR_LORRY_DRIVER",
-          "target_count": [4, 8]
+          "min_count": 3,
+          "pop_threshold": 15000.0,
+          "residents_per_slot": 15000.0,
+          "max_count": 14,
+          "population_scope": "CITY"
         }
       ]
     },
@@ -1398,7 +1451,9 @@
       "default_capacity": 40,
       "footprint_sqm": 1600.0,
       "weight": 15,
+      "customer_travel_distance_m": 10000.0,
       "required_customer_threshold": 35000,
+      "shared_population_ratio": 1.0,
       "staffing_roster": [
         {
           "job_id": "DEPOT_MANAGER",
@@ -1433,7 +1488,9 @@
       "default_capacity": 30,
       "footprint_sqm": 1600.0,
       "weight": 18,
+      "customer_travel_distance_m": 10000.0,
       "required_customer_threshold": 25000,
+      "shared_population_ratio": 1.0,
       "staffing_roster": [
         {
           "job_id": "OFFICE_MANAGER",
@@ -1464,7 +1521,9 @@
       "default_capacity": 25,
       "footprint_sqm": 1600.0,
       "weight": 16,
+      "customer_travel_distance_m": 10000.0,
       "required_customer_threshold": 30000,
+      "shared_population_ratio": 1.0,
       "staffing_roster": [
         {
           "job_id": "DEPOT_MANAGER",
@@ -1496,6 +1555,7 @@
       "footprint_sqm": 1600.0,
       "customer_travel_distance_m": 10000.0,
       "required_customer_threshold": 25000,
+      "shared_population_ratio": 1.0,
       "weight": 14,
       "staffing_roster": [
         {
@@ -1565,6 +1625,7 @@
       "default_capacity": 15,
       "customer_travel_distance_m": 1800.0,
       "required_customer_threshold": 600,
+      "shared_population_ratio": 1.0,
       "weight": 5,
       "staffing_roster": [
         {
@@ -1611,27 +1672,51 @@
       "staffing_roster": [
         {
           "job_id": "DEPOT_MANAGER",
-          "target_count": [1, 2]
+          "min_count": 1,
+          "pop_threshold": 12000.0,
+          "residents_per_slot": 25000.0,
+          "max_count": 4,
+          "population_scope": "DISTRICT"
         },
         {
           "job_id": "POSTAL_CLERK",
-          "target_count": [4, 8]
+          "min_count": 3,
+          "pop_threshold": 12000.0,
+          "residents_per_slot": 8000.0,
+          "max_count": 16,
+          "population_scope": "DISTRICT"
         },
         {
           "job_id": "POSTAL_DELIVERY_WORKER",
-          "target_count": [18, 30]
+          "min_count": 12,
+          "pop_threshold": 12000.0,
+          "residents_per_slot": 2500.0,
+          "max_count": 60,
+          "population_scope": "DISTRICT"
         },
         {
           "job_id": "POSTAL_COLLECTION_DRIVER",
-          "target_count": [2, 4]
+          "min_count": 2,
+          "pop_threshold": 12000.0,
+          "residents_per_slot": 15000.0,
+          "max_count": 8,
+          "population_scope": "DISTRICT"
         },
         {
           "job_id": "PARCELFORCE_DRIVER",
-          "target_count": [3, 6]
+          "min_count": 2,
+          "pop_threshold": 12000.0,
+          "residents_per_slot": 12000.0,
+          "max_count": 10,
+          "population_scope": "DISTRICT"
         },
         {
           "job_id": "COMMERCIAL_CLEANER",
-          "target_count": [2, 3],
+          "min_count": 1,
+          "pop_threshold": 15000.0,
+          "residents_per_slot": 15000.0,
+          "max_count": 6,
+          "population_scope": "DISTRICT",
           "weekly_hours": 15.0
         }
       ]
@@ -1657,19 +1742,35 @@
       "staffing_roster": [
         {
           "job_id": "FIRE_OFFICER",
-          "target_count": [2, 4]
+          "min_count": 2,
+          "pop_threshold": 15000.0,
+          "residents_per_slot": 20000.0,
+          "max_count": 8,
+          "population_scope": "DISTRICT"
         },
         {
           "job_id": "FIREFIGHTER",
-          "target_count": [16, 28]
+          "min_count": 12,
+          "pop_threshold": 15000.0,
+          "residents_per_slot": 3000.0,
+          "max_count": 56,
+          "population_scope": "DISTRICT"
         },
         {
           "job_id": "VEHICLE_MECHANIC",
-          "target_count": [1, 2]
+          "min_count": 1,
+          "pop_threshold": 20000.0,
+          "residents_per_slot": 30000.0,
+          "max_count": 3,
+          "population_scope": "DISTRICT"
         },
         {
           "job_id": "COMMERCIAL_CLEANER",
-          "target_count": [1, 2],
+          "min_count": 1,
+          "pop_threshold": 20000.0,
+          "residents_per_slot": 20000.0,
+          "max_count": 4,
+          "population_scope": "DISTRICT",
           "weekly_hours": 15.0
         }
       ]
@@ -1688,6 +1789,7 @@
       "default_capacity": 40,
       "customer_travel_distance_m": 8000.0,
       "required_customer_threshold": 25000,
+      "shared_population_ratio": 1.0,
       "weight": 8,
       "staffing_roster": [
         {
@@ -1739,11 +1841,46 @@
     "LOCAL_GOVERNMENT": {
       "display_name": "Municipal Administrative Hub & Town Hall",
       "staffing_roster": [
-        { "job_id": "CIVIC_OFFICIAL", "target_count": [8, 15] },
-        { "job_id": "CIVIC_CLERK_OR_OFFICIAL", "target_count": [150, 300] },
-        { "job_id": "COUNCIL_MANUAL_LABOUR", "target_count": [300, 600] },
-        { "job_id": "MUNICIPAL_BUS_DRIVER", "target_count": [200, 480] },
-        { "job_id": "COMMERCIAL_CLEANER", "target_count": [15, 40] }
+        {
+          "job_id": "CIVIC_OFFICIAL",
+          "min_count": 6,
+          "pop_threshold": 20000.0,
+          "residents_per_slot": 25000.0,
+          "max_count": 20,
+          "population_scope": "CITY"
+        },
+        {
+          "job_id": "CIVIC_CLERK_OR_OFFICIAL",
+          "min_count": 80,
+          "pop_threshold": 20000.0,
+          "residents_per_slot": 1500.0,
+          "max_count": 400,
+          "population_scope": "CITY"
+        },
+        {
+          "job_id": "COUNCIL_MANUAL_LABOUR",
+          "min_count": 150,
+          "pop_threshold": 20000.0,
+          "residents_per_slot": 800.0,
+          "max_count": 800,
+          "population_scope": "CITY"
+        },
+        {
+          "job_id": "MUNICIPAL_BUS_DRIVER",
+          "min_count": 100,
+          "pop_threshold": 20000.0,
+          "residents_per_slot": 1000.0,
+          "max_count": 550,
+          "population_scope": "CITY"
+        },
+        {
+          "job_id": "COMMERCIAL_CLEANER",
+          "min_count": 10,
+          "pop_threshold": 20000.0,
+          "residents_per_slot": 6000.0,
+          "max_count": 50,
+          "population_scope": "CITY"
+        }
       ]
     },
     "HOSPITAL": {
@@ -1759,6 +1896,7 @@
       "is_public_landmark": true,
       "use_proprietor_name": false,
       "spawns_in_archetypes": [],
+      "max_per_city": 2,
       "serves_role": "COMMUNITY_RECREATION",
       "default_capacity": 15000,
       "staffing_roster": [

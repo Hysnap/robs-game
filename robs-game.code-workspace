@@ -1,0 +1,33 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "D:/Users/pgold/AppData/Roaming/Godot/app_userdata/RobsGame"
+		}
+	],
+	"settings": {
+		"godotTools.editorPath.godot4": "l:\\SteamLibrary\\steamapps\\common\\Godot Engine\\godot.windows.opt.tools.64.exe",
+		"workbench.editorAssociations": {
+			"*.gddoc": "gddoc",
+			"*.csv": "default",
+			"*.tsv": "csv.editor",
+			"*.tab": "csv.editor",
+			"*.psv": "csv.editor",
+			"*.copilotmd": "vscode.markdown.preview.editor"
+		},
+		"files.associations": {
+			"*.gd": "gdscript",
+			"*.tscn": "gdscene",
+			"*.godot": "gdresource",
+			"*.tres": "gdresource",
+			"*.import": "gdresource",
+			"*.gdns": "gdresource",
+			"*.gdnlib": "gdresource",
+			"*.gdextension": "gdresource",
+			"*.gdshader": "gdshader",
+			"*.gdshaderinc": "gdshader"
+		}
+	}
+}

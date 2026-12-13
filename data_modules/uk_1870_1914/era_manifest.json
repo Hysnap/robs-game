@@ -24,16 +24,16 @@
     "demographics": "res://data_modules/uk_1870_1914/spatial/society/demographics_uk_1870_1914.json",
     "fiscal_regimes": "res://data_modules/uk_1870_1914/economy/fiscal_regimes_uk_1870_1914.json",
     "life_cycle_rules": "res://data_modules/uk_1870_1914/spatial/society/life_cycle_rules_uk_1870_1914.json",
-    "lexicon": "res://data_modules/uk_1870_1914/spatial/society/names.json",
+    "lexicon": "res://data_modules/uk_1870_1914/spatial/society/names_uk_1870_1914.json",
     "spatial_lexicon": "res://data_modules/uk_1870_1914/spatial/districts/names/en_gb.json"
   },
   "modules": {
-    "archetypes": "res://data_modules/uk_1870_1914/spatial/districts/archetypes.json",
-    "building_classes": "res://data_modules/uk_1870_1914/spatial/society/building_classes.json",
+    "archetypes": "res://data_modules/uk_1870_1914/spatial/districts/archetypes_uk_1870_1914.json",
+    "building_classes": "res://data_modules/uk_1870_1914/spatial/society/building_classes_uk_1870_1914.json",
     "city_configuration": "res://resources/city/default_european_city.tres",
     "db_labels": "res://data_modules/uk_1870_1914/localization/db_labels_en_gb.json",
-    "job_definitions": "res://data_modules/uk_1870_1914/spatial/society/job_definitions.json",
-    "route_rounds": "res://data_modules/uk_1870_1914/spatial/society/route_rounds.json",
+    "job_definitions": "res://data_modules/uk_1870_1914/spatial/society/job_definitions_uk_1870_1914.json",
+    "route_rounds": "res://data_modules/uk_1870_1914/spatial/society/route_rounds_uk_1870_1914.json",
     "sky_environment": "res://data_modules/uk_1870_1914/spatial/sky_environment_profile.json",
     "startpoint": "res://data_modules/uk_1870_1914/startpoints/baseline_1885.json"
   }

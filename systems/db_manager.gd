@@ -27,10 +27,13 @@ static func get_city_generation_config() -> Dictionary:
 	var err: int = cfg.load(MANIFEST_MANAGER.BUSINESS_RULES_PATH)
 	assert(err == OK, "FATAL: [DBManager] Failed to load business_rules.cfg at %s" % MANIFEST_MANAGER.BUSINESS_RULES_PATH)
 	assert(cfg.has_section("city_generation"), "FATAL: [DBManager] Missing '[city_generation]' section in %s" % MANIFEST_MANAGER.BUSINESS_RULES_PATH)
+	assert(cfg.has_section_key("city_generation", "export_demand_audit_csv"),
+		"FATAL: [DBManager] Missing 'export_demand_audit_csv' in '[city_generation]' at %s" % MANIFEST_MANAGER.BUSINESS_RULES_PATH)
 	return {
 		"pipeline_mode": str(cfg.get_value("city_generation", "pipeline_mode", "REWORKED_DEFERRED_INDEX")).strip_edges().to_upper(),
 		"defer_secondary_indexes": bool(cfg.get_value("city_generation", "defer_secondary_indexes", true)),
 		"district_batch_size": maxi(1, int(cfg.get_value("city_generation", "district_batch_size", 25))),
+		"export_demand_audit_csv": bool(cfg.get_value("city_generation", "export_demand_audit_csv")),
 		"sql_flush_batch_size": maxi(50, int(cfg.get_value("city_generation", "sql_flush_batch_size", 1000))),
 		"stage_order": cfg.get_value("city_generation", "stage_order", [])
 	}

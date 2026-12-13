@@ -81,27 +81,34 @@ func _init() -> void:
 	var travel_dist := 600.0 # Reaches D_CORE (dist 300), D_RES_1 (dist 0), D_VACANT (dist 200), D_RES_2 (dist 400)
 	# Total population within 600m = 200 + 1200 + 0 + 1500 = 2900 people.
 
-	# Test 1A: First facility is always viable (existing_count == 0)
+	# Test 1A: First facility is viable when pop >= threshold (2900 >= 1500)
 	var can_place_first = SPATIAL_RESOLVER.is_catchment_viable(
-		center, existing_instances, districts, block_estimates, travel_dist, 1500.0
+		center, existing_instances, districts, block_estimates, travel_dist, 1500.0, 0.0, "TEST_FACILITY"
 	)
-	assert(can_place_first == true, "FAILED: First facility should always be viable!")
+	assert(can_place_first == true, "FAILED: First facility should be viable when catchment pop >= threshold!")
 	print("  ✓ First facility approved in catchment.")
 
 	# Test 1B: Second facility requires (1 + 1) * 1500 = 3000 people. Catchment has 2900 -> Should REJECT.
 	existing_instances.append(Vector2(300.0, 0.0))
 	var can_place_second_tight = SPATIAL_RESOLVER.is_catchment_viable(
-		center, existing_instances, districts, block_estimates, travel_dist, 1500.0
+		center, existing_instances, districts, block_estimates, travel_dist, 1500.0, 1.0, "TEST_FACILITY"
 	)
 	assert(can_place_second_tight == false, "FAILED: Saturated catchment should have rejected 2nd facility (needs 3000, has 2900)!")
 	print("  ✓ Second facility correctly rejected when catchment population is insufficient.")
 
-	# Test 1C: If pop_ratio is 1200, 2 facilities need 2 * 1200 = 2400 people. Catchment has 2900 -> Should APPROVE.
+	# Test 1C: With shared_population_ratio = 1.0 and threshold 1200, 2 facilities need 2400 <= 2900 -> Should APPROVE.
 	var can_place_second_supported = SPATIAL_RESOLVER.is_catchment_viable(
-		center, existing_instances, districts, block_estimates, travel_dist, 1200.0
+		center, existing_instances, districts, block_estimates, travel_dist, 1200.0, 1.0, "TEST_FACILITY"
 	)
-	assert(can_place_second_supported == true, "FAILED: Catchment with 2900 should support 2 facilities when ratio is 1200!")
+	assert(can_place_second_supported == true, "FAILED: Catchment with 2900 should support 2 facilities when ratio is 1200 and shared_population_ratio is 1.0!")
 	print("  ✓ Second facility approved when catchment population satisfies threshold.")
+
+	# Test 1D: With shared_population_ratio = 0.0 (exclusive), overlapping instance at (300, 0) violates 2 * travel_dist_m -> Should REJECT.
+	var can_place_second_exclusive_overlap = SPATIAL_RESOLVER.is_catchment_viable(
+		center, existing_instances, districts, block_estimates, travel_dist, 1200.0, 0.0, "TEST_FACILITY"
+	)
+	assert(can_place_second_exclusive_overlap == false, "FAILED: Exclusive catchment (ratio 0.0) should reject overlapping facility within 2 * travel_dist_m!")
+	print("  ✓ Exclusive catchment rejected overlapping facility within exclusion radius.")
 
 	# -------------------------------------------------------------------------
 	# [SUITE 2] PRIORITIZING VACANT / BROWNFIELD LAND FIRST
@@ -130,8 +137,6 @@ func _init() -> void:
 	# [SUITE 3] CATEGORY ISOLATION (CHURCHES DO NOT REPEL SCHOOLS)
 	# -------------------------------------------------------------------------
 	print("\n--- [SUITE 3] Testing Category Isolation (No Cross-Repulsion) ---")
-	# Place an existing church at D_RES_1
-	# var placed_churches: Array = [Vector2(300.0, 0.0)]
 	var placed_schools: Array = [] # Zero schools placed so far
 
 	var school_spec: Dictionary = {
@@ -145,7 +150,6 @@ func _init() -> void:
 		"prefer_vacant": false # Force consideration of populated blocks
 	}
 
-	# Even though D_RES_1 has a church at 0m distance, school evaluation queries placed_schools, NOT placed_churches!
 	var chosen_school_block = SPATIAL_RESOLVER.find_best_host_district(
 		districts, block_estimates, placed_schools, school_spec, max_r
 	)
@@ -182,7 +186,6 @@ func _init() -> void:
 		]
 	}
 
-	# A worker living in D_RES_1 at (300, 0) should be matched to establishment 101 in D_CORE, NOT 102
 	var home_pos := Vector2(300.0, 0.0)
 	var matched_anchor_id = SPATIAL_RESOLVER.pick_nearest_anchor(
 		mock_by_cat, "COMMERCIAL", home_pos, districts

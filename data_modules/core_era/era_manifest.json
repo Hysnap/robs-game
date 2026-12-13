@@ -40,8 +40,8 @@
     "spatial_lexicon": "res://data_modules/core_era/spatial/districts/names/en_us.json"
   },
   "modules": {
-    "archetypes": "res://data_modules/core_era/spatial/districts/archetypes.json",
-    "building_classes": "res://data_modules/core_era/spatial/society/building_classes.json",
-    "job_definitions": "res://data_modules/core_era/spatial/society/job_definitions.json"
+    "archetypes": "res://data_modules/core_era/spatial/districts/archetypes_na_1970_2000.json",
+    "building_classes": "res://data_modules/core_era/spatial/society/building_classes_na_1970_2000.json",
+    "job_definitions": "res://data_modules/core_era/spatial/society/job_definitions_na_1970_2000.json"
   }
 }

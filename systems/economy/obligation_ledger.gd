@@ -697,14 +697,18 @@ static func process_verb_impact(world_state: Dictionary, directive: Dictionary, 
 			var rail_cfg := get_settlement_rail_config(rail_code, sim_year)
 			var clearing_days := int(rail_cfg.get("clearing_working_days", 0))
 
-			# Physical cash rail moves tangible CASH notes/coins between inventories
-			if clearing_days == 0 and rail_code == "PHYSICAL_CASH":
+			# Instant physical settlement moves the requested item (default CASH) unless the verb pipeline already executed TRANSFER_ITEM
+			var skip_physical_transfer: bool = bool(impact_cfg.get("skip_physical_transfer", false))
+			if not skip_physical_transfer and clearing_days == 0 and rail_code == "PHYSICAL_CASH":
+				var transfer_item_id: String = str(directive.get("item_id", "")).strip_edges().to_upper()
+				if transfer_item_id.is_empty():
+					transfer_item_id = "CASH"
 				var actor_id: String = str(directive.get("assigned_to", directive.get("initiator_id", obl["debtor_id"])))
 				var recipient_id: String = str(directive.get("counterparty_id", obl["creditor_id"]))
-				var cash_ok := PIPELINE_HELPERS.evaluate_commodity_gate(world_state, actor_id, "CASH", amount, ">=")
-				assert(cash_ok, "FATAL: [ObligationLedger] Insufficient physical CASH for PHYSICAL_CASH settlement on obligation #%d." % obl_id)
-				PIPELINE_HELPERS.mutate_inventory_pool(world_state, actor_id, "CASH", -amount)
-				PIPELINE_HELPERS.mutate_inventory_pool(world_state, recipient_id, "CASH", amount)
+				var stock_ok := PIPELINE_HELPERS.evaluate_commodity_gate(world_state, actor_id, transfer_item_id, amount, ">=")
+				assert(stock_ok, "FATAL: [ObligationLedger] Insufficient '%s' for physical settlement on obligation #%d." % [transfer_item_id, obl_id])
+				PIPELINE_HELPERS.mutate_inventory_pool(world_state, actor_id, transfer_item_id, -amount)
+				PIPELINE_HELPERS.mutate_inventory_pool(world_state, recipient_id, transfer_item_id, amount)
 
 			if drawer_bank.is_empty() and rail_code == "CLEARING_BANK_CHEQUE":
 				drawer_bank = resolve_primary_bank_org(payer_ref)

@@ -6,5 +6,6 @@
   },
   "metric_id": "OBLIGATION",
   "rules_module": "civic_hierarchy",
-  "model": "SETTLE_OBLIGATION"
+  "model": "SETTLE_OBLIGATION",
+  "skip_physical_transfer": true
 }

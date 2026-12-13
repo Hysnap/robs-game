@@ -30,6 +30,7 @@ static func cluster_districts_into_boroughs(
 		"display_name": "Central Municipal Core Council"
 	})
 	var target_pop_per_ward: float = float(cfg.get("target_population_per_ward", 25000.0))
+	var min_districts_per_ward: int = maxi(1, int(cfg.get("min_districts_per_ward", 2)))
 
 	var borough_defs: Array[Dictionary] = []
 	var core_id: String = str(core_def.get("borough_id", "BOROUGH_CORE"))
@@ -94,16 +95,18 @@ static func cluster_districts_into_boroughs(
 		var b_id := "BOROUGH_%s_%d" % [b_name.to_upper().replace(" ", "_"), ward_counter]
 		var b_display := "%s Metropolitan Ward" % b_name
 
+		var sector_last_ward_id := ""
 		for item in sector_list:
 			var d: Dictionary = item["data"]
 			current_ward_dists.append(item["id"])
 			current_ward_pop += float(d.get("estimated_population", 500.0))
 
-			if current_ward_pop >= target_pop_per_ward:
+			if current_ward_dists.size() >= min_districts_per_ward and current_ward_pop >= target_pop_per_ward:
 				borough_defs.append({"id": b_id, "display_name": b_display, "is_core": false})
 				dist_updates[b_id] = current_ward_dists
 				for d_id in current_ward_dists:
-					d["borough_id"] = b_id
+					districts[d_id]["borough_id"] = b_id
+				sector_last_ward_id = b_id
 				
 				ward_counter += 1
 				name_idx = ward_counter % borough_names.size()
@@ -114,11 +117,20 @@ static func cluster_districts_into_boroughs(
 				current_ward_dists = []
 
 		if not current_ward_dists.is_empty():
-			borough_defs.append({"id": b_id, "display_name": b_display, "is_core": false})
-			dist_updates[b_id] = current_ward_dists
-			for d_id in current_ward_dists:
-				districts[d_id]["borough_id"] = b_id
-			ward_counter += 1
+			if current_ward_dists.size() == 1 and not sector_last_ward_id.is_empty() and dist_updates.has(sector_last_ward_id):
+				var tail_id: String = current_ward_dists[0]
+				(dist_updates[sector_last_ward_id] as Array).append(tail_id)
+				districts[tail_id]["borough_id"] = sector_last_ward_id
+			elif current_ward_dists.size() == 1 and dist_updates.has(core_id):
+				var tail_id: String = current_ward_dists[0]
+				(dist_updates[core_id] as Array).append(tail_id)
+				districts[tail_id]["borough_id"] = core_id
+			else:
+				borough_defs.append({"id": b_id, "display_name": b_display, "is_core": false})
+				dist_updates[b_id] = current_ward_dists
+				for d_id in current_ward_dists:
+					districts[d_id]["borough_id"] = b_id
+				ward_counter += 1
 
 	var borough_inserts: Array[String] = []
 	var update_statements: Array[String] = []

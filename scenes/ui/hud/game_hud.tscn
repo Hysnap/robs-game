@@ -46,8 +46,8 @@ text = "UI_HUD_BTN_INBOX"
 [node name="HBoxRight" type="HBoxContainer" parent="MarginContainer/TopBar" unique_id=1368327258]
 layout_mode = 2
 size_flags_horizontal = 3
-alignment = 2
 theme_override_constants/separation = 16
+alignment = 2
 
 [node name="LblDateTick" type="Label" parent="MarginContainer/TopBar/HBoxRight" unique_id=1376666574]
 layout_mode = 2

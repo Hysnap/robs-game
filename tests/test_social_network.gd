@@ -12,7 +12,12 @@ func _init() -> void:
 	print("=======================================================")
 
 	# 1. Procedurally construct an 8x5 grid (40 districts) with concentric urban zoning
-	var mock_world: Dictionary = {"districts": {}}
+	var mock_world: Dictionary = {
+		"metadata": {
+			"save_dir": "user://saves/test_social_network"
+		},
+		"districts": {}
+	}
 	var grid_w := 8
 	var grid_h := 5
 	var center_x := 3.5
@@ -41,24 +46,30 @@ func _init() -> void:
 			# - Eastern / Canal Flank: Industrial Works & Rail Depots
 			# - Outer Ring (r > 2.5): Suburban Commuter Semi-Detached
 			var dtype := "suburban_low_density"
-			var unemp := 0.08
+			var unemp := 6.0
+			var zone_health := 80.0
 
 			if dist_from_center <= 1.2:
 				dtype = "commercial"
 				unemp = 10.0
+				zone_health = 65.0
 			elif gx >= 6: # Eastern industrial transit corridor
 				dtype = "industrial"
 				unemp = 22.0
+				zone_health = 45.0
 			elif dist_from_center <= 2.6:
 				if (gx + gy) % 3 == 0:
 					dtype = "high_density_high_rise"
 					unemp = 35.0
+					zone_health = 40.0
 				else:
 					dtype = "high_density_low_rise"
 					unemp = 18.0
+					zone_health = 55.0
 			else:
 				dtype = "suburban_low_density"
 				unemp = 6.0
+				zone_health = 80.0
 
 			var disp_name: String = street_names[name_idx % street_names.size()]
 			name_idx += 1
@@ -73,7 +84,8 @@ func _init() -> void:
 				"grid_coords": Vector2i(gx, gy),
 				"grid_size": Vector2i(1, 1),
 				"spatial_anchor": world_pos,
-				"unemployment_rate": unemp
+				"unemployment_rate": unemp,
+				"zone_health_index": zone_health
 			}
 
 	print("  ✓ Procedurally generated 40 mock districts across concentric urban rings.")

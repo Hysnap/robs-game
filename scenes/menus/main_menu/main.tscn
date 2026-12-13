@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bti1bhu7wb4vf"]
 
-[ext_resource type="Script" path="res://scenes/menus/main_menu/main.gd" id="1_rvslj"]
+[ext_resource type="Script" uid="uid://cf6yiwekcgly1" path="res://scenes/menus/main_menu/main.gd" id="1_rvslj"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1761642447]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_rvslj")
 
-[node name="Backdrop" type="PanelContainer" parent="."]
+[node name="Backdrop" type="PanelContainer" parent="." unique_id=361777927]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,44 +19,44 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CenterMargin" type="MarginContainer" parent="Backdrop"]
+[node name="CenterMargin" type="MarginContainer" parent="Backdrop" unique_id=145736056]
 layout_mode = 2
 theme_override_constants/margin_left = 340
 theme_override_constants/margin_top = 140
 theme_override_constants/margin_right = 340
 theme_override_constants/margin_bottom = 140
 
-[node name="CardPanel" type="PanelContainer" parent="Backdrop/CenterMargin"]
+[node name="CardPanel" type="PanelContainer" parent="Backdrop/CenterMargin" unique_id=1312172893]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Backdrop/CenterMargin/CardPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Backdrop/CenterMargin/CardPanel" unique_id=1431159735]
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer" unique_id=1273665292]
 layout_mode = 2
 text = "MENU_GAME_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HSepTitle" type="HSeparator" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer"]
+[node name="HSepTitle" type="HSeparator" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer" unique_id=1285645383]
 layout_mode = 2
 
-[node name="OpenMapMenu" type="Button" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer"]
+[node name="OpenMapMenu" type="Button" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer" unique_id=771853229]
 layout_mode = 2
 text = "MENU_NEW_CITY"
 
-[node name="OpenGeneratedCity" type="Button" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer"]
+[node name="OpenGeneratedCity" type="Button" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer" unique_id=1871256877]
 layout_mode = 2
 text = "MENU_CONTINUE_GAME"
 
-[node name="OpenDevWorkbench" type="Button" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer"]
+[node name="OpenDevWorkbench" type="Button" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer" unique_id=2003178646]
 layout_mode = 2
 text = "MENU_DEV_WORKBENCH"
 
-[node name="Exit" type="Button" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer"]
+[node name="Exit" type="Button" parent="Backdrop/CenterMargin/CardPanel/VBoxContainer" unique_id=141071866]
 layout_mode = 2
 text = "MENU_EXIT"

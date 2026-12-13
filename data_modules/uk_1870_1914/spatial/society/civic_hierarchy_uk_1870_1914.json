@@ -7,9 +7,7 @@
   },
   "hierarchy_scales": {
     "blocks_per_borough": 90,
-    "neighbourhood_block_span": 16,
-    "family_size_min": 1,
-    "family_size_max": 6
+    "neighbourhood_block_span": 16
   },
   "borough_clustering": {
     "allocation_model": "uk_concentric_organic",
@@ -397,6 +395,14 @@
     "labor_allocation_mode": "RESIDENT_TO_JOB",
     "consolidate_existing_employers_first": false,
     "leave_unfilled_slots_vacant": true
+  },
+  "org_leadership_rules": {
+    "management_clearance_threshold": 0.85,
+    "executive_clearance_threshold": 1.0,
+    "management_authority_mask": 1,
+    "executive_authority_mask": 3,
+    "backfill_min_compensation_rate": 4.5,
+    "backfill_authority_mask": 2
   },
   "civic_schedules": {
     "authority_org_id": "ORG:POOR_LAW_UNION",

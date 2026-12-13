@@ -335,7 +335,7 @@
       "title": "Contract Cleaning Services"
     },
     {
-      "code": "CLOTHS_MANUFACTURER",
+      "code": "CLOTHES_MANUFACTURER",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Clothes Manufacturers"
     },
@@ -505,7 +505,7 @@
       "title": "Indian Take Away"
     },
     {
-      "code": "INDURSTRIAL_PRINTERS",
+      "code": "INDUSTRIAL_PRINTERS",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Printers"
     },
