@@ -66,8 +66,11 @@ static func run_pipeline(
 		on_progress.call(GENERATION_TELEMETRY.map_stage_progress(stage_ranges, "DISTRICTS", 0.1), "DISTRICTS", "Classifying Urban Wards...")
 	var gs := ScenarioManifestManager.get_game_state()
 	assert(gs != null and "world_state" in gs, "FATAL: [CityGenerationController] Active GameState node unavailable.")
+	var clean_slot_id: String = target_slot_id.strip_edges()
+	assert(not clean_slot_id.is_empty(), "FATAL: [CityGenerationController] target_slot_id cannot be empty.")
 	gs.initialize_fresh_state(selected_flavours)
 	gs.world_state["metadata"]["active_seed"] = gen_seed
+	gs.world_state["metadata"]["active_slot_id"] = clean_slot_id
 	CitySpatialAdapter.ingest_citycrafter_generation(city_crafter, gs.world_state, gen_seed)
 	stage_durations_ms["DISTRICTS"] = maxi(1, Time.get_ticks_msec() - t0_districts)
 

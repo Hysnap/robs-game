@@ -22,8 +22,8 @@
       ],
       "default_capacity": 4,
       "footprint_sqm": 80.0,
-      "customer_travel_distance_m": 0.0,
-      "required_customer_threshold": 0,
+      "customer_travel_distance_m": 5000.0,
+      "required_customer_threshold": 5000,
       "shared_population_ratio": 1.0,
       "weight": 8,
       "staffing_roster": [
@@ -61,7 +61,7 @@
       "default_capacity": 6,
       "footprint_sqm": 110.0,
       "customer_travel_distance_m": 1500.0,
-      "required_customer_threshold": 150,
+      "required_customer_threshold": 5000,
       "shared_population_ratio": 1.0,
       "weight": 7,
       "staffing_roster": [
@@ -100,7 +100,7 @@
       "default_capacity": 20,
       "footprint_sqm": 140.0,
       "customer_travel_distance_m": 2200.0,
-      "required_customer_threshold": 200,
+      "required_customer_threshold": 2000,
       "shared_population_ratio": 1.0,
       "weight": 8,
       "staffing_roster": [
@@ -177,7 +177,7 @@
       "default_capacity": 4,
       "footprint_sqm": 60.0,
       "customer_travel_distance_m": 2500.0,
-      "required_customer_threshold": 250,
+      "required_customer_threshold": 25000,
       "shared_population_ratio": 1.0,
       "weight": 7,
       "staffing_roster": [
@@ -212,7 +212,7 @@
       "default_capacity": 0,
       "footprint_sqm": 0.0,
       "customer_travel_distance_m": 2500.0,
-      "required_customer_threshold": 0,
+      "required_customer_threshold": 5000,
       "shared_population_ratio": 1.0,
       "weight": 10,
       "staffing_roster": [
@@ -260,7 +260,7 @@
       "default_capacity": 0,
       "footprint_sqm": 0.0,
       "customer_travel_distance_m": 1500.0,
-      "required_customer_threshold": 0,
+      "required_customer_threshold": 10000,
       "shared_population_ratio": 1.0,
       "weight": 12,
       "staffing_roster": [

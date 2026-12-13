@@ -1209,58 +1209,43 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 					_register_est_cat(by_cat, "INDUSTRIAL", spawned_ind_id, dist_id, i_cap)
 					_record_district_class_demand(state, dist_id, i_code, dist_est_pop, i_req_threshold, true, false)
 
-		# Sparse Clandestine Establishments (when flavour overlay provides clandestine_tenants)
+		# Clandestine Establishments (same pre-filtered cap & catchment viability mechanic as commercial/industrial)
 		if not clandestine_classes.is_empty():
-			assert(clandestine_classes.has("_spawn_probability"),
-				"FATAL: [PremisesWorkplaceBuilder] clandestine_tenants missing '_spawn_probability'.")
-			var clan_spawn_prob: float = float(clandestine_classes["_spawn_probability"])
-			if clan_spawn_prob > 0.0 and rng.randf() < clan_spawn_prob:
-				var clan_pool: Array[Dictionary] = []
-				for c_code in clandestine_classes.keys():
-					if str(c_code).begins_with("_"):
-						continue
-					var c_def: Dictionary = clandestine_classes[c_code]
-					var c_spawns: Array = c_def.get("spawns_in_archetypes", [])
-					if c_spawns.has(district_type) or c_spawns.is_empty():
-						assert(c_def.has("weight"), "FATAL: [PremisesWorkplaceBuilder] Clandestine class '%s' missing 'weight'." % str(c_code))
-						var cw: int = int(c_def["weight"])
-						assert(cw > 0, "FATAL: [PremisesWorkplaceBuilder] Clandestine class '%s' weight must be > 0." % str(c_code))
-						clan_pool.append({"code": c_code, "weight": cw, "data": c_def})
-				if not clan_pool.is_empty():
-					var total_cw := 0
-					for ce in clan_pool:
-						total_cw += int(ce["weight"])
-					assert(total_cw > 0, "FATAL: [PremisesWorkplaceBuilder] Clandestine pool total weight must be > 0.")
-					var cr: int = rng.randi() % total_cw
-					var cacc := 0
-					var chosen_clan: Dictionary = clan_pool[0]
-					for ce in clan_pool:
-						cacc += int(ce["weight"])
-						if cr < cacc:
-							chosen_clan = ce
-							break
-					var clan_code: String = str(chosen_clan["code"])
-					var clan_def: Dictionary = chosen_clan["data"]
-					if _check_explicit_placement_caps(state, clan_def, clan_code, dist_id, 0):
-						_record_placement_counts(state, clan_code, dist_id, 0)
-						var clan_name_res: Dictionary = _generate_business_name(
-							clan_code, clan_def, false, district_type,
-							street_root, district_prefix, district_display, borough_name, sim_start_year, era_bounds,
-							comm_naming, civic_naming_formats, cultural, lexicon, used_names_in_district, rng
-						)
-						var clan_title: String = str(clan_name_res["title"])
-						used_names_in_district[clan_title] = true
-						if clan_name_res.has("proprietor"):
-							proprietor_hints[int(state["est_id"])] = clan_name_res["proprietor"]
-						assert(clan_def.has("default_capacity") and clan_def.has("sector"),
-							"FATAL: [PremisesWorkplaceBuilder] Clandestine class '%s' missing default_capacity or sector." % clan_code)
-						var spawned_clan_id: int = _spawn_establishment_record(
-							state, estab_inserts, job_slot_inserts, dist_id, 0, "CLANDESTINE",
-							"", clan_title, clan_code, str(clan_def["sector"]).to_upper(),
-							int(clan_def["default_capacity"]), 0, clan_def, _roll_employer_wage_bias(rng), [], 1.0
-						)
-						_register_est_cat(by_cat, "ILLICIT_CLANDESTINE", spawned_clan_id, dist_id, int(clan_def["default_capacity"]))
-						_record_district_class_demand(state, dist_id, clan_code, dist_est_pop, 0.0, true, false)
+			var clan_tenancy: Dictionary = _pick_eligible_tenancy(
+				state, clandestine_classes, {}, district_type,
+				dist_id, 0, center_vec, 0.0, false
+			)
+			if not clan_tenancy.is_empty():
+				var clan_code: String = str(clan_tenancy["code"])
+				var clan_req_threshold: float = float(clan_tenancy["_req_threshold"])
+				var clan_travel_dist: float = float(clan_tenancy["_travel_dist"])
+				var clan_shared_ratio: float = float(clan_tenancy["_shared_ratio"])
+				if clan_travel_dist > 0.0 and clan_shared_ratio < 1.0:
+					SPATIAL_RESOLVER.mark_catchment_served_districts(center_vec, districts, clan_travel_dist, clan_code)
+
+				_record_placement_counts(state, clan_code, dist_id, 0)
+				var clan_name_res: Dictionary = _generate_business_name(
+					clan_code, clan_tenancy, false, district_type,
+					street_root, district_prefix, district_display, borough_name, sim_start_year, era_bounds,
+					comm_naming, civic_naming_formats, cultural, lexicon, used_names_in_district, rng
+				)
+				var clan_title: String = str(clan_name_res["title"])
+				used_names_in_district[clan_title] = true
+				if clan_name_res.has("proprietor"):
+					proprietor_hints[int(state["est_id"])] = clan_name_res["proprietor"]
+				assert(clan_tenancy.has("default_capacity") and clan_tenancy.has("sector"),
+					"FATAL: [PremisesWorkplaceBuilder] Clandestine class '%s' missing default_capacity or sector." % clan_code)
+				var clan_cap: int = int(clan_tenancy["default_capacity"])
+				var spawned_clan_id: int = _spawn_establishment_record(
+					state, estab_inserts, job_slot_inserts, dist_id, 0, "CLANDESTINE",
+					"", clan_title, clan_code, str(clan_tenancy["sector"]).to_upper(),
+					clan_cap, 0, clan_tenancy, _roll_employer_wage_bias(rng), [], 1.0
+				)
+				if not commercial_instances_by_type.has(clan_code):
+					commercial_instances_by_type[clan_code] = []
+				commercial_instances_by_type[clan_code].append(center_vec)
+				_register_est_cat(by_cat, "ILLICIT_CLANDESTINE", spawned_clan_id, dist_id, clan_cap)
+				_record_district_class_demand(state, dist_id, clan_code, dist_est_pop, clan_req_threshold, true, false)
 
 		# Single-Entity District Canonical Establishment Guarantee (backed by building_classes)
 		if int(district_estab_counts[dist_id]) == 0:
