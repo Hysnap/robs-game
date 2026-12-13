@@ -72,3 +72,21 @@ CREATE TABLE IF NOT EXISTS establishments (
 	FOREIGN KEY (change_reason_id) REFERENCES system_labels(label_id) ON DELETE NO ACTION,
 	FOREIGN KEY (district_id) REFERENCES districts(district_id) ON DELETE NO ACTION
 );
+
+CREATE TABLE IF NOT EXISTS district_class_demand (
+	district_id TEXT NOT NULL,
+	class_code TEXT NOT NULL,
+	expected_population REAL NOT NULL DEFAULT 0.0,
+	required_threshold REAL NOT NULL DEFAULT 0.0,
+	target_instances INTEGER NOT NULL DEFAULT 0,
+	placed_instances INTEGER NOT NULL DEFAULT 0,
+	vacant_instances INTEGER NOT NULL DEFAULT 0,
+	demand_met REAL NOT NULL DEFAULT 0.0,
+	demand_outstanding REAL NOT NULL DEFAULT 0.0,
+	valid_from INTEGER NOT NULL,
+	valid_to INTEGER,
+	change_reason_id INTEGER,
+	PRIMARY KEY (district_id, class_code),
+	FOREIGN KEY (district_id) REFERENCES districts(district_id) ON DELETE CASCADE,
+	FOREIGN KEY (change_reason_id) REFERENCES system_labels(label_id) ON DELETE NO ACTION
+);

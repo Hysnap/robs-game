@@ -9,6 +9,7 @@
     "default_fallback_archetype": "high_density_low_rise",
     "leftover_area_mode": "VACANT",
     "initial_vacant_roll_probability": 0.03,
+    "residential_vacancy_probability": 0.03,
     "vacant_avg_bldg_sqm": 800.0,
     "persons_per_habitable_unit": 2.65,
     "min_building_footprint_sqm": 100.0,
@@ -19,10 +20,19 @@
     "sub_block_max_carveout_ratio": 0.25,
     "quota_variance_range": [0.9, 1.1],
     "default_travel_dist_m": 750.0,
-    "default_overall_10000m2_pop_density_estimate": 75,
-    "default_residential_10000m2_pop_density_estimate": 125,
-    "default_commercial_10000m2_pop_density_estimate": 60,
-    "default_industrial_10000m2_pop_density_estimate": 5,
+    "default_overall_10000m2_pop_density_estimate": 54,
+    "default_residential_10000m2_pop_density_estimate": 80,
+    "default_commercial_10000m2_pop_density_estimate": 30,
+    "default_industrial_10000m2_pop_density_estimate": 2,
+    "era_year_bounds": {
+      "default_from_year": 1800,
+      "default_to_year": 2099,
+      "open_ended_to_year": 2020
+    },
+    "tied_accommodation_rules": {
+      "occupants_per_unit": 2.0,
+      "max_units_per_establishment": 60
+    },
     "concentric_bands": [
       { "weight_key": "core_weight" },
       { "weight_key": "inner_weight" },
@@ -334,7 +344,6 @@
     "display_name": "High School",
     "sector_class": "CIVIC",
     "use_proprietor_name": false,
-    "is_eligible_home": false,
     "is_public_landmark": true,
     "establishment_category": "SECONDARY_SCHOOL",
     "footprint_size": 6400.0,

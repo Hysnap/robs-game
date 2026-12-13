@@ -122,6 +122,7 @@ static func _build_and_cache_radial_world(
 
 	var ws: Dictionary = gs.world_state
 	assert(ws.has("metadata") and ws["metadata"] is Dictionary, "FATAL: [TestSocietyFactory] GameState.initialize_fresh_state() did not initialize world_state['metadata'].")
+	ws["metadata"]["active_slot_id"] = baseline_slot
 	ws["metadata"]["active_seed"] = seed_id
 	ws["metadata"]["current_sim_day"] = CalendarHelperScript.get_simulation_start_day()
 

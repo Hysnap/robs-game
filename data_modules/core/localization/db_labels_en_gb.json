@@ -380,6 +380,16 @@
       "title": "Builders Merchants & Contracting Yard"
     },
     {
+      "code": "BURGER_RESTAURANT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Burger Restaurant"
+    },
+    {
+      "code": "BURGER_TAKEAWAY",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Burger Take Away"
+    },
+    {
       "code": "BUTCHER",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Family Butcher"
@@ -393,6 +403,11 @@
       "code": "CARETAKERS_LOFT",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Caretaker & Industrial Loft"
+    },
+    {
+      "code": "CATHEDRAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Cathedral"
     },
     {
       "code": "CHEMIST_PHARMACY",
@@ -493,6 +508,11 @@
       "code": "DISTILLERY",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Distillery"
+    },
+    {
+      "code": "DISTRICT_COURT",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "District or Crown Court"
     },
     {
       "code": "DRIVING_SCHOOL",
@@ -630,11 +650,6 @@
       "title": "Indian Take Away"
     },
     {
-      "code": "INDUSTRIAL_PRINTERS",
-      "domain": "ESTABLISHMENT_CATEGORY",
-      "title": "Printers"
-    },
-    {
       "code": "INDUSTRIAL",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Industrial Canal Yard & Rail Depots"
@@ -643,6 +658,11 @@
       "code": "INDUSTRIAL_AUTOMOTIVE_WORKS",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "industrial automotive works"
+    },
+    {
+      "code": "INDUSTRIAL_PRINTERS",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Printers"
     },
     {
       "code": "INDUSTRIAL_PRINTERS",
@@ -925,16 +945,6 @@
       "title": "Joinery Works & Timber Yard"
     },
     {
-      "code": "CATHEDRAL",
-      "domain": "ESTABLISHMENT_CATEGORY",
-      "title": "Cathedral"
-    },
-    {
-      "code": "DISTRICT_COURT",
-      "domain": "ESTABLISHMENT_CATEGORY",
-      "title": "District or Crown Court"
-    },
-    {
       "code": "TOY SHOP",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Toy Shop"
@@ -968,6 +978,26 @@
       "code": "UNIVERSITY_OR_POLYTECHNIC",
       "domain": "ESTABLISHMENT_CATEGORY",
       "title": "Higher Education Campus"
+    },
+    {
+      "code": "VACANT_CIVIC",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Vacant Civic Building"
+    },
+    {
+      "code": "VACANT_COMMERCIAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Vacant Commercial Premises"
+    },
+    {
+      "code": "VACANT_INDUSTRIAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Vacant Industrial Premises"
+    },
+    {
+      "code": "VACANT_RESIDENTIAL",
+      "domain": "ESTABLISHMENT_CATEGORY",
+      "title": "Vacant Residential Unit"
     },
     {
       "code": "VICTORIAN_LOW_DENSITY",
@@ -1445,16 +1475,6 @@
       "title": "Caretaker Lodge"
     },
     {
-      "code": "HOUSE_DETATCHED",
-      "domain": "RESIDENCE_TYPE",
-      "title": "Detached House"
-    },
-    {
-      "code": "RESIDENTIAL_UNIT",
-      "domain": "RESIDENCE_TYPE",
-      "title": "Residential Unit"
-    },
-    {
       "code": "CELL_BLOCK",
       "domain": "RESIDENCE_TYPE",
       "title": "Cell Block"
@@ -1490,6 +1510,11 @@
       "title": "Residential Over Shop"
     },
     {
+      "code": "HOUSE_DETATCHED",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Detached House"
+    },
+    {
       "code": "LARGE_DETACHED",
       "domain": "RESIDENCE_TYPE",
       "title": "Large Detached"
@@ -1513,6 +1538,11 @@
       "code": "RECTORY",
       "domain": "RESIDENCE_TYPE",
       "title": "Rectory"
+    },
+    {
+      "code": "RESIDENTIAL_UNIT",
+      "domain": "RESIDENCE_TYPE",
+      "title": "Residential Unit"
     },
     {
       "code": "SEMI_DETACHED",
@@ -2078,6 +2108,11 @@
       "code": "WELDER_FABRICATOR",
       "domain": "ROLE_TITLE",
       "title": "Plater / Welder / Fabricator"
+    },
+    {
+      "code": "WORKER_SEEKER",
+      "domain": "ROLE_TITLE",
+      "title": "Worker Seeker"
     },
     {
       "code": "WORKS_CONVENOR",

@@ -6,6 +6,7 @@ const DB_MANAGER = preload("res://systems/db_manager.gd")
 const CALENDAR_HELPER = preload("res://systems/calendar_helper.gd")
 const SPATIAL_RESOLVER = preload("res://systems/spatial_demand_resolver.gd")
 const MANIFEST_MANAGER = preload("res://systems/scenario_manifest_manager.gd")
+const CONDITION_EVALUATOR = preload("res://systems/condition_evaluator.gd")
 
 ## Legacy single-call entry point (delegates to the 3 phased builders for zero duplication)
 static func run(
@@ -26,7 +27,7 @@ static func run(
 	await build_commercial_industrial_and_slots(state, on_progress)
 	return finalize_physical_state(state)
 
-## Initializes shared phased-builder state and config-driven batch sizing
+## Initializes shared phased-builder state and config-driven generation parameters
 static func create_build_context(
 	world_state: Dictionary,
 	archetypes: Dictionary,
@@ -36,34 +37,93 @@ static func create_build_context(
 	lexicon: Dictionary,
 	rng: RandomNumberGenerator
 ) -> Dictionary:
+	assert(world_state != null and not world_state.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Missing world_state.")
+	assert(archetypes != null and not archetypes.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Missing archetypes.")
+	assert(building_classes != null and not building_classes.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Missing building_classes.")
+	assert(job_definitions != null and not job_definitions.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Missing job_definitions.")
+	assert(rng != null, "FATAL: [PremisesWorkplaceBuilder] Missing rng.")
+
 	var gen_cfg: Dictionary = DB_MANAGER.get_city_generation_config()
+	assert(gen_cfg.has("district_batch_size"),
+		"FATAL: [PremisesWorkplaceBuilder] city_generation_config missing 'district_batch_size'.")
+	var district_batch_size: int = int(gen_cfg["district_batch_size"])
+	assert(district_batch_size > 0, "FATAL: [PremisesWorkplaceBuilder] district_batch_size must be > 0.")
+
+	assert(gen_cfg.has("export_demand_audit_csv"),
+		"FATAL: [PremisesWorkplaceBuilder] city_generation_config missing 'export_demand_audit_csv'.")
+	var export_demand_audit_csv: bool = bool(gen_cfg["export_demand_audit_csv"])
+
 	var districts: Dictionary = world_state.get("districts", {})
 	var boroughs: Dictionary = world_state.get("boroughs", {})
 	var sim_start_day: int = CALENDAR_HELPER.get_simulation_start_day()
-	var sim_start_year: int = int(world_state.get("metadata", {}).get("calendar_year", 1980))
+
+	var sim_start_year: int = CALENDAR_HELPER.day_to_year(sim_start_day)
 
 	var street_cfg: Dictionary = lexicon.get("street_names", {})
 	var street_roots: Array = street_cfg.get("roots", [])
 	var street_suffixes: Array = street_cfg.get("suffixes", [])
-	assert(not street_roots.is_empty() and not street_suffixes.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Missing street_names in lexicon.")
+	assert(not street_roots.is_empty() and not street_suffixes.is_empty(),
+		"FATAL: [PremisesWorkplaceBuilder] Missing street_names in lexicon.")
 
-	var street_cap_cfg: Dictionary = lexicon.get("street_property_cap", {"min": 40, "max": 200})
-	var street_cap_min: int = maxi(1, int(street_cap_cfg.get("min", 40)))
-	var street_cap_max: int = maxi(street_cap_min, int(street_cap_cfg.get("max", 200)))
+	assert(lexicon.has("street_property_cap") and lexicon["street_property_cap"] is Dictionary,
+		"FATAL: [PremisesWorkplaceBuilder] Missing 'street_property_cap' in lexicon.")
+	var street_cap_cfg: Dictionary = lexicon["street_property_cap"]
+	assert(street_cap_cfg.has("min") and street_cap_cfg.has("max"),
+		"FATAL: [PremisesWorkplaceBuilder] street_property_cap missing 'min' or 'max'.")
+	var street_cap_min: int = int(street_cap_cfg["min"])
+	var street_cap_max: int = int(street_cap_cfg["max"])
+	assert(street_cap_min > 0 and street_cap_max >= street_cap_min,
+		"FATAL: [PremisesWorkplaceBuilder] Invalid street_property_cap [%d, %d]." % [street_cap_min, street_cap_max])
 
 	var bldg_cfg: Dictionary = lexicon.get("residential_building_names", {})
 	var bldg_roots: Array = bldg_cfg.get("roots", [])
 	var bldg_suffixes: Array = bldg_cfg.get("suffixes", [])
-	assert(not bldg_roots.is_empty() and not bldg_suffixes.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Missing residential_building_names in lexicon.")
+	assert(not bldg_roots.is_empty() and not bldg_suffixes.is_empty(),
+		"FATAL: [PremisesWorkplaceBuilder] Missing residential_building_names in lexicon.")
 
-	var address_fmts: Dictionary = lexicon.get("address_formats", {})
+	assert(lexicon.has("address_formats") and lexicon["address_formats"] is Dictionary,
+		"FATAL: [PremisesWorkplaceBuilder] Missing 'address_formats' in lexicon.")
+	var address_fmts: Dictionary = lexicon["address_formats"]
+	for fmt_key in ["flat_unit", "flat_door", "street_unit", "street_door"]:
+		assert(address_fmts.has(fmt_key), "FATAL: [PremisesWorkplaceBuilder] address_formats missing '%s'." % fmt_key)
+
+	assert(lexicon.has("civic_naming_formats") and lexicon["civic_naming_formats"] is Array and not lexicon["civic_naming_formats"].is_empty(),
+		"FATAL: [PremisesWorkplaceBuilder] Missing 'civic_naming_formats' in lexicon.")
+
 	var comm_naming: Dictionary = lexicon.get("commercial_naming", {})
 	assert(not comm_naming.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Missing 'commercial_naming' in spatial lexicon.")
+
+	var arch_setup: Dictionary = archetypes.get("setup", {})
+	assert(arch_setup.has("default_overall_10000m2_pop_density_estimate"),
+		"FATAL: [PremisesWorkplaceBuilder] archetypes.setup missing 'default_overall_10000m2_pop_density_estimate'.")
+	var fallback_density_10k: float = float(arch_setup["default_overall_10000m2_pop_density_estimate"])
+
+	assert(arch_setup.has("residential_vacancy_probability"),
+		"FATAL: [PremisesWorkplaceBuilder] archetypes.setup missing 'residential_vacancy_probability'.")
+	var res_vacant_prob: float = float(arch_setup["residential_vacancy_probability"])
+	assert(res_vacant_prob >= 0.0 and res_vacant_prob <= 1.0,
+		"FATAL: [PremisesWorkplaceBuilder] Invalid residential_vacancy_probability: %f." % res_vacant_prob)
+
+	assert(arch_setup.has("era_year_bounds") and arch_setup["era_year_bounds"] is Dictionary,
+		"FATAL: [PremisesWorkplaceBuilder] archetypes.setup missing 'era_year_bounds'.")
+	var era_bounds: Dictionary = arch_setup["era_year_bounds"]
+	assert(era_bounds.has("default_from_year") and era_bounds.has("default_to_year") and era_bounds.has("open_ended_to_year"),
+		"FATAL: [PremisesWorkplaceBuilder] archetypes.setup.era_year_bounds missing required keys.")
+
+	assert(arch_setup.has("tied_accommodation_rules") and arch_setup["tied_accommodation_rules"] is Dictionary,
+		"FATAL: [PremisesWorkplaceBuilder] archetypes.setup missing 'tied_accommodation_rules'.")
+	var tied_accomm_rules: Dictionary = arch_setup["tied_accommodation_rules"]
+	assert(tied_accomm_rules.has("occupants_per_unit") and tied_accomm_rules.has("max_units_per_establishment"),
+		"FATAL: [PremisesWorkplaceBuilder] archetypes.setup.tied_accommodation_rules missing required keys.")
 
 	var block_estimates: Dictionary = {}
 	var total_city_est_pop: float = 0.0
 	for dist_id in districts.keys():
-		var d_est: float = float(districts[dist_id].get("estimated_population", districts[dist_id].get("population", 0.0)))
+		var d_dict: Dictionary = districts[dist_id]
+		var d_type: String = str(d_dict.get("district_type", ""))
+		var d_arch: Dictionary = archetypes.get(d_type, {})
+		var d_est: float = _resolve_district_expected_population(d_dict, d_arch, fallback_density_10k)
+		d_dict["estimated_population"] = d_est
 		block_estimates[dist_id] = d_est
 		total_city_est_pop += d_est
 
@@ -72,6 +132,9 @@ static func create_build_context(
 		"FATAL: [PremisesWorkplaceBuilder] civic_hierarchy missing 'wealth_bracket_rules.initial_wealth_bracket'")
 	var initial_wealth_bracket: int = int(civic_cfg["wealth_bracket_rules"]["initial_wealth_bracket"])
 	var institutions_cfg: Dictionary = civic_cfg.get("institutions", {})
+	assert(institutions_cfg.has("default_civic_org_id"),
+		"FATAL: [PremisesWorkplaceBuilder] civic_hierarchy.institutions missing 'default_civic_org_id'")
+
 	var typed_households: Array[Dictionary] = []
 	var typed_job_slots: Array[Dictionary] = []
 
@@ -85,29 +148,34 @@ static func create_build_context(
 		"cultural": cultural,
 		"lexicon": lexicon,
 		"rng": rng,
-		"district_batch_size": maxi(1, int(gen_cfg.get("district_batch_size", 25))),
+		"district_batch_size": district_batch_size,
+		"export_demand_audit_csv": export_demand_audit_csv,
 		"sim_start_day": sim_start_day,
 		"sim_start_year": sim_start_year,
+		"era_bounds": era_bounds,
+		"tied_accomm_rules": tied_accomm_rules,
+		"res_vacant_prob": res_vacant_prob,
 		"reason_world_gen_id": DB_MANAGER.get_label_id("CHANGE_REASON", "WORLD_GENERATION"),
 		"res_unit_cat_id": DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", "RESIDENTIAL_UNIT"),
 		"comm_classes": building_classes.get("commercial_tenants", {}),
 		"ind_classes": building_classes.get("industrial_tenants", {}),
 		"embedded_civic_classes": building_classes.get("civic_tenants", {}),
 		"clandestine_classes": building_classes.get("clandestine_tenants", {}),
+		"vacant_classes": building_classes.get("vacant_tenants", {}),
 		"street_roots": street_roots,
 		"street_suffixes": street_suffixes,
 		"street_cap_min": street_cap_min,
 		"street_cap_max": street_cap_max,
 		"bldg_roots": bldg_roots,
 		"bldg_suffixes": bldg_suffixes,
-		"fmt_flat_unit": str(address_fmts.get("flat_unit", "Flat {door}, {building}")),
-		"fmt_flat_door": str(address_fmts.get("flat_door", "Flat {door}")),
-		"fmt_street_unit": str(address_fmts.get("street_unit", "{door} {street}")),
-		"fmt_street_door": str(address_fmts.get("street_door", "{door}")),
-		"civic_naming_formats": lexicon.get("civic_naming_formats", ["{district_name} {trade}", "{borough_name} {trade}", "{street_root} {trade}"]),
+		"fmt_flat_unit": str(address_fmts["flat_unit"]),
+		"fmt_flat_door": str(address_fmts["flat_door"]),
+		"fmt_street_unit": str(address_fmts["street_unit"]),
+		"fmt_street_door": str(address_fmts["street_door"]),
+		"civic_naming_formats": lexicon["civic_naming_formats"],
 		"comm_naming": comm_naming,
 		"institutions_cfg": institutions_cfg,
-		"default_civic_org_id": str(institutions_cfg.get("default_civic_org_id", "ORG:CIVIC")),
+		"default_civic_org_id": str(institutions_cfg["default_civic_org_id"]),
 		"initial_wealth_bracket": initial_wealth_bracket,
 		"site_wing_templates": institutions_cfg.get("site_wing_templates", {}),
 		"brand_org_map": {},
@@ -119,7 +187,10 @@ static func create_build_context(
 		"total_city_est_pop": total_city_est_pop,
 		"by_cat": {},
 		"class_city_counts": {},
+		"class_district_counts": {},
+		"class_building_counts": {},
 		"commercial_instances_by_type": {},
+		"demand_ledger": {},
 		"generated_households": typed_households,
 		"district_residents_map": {},
 		"available_job_slots": typed_job_slots,
@@ -134,17 +205,289 @@ static func create_build_context(
 		"total_tied_units_count": 0
 	}
 
+## Computes expected population for a district from archetype density and area/allocation metadata
+static func _resolve_district_expected_population(d: Dictionary, arch: Dictionary, fallback_density_10k: float) -> float:
+	if d.has("estimated_population"):
+		return maxf(0.0, float(d["estimated_population"]))
+	if d.has("population"):
+		return maxf(0.0, float(d["population"]))
+	var area_sqm: float = float(d.get("area_sqm", 0.0))
+	if area_sqm > 0.0:
+		var density_10k: float = float(arch["typical_population_density"]) if arch.has("typical_population_density") else fallback_density_10k
+		return maxf(0.0, (area_sqm / 10000.0) * density_10k)
+	var pop_range: Array = arch.get("population_range", [0, 0])
+	if pop_range.size() >= 2:
+		return maxf(0.0, (float(pop_range[0]) + float(pop_range[1])) * 0.5)
+	return 0.0
+
+## Resolves population for a role/establishment from state without passing expected_pop manually
+static func _resolve_population_for_scope(state: Dictionary, dist_id: String, scope: String) -> float:
+	var clean_scope: String = scope.strip_edges().to_upper()
+	assert(clean_scope in ["DISTRICT", "CATCHMENT", "CITY"],
+		"FATAL: [PremisesWorkplaceBuilder] Invalid population_scope '%s' (expected DISTRICT, CATCHMENT, or CITY)." % clean_scope)
+	if clean_scope == "CITY":
+		return float(state["total_city_est_pop"])
+	return float(state["block_estimates"].get(dist_id, 0.0))
+
+## Evaluates population-scaled slot count for a roster role; fails loudly if scaling config is invalid
+static func _evaluate_role_slot_count(
+	item: Dictionary,
+	state: Dictionary,
+	dist_id: String,
+	rng: RandomNumberGenerator,
+	roster_scale: float
+) -> int:
+	var has_min_count: bool = item.has("min_count")
+	var has_pop_threshold: bool = item.has("pop_threshold")
+	var has_residents_per_slot: bool = item.has("residents_per_slot")
+	var has_any_scaling: bool = has_min_count or has_pop_threshold or has_residents_per_slot or item.has("max_count") or item.has("scaling_transform")
+
+	if has_any_scaling:
+		assert(has_min_count and has_pop_threshold and has_residents_per_slot,
+			"FATAL: [PremisesWorkplaceBuilder] Roster role '%s' declares partial population-scaling fields." % str(item.get("job_id", item.get("role_title", "UNKNOWN"))))
+		var min_count: int = int(item["min_count"])
+		var pop_threshold: float = float(item["pop_threshold"])
+		var residents_per_slot: float = float(item["residents_per_slot"])
+		assert(min_count >= 0, "FATAL: [PremisesWorkplaceBuilder] Roster role '%s' min_count must be >= 0." % str(item.get("job_id", "UNKNOWN")))
+		assert(pop_threshold >= 0.0, "FATAL: [PremisesWorkplaceBuilder] Roster role '%s' pop_threshold must be >= 0." % str(item.get("job_id", "UNKNOWN")))
+		assert(residents_per_slot > 0.0, "FATAL: [PremisesWorkplaceBuilder] Roster role '%s' residents_per_slot must be > 0." % str(item.get("job_id", "UNKNOWN")))
+
+		var scope: String = str(item.get("population_scope", "DISTRICT"))
+		var expected_pop: float = _resolve_population_for_scope(state, dist_id, scope)
+		var excess_pop: float = maxf(0.0, expected_pop - pop_threshold)
+		var scaled_slots: int = min_count + int(floor(excess_pop / residents_per_slot))
+
+		if item.has("scaling_transform"):
+			assert(item["scaling_transform"] is Dictionary,
+				"FATAL: [PremisesWorkplaceBuilder] Roster role '%s' scaling_transform must be a Dictionary." % str(item.get("job_id", "UNKNOWN")))
+			var transform_spec: Dictionary = item["scaling_transform"]
+			var transformed_val: Variant = CONDITION_EVALUATOR.transform_measure(float(scaled_slots), transform_spec, false)
+			assert(typeof(transformed_val) == TYPE_INT or typeof(transformed_val) == TYPE_FLOAT,
+				"FATAL: [PremisesWorkplaceBuilder] ConditionEvaluator.transform_measure() returned non-numeric value for role '%s'." % str(item.get("job_id", "UNKNOWN")))
+			assert(float(transformed_val) >= 0.0,
+				"FATAL: [PremisesWorkplaceBuilder] ConditionEvaluator.transform_measure() returned negative slot count for role '%s'." % str(item.get("job_id", "UNKNOWN")))
+			scaled_slots = maxi(min_count, int(floor(float(transformed_val))))
+
+		if item.has("max_count"):
+			var max_count: int = int(item["max_count"])
+			assert(max_count >= min_count, "FATAL: [PremisesWorkplaceBuilder] Roster role '%s' max_count < min_count." % str(item.get("job_id", "UNKNOWN")))
+			scaled_slots = mini(scaled_slots, max_count)
+
+		return maxi(0, scaled_slots)
+
+	assert(item.has("target_count") and item["target_count"] is Array and (item["target_count"] as Array).size() >= 1,
+		"FATAL: [PremisesWorkplaceBuilder] Roster role '%s' missing valid 'target_count' or population-scaling fields." % str(item.get("job_id", item.get("role_title", "UNKNOWN"))))
+	var count_range: Array = item["target_count"]
+	var raw_min: int = maxi(0, int(count_range[0]))
+	var raw_max: int = maxi(raw_min, int(count_range[count_range.size() - 1]))
+	var min_functional_slots: int = int(round(float(raw_min) * clampf(roster_scale, 0.0, 1.0)))
+	var max_functional_slots: int = maxi(min_functional_slots, int(round(float(raw_max) * roster_scale)))
+	return rng.randi_range(min_functional_slots, max_functional_slots)
+
+## Enforces explicit max_per_building, max_per_district, and max_per_city limits when declared
+static func _check_explicit_placement_caps(
+	state: Dictionary,
+	class_def: Dictionary,
+	cat_code: String,
+	dist_id: String,
+	building_idx: int
+) -> bool:
+	if class_def.has("max_per_building"):
+		var max_b: int = int(class_def["max_per_building"])
+		assert(max_b >= 1, "FATAL: [PremisesWorkplaceBuilder] Class '%s' has invalid max_per_building=%d (< 1)." % [cat_code, max_b])
+		var b_key := "%s|%d|%s" % [dist_id, building_idx, cat_code]
+		if int(state["class_building_counts"].get(b_key, 0)) >= max_b:
+			return false
+
+	if class_def.has("max_per_district"):
+		var max_d: int = int(class_def["max_per_district"])
+		assert(max_d >= 1, "FATAL: [PremisesWorkplaceBuilder] Class '%s' has invalid max_per_district=%d (< 1)." % [cat_code, max_d])
+		var d_key := "%s|%s" % [dist_id, cat_code]
+		if int(state["class_district_counts"].get(d_key, 0)) >= max_d:
+			return false
+
+	if class_def.has("max_per_city"):
+		var max_c: int = int(class_def["max_per_city"])
+		assert(max_c >= 1, "FATAL: [PremisesWorkplaceBuilder] Class '%s' has invalid max_per_city=%d (< 1)." % [cat_code, max_c])
+		if int(state["class_city_counts"].get(cat_code, 0)) >= max_c:
+			return false
+
+	return true
+
+static func _record_placement_counts(state: Dictionary, cat_code: String, dist_id: String, building_idx: int) -> void:
+	var b_key := "%s|%d|%s" % [dist_id, building_idx, cat_code]
+	var d_key := "%s|%s" % [dist_id, cat_code]
+	state["class_building_counts"][b_key] = int(state["class_building_counts"].get(b_key, 0)) + 1
+	state["class_district_counts"][d_key] = int(state["class_district_counts"].get(d_key, 0)) + 1
+	state["class_city_counts"][cat_code] = int(state["class_city_counts"].get(cat_code, 0)) + 1
+
+## Records demand met/outstanding per (district_id, class_code) in memory (flushed once in finalize_physical_state)
+static func _record_district_class_demand(
+	state: Dictionary,
+	dist_id: String,
+	cat_code: String,
+	expected_pop: float,
+	req_threshold: float,
+	is_placed: bool,
+	is_vacant: bool
+) -> void:
+	var ledger: Dictionary = state["demand_ledger"]
+	if not ledger.has(dist_id):
+		ledger[dist_id] = {}
+	var dist_map: Dictionary = ledger[dist_id]
+	if not dist_map.has(cat_code):
+		dist_map[cat_code] = {
+			"district_id": dist_id,
+			"class_code": cat_code,
+			"expected_population": expected_pop,
+			"required_threshold": req_threshold,
+			"target_instances": 0,
+			"placed_instances": 0,
+			"vacant_instances": 0,
+			"demand_met": 0.0,
+			"demand_outstanding": 0.0
+		}
+	var entry: Dictionary = dist_map[cat_code]
+	entry["expected_population"] = expected_pop
+	entry["required_threshold"] = req_threshold
+	entry["target_instances"] = int(entry["target_instances"]) + 1
+	if is_placed and not is_vacant:
+		entry["placed_instances"] = int(entry["placed_instances"]) + 1
+	elif is_vacant:
+		entry["vacant_instances"] = int(entry["vacant_instances"]) + 1
+
+	var supported_capacity: float = maxf(0.0, expected_pop)
+	var active_placed: float = float(entry["placed_instances"])
+	var required_pop_for_placed: float = active_placed * req_threshold if req_threshold > 0.0 else 0.0
+	var met: float = minf(supported_capacity, required_pop_for_placed) if req_threshold > 0.0 else (supported_capacity if active_placed > 0.0 else 0.0)
+	var outstanding: float = maxf(0.0, expected_pop - met) if req_threshold > 0.0 else 0.0
+	entry["demand_met"] = met
+	entry["demand_outstanding"] = outstanding
+
+## Flushes finalized in-memory demand_ledger rows to SQLite in a single batch
+static func _flush_demand_ledger_to_db(state: Dictionary) -> void:
+	var ledger: Dictionary = state["demand_ledger"]
+	if ledger.is_empty():
+		return
+	var sim_start_day: int = int(state["sim_start_day"])
+	var reason_id: int = int(state["reason_world_gen_id"])
+	var demand_inserts: Array[String] = []
+	for d_id in ledger.keys():
+		var dist_map: Dictionary = ledger[d_id]
+		for c_code in dist_map.keys():
+			var entry: Dictionary = dist_map[c_code]
+			demand_inserts.append("""
+				INSERT OR REPLACE INTO district_class_demand (
+					district_id, class_code, expected_population, required_threshold,
+					target_instances, placed_instances, vacant_instances,
+					demand_met, demand_outstanding, valid_from, valid_to, change_reason_id
+				) VALUES (
+					'%s', '%s', %.2f, %.2f,
+					%d, %d, %d,
+					%.2f, %.2f, %d, NULL, %d
+				);
+			""" % [
+				str(entry["district_id"]).replace("'", "''"), str(entry["class_code"]).replace("'", "''"),
+				float(entry["expected_population"]), float(entry["required_threshold"]),
+				int(entry["target_instances"]), int(entry["placed_instances"]), int(entry["vacant_instances"]),
+				float(entry["demand_met"]), float(entry["demand_outstanding"]),
+				sim_start_day, reason_id
+			])
+	if not demand_inserts.is_empty():
+		DB_MANAGER.execute_batch(demand_inserts)
+
+## Shared helper to flush batched SQL arrays and optionally emit progress / yield a frame
+static func _flush_generation_batch(
+	batches: Array,
+	on_progress: Callable = Callable(),
+	progress_current: float = 0.0,
+	progress_total: float = 1.0,
+	progress_label: String = ""
+) -> void:
+	for sql_arr in batches:
+		if sql_arr is Array and not (sql_arr as Array).is_empty():
+			DB_MANAGER.execute_batch(sql_arr)
+			(sql_arr as Array).clear()
+	if on_progress.is_valid() and not progress_label.is_empty():
+		on_progress.call(progress_current, progress_total, progress_label)
+		var loop = Engine.get_main_loop()
+		if loop is SceneTree:
+			await (loop as SceneTree).process_frame
+
+## Shared helper to insert an establishment, register category/wage bias, expand job slots, and generate tied housing
+static func _spawn_establishment_record(
+	state: Dictionary,
+	estab_inserts: Array[String],
+	job_slot_inserts: Array[String],
+	dist_id: String,
+	building_idx: int,
+	unit_door: String,
+	owner_org_id: String,
+	display_title: String,
+	cat_code: String,
+	sector_code: String,
+	capacity: int,
+	is_vacant: int,
+	class_def: Dictionary,
+	wage_bias: float,
+	hosted_sub_orgs: Array = [],
+	roster_scale: float = 1.0
+) -> int:
+	var est_id: int = int(state["est_id"])
+	var sim_start_day: int = int(state["sim_start_day"])
+	var reason_id: int = int(state["reason_world_gen_id"])
+	var cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", cat_code)
+	var owner_sql: String = "'%s'" % owner_org_id if not owner_org_id.is_empty() else "NULL"
+
+	estab_inserts.append("""
+		INSERT INTO establishments (
+			establishment_id, district_id, building_index, unit_door_number,
+			owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
+		) VALUES (%d, '%s', %d, '%s', %s, '%s', %d, %d, %d, %d, NULL, %d);
+	""" % [
+		est_id, dist_id, building_idx, unit_door.replace("'", "''"),
+		owner_sql, display_title.replace("'", "''"), cat_id, capacity, is_vacant, sim_start_day, reason_id
+	])
+
+	_register_est_cat(state["by_cat"], cat_code, est_id, dist_id, capacity)
+	state["employer_wage_biases"][est_id] = wage_bias
+
+	if is_vacant == 0:
+		state["current_slot_id"] = expand_staffing_slots(
+			state["available_job_slots"], job_slot_inserts, int(state["current_slot_id"]),
+			est_id, dist_id, sector_code, class_def, state["job_definitions"],
+			wage_bias, sim_start_day, reason_id, state["rng"],
+			owner_org_id, hosted_sub_orgs, roster_scale, state
+		)
+
+	var tied_res: Dictionary = _generate_tied_units_from_building_class(
+		class_def, state["building_classes"], state["tied_accomm_rules"],
+		state["available_tied_housing"], estab_inserts, est_id + 1,
+		int(state["total_tied_units_count"]), dist_id, building_idx,
+		display_title, owner_org_id, est_id, int(state["initial_wealth_bracket"]),
+		int(state["res_unit_cat_id"]), sim_start_day, reason_id,
+		state["district_estab_counts"]
+	)
+	state["total_tied_units_count"] = int(tied_res["total_tied_units_count"])
+	state["district_estab_counts"][dist_id] = int(state["district_estab_counts"].get(dist_id, 0)) + 1
+
+	var next_est_id: int = int(tied_res["est_id"])
+	state["est_id"] = next_est_id
+	return est_id
+
 ## Phase A: Seeds organizations, inserts districts, and builds civic/institutional anchors + civic job slots + tied units
 static func build_districts_and_civics(state: Dictionary, on_progress: Callable = Callable()) -> void:
 	var districts: Dictionary = state["districts"]
 	var boroughs: Dictionary = state["boroughs"]
 	var archetypes: Dictionary = state["archetypes"]
-	var job_definitions: Dictionary = state["job_definitions"]
 	var rng: RandomNumberGenerator = state["rng"]
 	var sim_start_day: int = int(state["sim_start_day"])
 	var sim_start_year: int = int(state["sim_start_year"])
+	var era_bounds: Dictionary = state["era_bounds"]
+	var default_from_yr: int = int(era_bounds["default_from_year"])
+	var default_to_yr: int = int(era_bounds["default_to_year"])
+	var open_ended_to_yr: int = int(era_bounds["open_ended_to_year"])
 	var reason_world_gen_id: int = int(state["reason_world_gen_id"])
-	var res_unit_cat_id: int = int(state["res_unit_cat_id"])
 	var batch_size: int = int(state["district_batch_size"])
 
 	var institutions_cfg: Dictionary = state["institutions_cfg"]
@@ -158,22 +501,22 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 	var org_pay_cadences: Dictionary = state["org_pay_cadences"]
 	var borough_police_orgs: Dictionary = state["borough_police_orgs"]
 
-	# 0. Seed Hierarchical Public Organizations & Era-Brand Corporate Organizations
 	var org_inserts: Array[String] = []
 	for org_def in seeded_orgs:
 		if not (org_def is Dictionary):
 			continue
 		var oid: String = str(org_def.get("org_id", "")).strip_edges()
-		if oid.is_empty():
-			continue
+		assert(not oid.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Seeded organization missing 'org_id'.")
 		var parent_raw = org_def.get("parent_org_id", null)
 		var parent_sql: String = "NULL" if (parent_raw == null or str(parent_raw).is_empty()) else ("'%s'" % str(parent_raw).replace("'", "''"))
-		var autonomy_mode: String = str(org_def.get("autonomy_mode", "DIRECT"))
-		var dname: String = str(org_def.get("display_name", oid)).replace("'", "''")
-		var otype: String = str(org_def.get("org_type", "INSTITUTION"))
-		var lstatus: String = str(org_def.get("legal_status", "FORMAL"))
-		var rclass: String = str(org_def.get("institution_rail_class", "STANDARD"))
-		org_pay_cadences[oid] = str(org_def.get("default_pay_cadence", "MONTHLY_LAST_WORKING_DAY"))
+		assert(org_def.has("autonomy_mode") and org_def.has("display_name") and org_def.has("org_type") and org_def.has("legal_status") and org_def.has("institution_rail_class") and org_def.has("default_pay_cadence"),
+			"FATAL: [PremisesWorkplaceBuilder] Seeded organization '%s' missing required metadata keys." % oid)
+		var autonomy_mode: String = str(org_def["autonomy_mode"])
+		var dname: String = str(org_def["display_name"]).replace("'", "''")
+		var otype: String = str(org_def["org_type"])
+		var lstatus: String = str(org_def["legal_status"])
+		var rclass: String = str(org_def["institution_rail_class"])
+		org_pay_cadences[oid] = str(org_def["default_pay_cadence"])
 
 		org_inserts.append("""
 			INSERT OR IGNORE INTO organizations (
@@ -194,8 +537,10 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 
 		if org_def.has("per_borough_template") and org_def["per_borough_template"] is Dictionary:
 			var tmpl: Dictionary = org_def["per_borough_template"]
-			var id_pat: String = str(tmpl.get("org_id_pattern", "%s_{borough_slug}" % oid))
-			var name_pat: String = str(tmpl.get("display_name_pattern", "{borough_name} %s" % dname))
+			assert(tmpl.has("org_id_pattern") and tmpl.has("display_name_pattern"),
+				"FATAL: [PremisesWorkplaceBuilder] per_borough_template on '%s' missing pattern keys." % oid)
+			var id_pat: String = str(tmpl["org_id_pattern"])
+			var name_pat: String = str(tmpl["display_name_pattern"])
 			for b_id in boroughs.keys():
 				var b_dict: Dictionary = boroughs[b_id]
 				var b_name: String = str(b_dict.get("display_name", b_id))
@@ -221,17 +566,19 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 				continue
 			var b_org_id: String = str(entry.get("org_id", "")).strip_edges()
 			var b_name: String = str(entry.get("name", "")).strip_edges()
-			if b_org_id.is_empty() or b_name.is_empty():
-				continue
+			assert(not b_org_id.is_empty() and not b_name.is_empty(),
+				"FATAL: [PremisesWorkplaceBuilder] Era brand entry in '%s' missing org_id or name." % str(brand_cat))
 			if not b_name.contains("{"):
 				brand_org_map[b_name] = b_org_id
 			if b_org_id == "ORG:POST_OFFICE":
 				continue
-			var b_rail: String = str(entry.get("institution_rail_class", "STANDARD"))
-			var from_yr: int = int(entry.get("valid_from_year", 1900))
-			var to_yr: int = int(entry.get("valid_to_year", 2099))
+			assert(entry.has("institution_rail_class"),
+				"FATAL: [PremisesWorkplaceBuilder] Era brand '%s' missing 'institution_rail_class'." % b_org_id)
+			var b_rail: String = str(entry["institution_rail_class"])
+			var from_yr: int = int(entry["valid_from_year"]) if entry.has("valid_from_year") else default_from_yr
+			var to_yr: int = int(entry["valid_to_year"]) if entry.has("valid_to_year") else default_to_yr
 			var b_valid_from: int = sim_start_day if from_yr <= sim_start_year else sim_start_day + ((from_yr - sim_start_year) * 365)
-			var b_valid_to_sql: String = "NULL" if to_yr >= 2020 else str(sim_start_day + (maxi(1, to_yr - sim_start_year + 1) * 365))
+			var b_valid_to_sql: String = "NULL" if to_yr >= open_ended_to_yr else str(sim_start_day + (maxi(1, to_yr - sim_start_year + 1) * 365))
 			org_pay_cadences[b_org_id] = "MONTHLY_LAST_WORKING_DAY"
 			org_inserts.append("""
 				INSERT OR IGNORE INTO organizations (
@@ -247,24 +594,17 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 	var estab_inserts: Array[String] = []
 	var job_slot_inserts: Array[String] = []
 
-	var by_cat: Dictionary = state["by_cat"]
+	var block_estimates: Dictionary = state["block_estimates"]
 	var district_residents_map: Dictionary = state["district_residents_map"]
-	var available_job_slots: Array[Dictionary] = state["available_job_slots"]
-	var available_tied_housing: Dictionary = state["available_tied_housing"]
-	var employer_wage_biases: Dictionary = state["employer_wage_biases"]
 	var district_naming: Dictionary = state["district_naming"]
 	var district_estab_counts: Dictionary = state["district_estab_counts"]
-
 	var street_roots: Array = state["street_roots"]
 	var street_suffixes: Array = state["street_suffixes"]
 	var street_cap_min: int = int(state["street_cap_min"])
 	var street_cap_max: int = int(state["street_cap_max"])
 	var civic_naming_formats: Array = state["civic_naming_formats"]
 	var total_city_est_pop: float = float(state["total_city_est_pop"])
-
-	var est_id: int = int(state["est_id"])
-	var current_slot_id: int = int(state["current_slot_id"])
-	var total_tied_units_count: int = int(state["total_tied_units_count"])
+	var building_classes: Dictionary = state["building_classes"]
 	var block_idx: int = 0
 
 	for dist_id in districts.keys():
@@ -278,14 +618,14 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 		var g_size: Vector2i = d.get("grid_size", Vector2i(1, 1))
 		var building_count: int = 0 if is_vacant_plot else maxi(1, int(d.get("actual_building_count", 1)))
 		var pop_range: Array = arch.get("population_range", [0, 0])
+		assert(pop_range.size() >= 2, "FATAL: Archetype '%s' missing valid population_range." % district_type)
 		var exp_min: int = int(d.get("expected_pop_min", pop_range[0]))
 		var exp_max: int = int(d.get("expected_pop_max", pop_range[1]))
 
 		var exp_comm_bldg_slots := 0
 		var exp_ind_bldg_slots := 0
 		if not is_vacant_plot:
-			var alloc_list: Array = d.get("building_allocations", [])
-			for alloc_item in alloc_list:
+			for alloc_item in d.get("building_allocations", []):
 				if not (alloc_item is Dictionary):
 					continue
 				if int(alloc_item.get("commercial_units", 0)) > 0:
@@ -297,6 +637,7 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 				exp_comm_bldg_slots = 1
 			if exp_ind_bldg_slots == 0 and arch_sector_upper == "INDUSTRIAL":
 				exp_ind_bldg_slots = 1
+
 		var exp_res_units: int = 0 if is_vacant_plot else int(d.get("expected_residential_units", d.get("total_habitable_units", 0)))
 		var exp_comm_units: int = 0 if is_vacant_plot else int(d.get("expected_commercial_units", d.get("total_commercial_units", 0)))
 		var exp_ind_units: int = 0 if is_vacant_plot else int(d.get("expected_industrial_units", d.get("total_industrial_units", 0)))
@@ -312,7 +653,6 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 		var used_streets_in_district: Dictionary = {}
 		var first_street: Dictionary = _pick_unique_street(street_roots, street_suffixes, used_streets_in_district, rng)
 		var street_root: String = first_street["root"]
-		var parcel_street_name: String = first_street["full"]
 		var active_street_cap: int = rng.randi_range(street_cap_min, street_cap_max)
 
 		var district_display: String = str(d.get("display_name", dist_id))
@@ -323,7 +663,7 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 		district_naming[dist_id] = {
 			"used_streets": used_streets_in_district,
 			"street_root": street_root,
-			"parcel_street_name": parcel_street_name,
+			"parcel_street_name": first_street["full"],
 			"active_street_cap": active_street_cap,
 			"street_door_counter": 1,
 			"district_display": district_display,
@@ -362,8 +702,8 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 			exp_res_units, exp_comm_units, exp_ind_units,
 			exp_comm_bldg_slots, exp_ind_bldg_slots,
 			exp_min, exp_max,
-			float(d.get("unemployment_rate", 0.0)) / 100.0, float(d.get("avg_disposable_income", 75.0)),
-			float(d.get("zone_health_index", 50.0)), float(d.get("actual_police_heat", 20.0)),
+			float(d.get("unemployment_rate", 0.0)) / 100.0, float(d.get("avg_disposable_income", 0.0)),
+			float(d.get("zone_health_index", 0.0)), float(d.get("actual_police_heat", 0.0)),
 			sim_start_day, reason_world_gen_id
 		])
 
@@ -371,166 +711,115 @@ static func build_districts_and_civics(state: Dictionary, on_progress: Callable 
 			block_idx += 1
 			continue
 
-		# Dedicated Institutional Anchor (resolved from building_classes via establishment_category)
-		var building_classes: Dictionary = state["building_classes"]
-		var class_city_counts: Dictionary = state["class_city_counts"]
+		var dist_est_pop: float = float(block_estimates.get(dist_id, 0.0))
+
+		# Dedicated Institutional Anchor
 		var anchor_cat_name: String = str(arch.get("establishment_category", "")).strip_edges().to_upper()
 		var anchor_class_def: Dictionary = _lookup_building_class(building_classes, anchor_cat_name) if not anchor_cat_name.is_empty() else {}
-		var anchor_at_cap: bool = anchor_class_def.has("max_per_city") and int(class_city_counts.get(anchor_cat_name, 0)) >= int(anchor_class_def["max_per_city"])
-		if not anchor_class_def.is_empty() and not anchor_at_cap and (str(arch.get("sector_class", "")).to_upper() == "CIVIC" or bool(arch.get("is_public_landmark", false))):
-			class_city_counts[anchor_cat_name] = int(class_city_counts.get(anchor_cat_name, 0)) + 1
-			var inst: Dictionary = anchor_class_def
-			var cat_name: String = anchor_cat_name
-			assert(arch.has("sector_class"), "FATAL: Archetype '%s' is missing mandatory 'sector_class'!" % district_type)
-			var inst_sector: String = str(arch["sector_class"]).to_upper()
-			var base_inst_label: String = str(inst.get("display_name", arch.get("display_name", cat_name)))
-			var display_label: String = _format_civic_anchor_title(
-				base_inst_label, district_display, borough_name, street_root, civic_naming_formats, rng
-			).replace("'", "''")
-			var capacity: int = int(inst.get("default_capacity", 250))
-			var cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", cat_name)
-			var institution_estab_id: int = est_id
-			var inst_owner_org: String = str(category_org_map.get(cat_name, default_civic_org_id))
-			if cat_name == "POLICE_STATION" and borough_police_orgs.has(borough_id):
-				inst_owner_org = str(borough_police_orgs[borough_id])
+		if not anchor_class_def.is_empty() and (str(arch.get("sector_class", "")).to_upper() == "CIVIC" or bool(arch.get("is_public_landmark", false))):
+			if _check_explicit_placement_caps(state, anchor_class_def, anchor_cat_name, dist_id, 0):
+				_record_placement_counts(state, anchor_cat_name, dist_id, 0)
+				assert(arch.has("sector_class"), "FATAL: Archetype '%s' missing mandatory 'sector_class'!" % district_type)
+				assert(anchor_class_def.has("default_capacity"), "FATAL: Building class '%s' missing 'default_capacity'." % anchor_cat_name)
+				var inst_sector: String = str(arch["sector_class"]).to_upper()
+				var base_inst_label: String = str(anchor_class_def.get("display_name", arch.get("display_name", anchor_cat_name)))
+				var display_label: String = _format_civic_anchor_title(
+					base_inst_label, district_display, borough_name, street_root, civic_naming_formats, rng
+				)
+				var capacity: int = int(anchor_class_def["default_capacity"])
+				var inst_owner_org: String = str(category_org_map.get(anchor_cat_name, default_civic_org_id))
+				if anchor_cat_name == "POLICE_STATION" and borough_police_orgs.has(borough_id):
+					inst_owner_org = str(borough_police_orgs[borough_id])
+				var inst_pop_ratio: float = float(arch.get("pop_ratio", 0.0))
+				var inst_pop_scale: float = clampf(total_city_est_pop / inst_pop_ratio, 0.08, 1.0) if inst_pop_ratio > 0.0 else 1.0
+				var hosted_orgs: Array = host_orgs_by_category.get(anchor_cat_name, [])
 
-			estab_inserts.append("""
-				INSERT INTO establishments (
-					establishment_id, district_id, building_index, unit_door_number,
-					owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-				) VALUES (%d, '%s', 0, 'MAIN', '%s', '%s', %d, %d, 0, %d, NULL, %d);
-			""" % [institution_estab_id, dist_id, inst_owner_org, display_label, cat_id, capacity, sim_start_day, reason_world_gen_id])
+				_spawn_establishment_record(
+					state, estab_inserts, job_slot_inserts, dist_id, 0, "MAIN",
+					inst_owner_org, display_label, anchor_cat_name, inst_sector,
+					capacity, 0, anchor_class_def, 0.0, hosted_orgs, inst_pop_scale
+				)
+				_record_district_class_demand(
+					state, dist_id, anchor_cat_name,
+					dist_est_pop, float(anchor_class_def.get("required_customer_threshold", 0.0)), true, false
+				)
 
-			_register_est_cat(by_cat, cat_name, institution_estab_id, dist_id, capacity)
-			employer_wage_biases[institution_estab_id] = 0.0
-			var inst_pop_ratio: float = float(arch.get("pop_ratio", 0.0))
-			var inst_pop_scale: float = clampf(total_city_est_pop / inst_pop_ratio, 0.08, 1.0) if inst_pop_ratio > 0.0 else 1.0
-			var hosted_orgs: Array = host_orgs_by_category.get(cat_name, [])
-			current_slot_id = expand_staffing_slots(
-				available_job_slots, job_slot_inserts, current_slot_id, institution_estab_id, dist_id,
-				inst_sector, inst, job_definitions, 0.0, sim_start_day, reason_world_gen_id, rng,
-				inst_owner_org, hosted_orgs, inst_pop_scale
-			)
-			est_id += 1
-			district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+				if site_wing_templates.has(anchor_cat_name):
+					var wing_b_idx: int = 1
+					for wing_def in site_wing_templates[anchor_cat_name]:
+						if not (wing_def is Dictionary):
+							continue
+						assert(wing_def.has("wing_code") and wing_def.has("name_suffix") and wing_def.has("category_code") and wing_def.has("capacity_ratio"),
+							"FATAL: [PremisesWorkplaceBuilder] Wing template in '%s' missing required keys." % anchor_cat_name)
+						var wing_code: String = str(wing_def["wing_code"])
+						var wing_cat: String = str(wing_def["category_code"])
+						var wing_class_def: Dictionary = _lookup_building_class(building_classes, wing_cat)
+						var wing_owner: String = str(wing_def.get("owner_org_id", inst_owner_org))
+						var wing_cap: int = maxi(1, int(round(float(capacity) * float(wing_def["capacity_ratio"]))))
+						var wing_title: String = "%s — %s" % [display_label, str(wing_def["name_suffix"])]
+						_spawn_establishment_record(
+							state, estab_inserts, job_slot_inserts, dist_id, wing_b_idx, wing_code,
+							wing_owner, wing_title, wing_cat, inst_sector,
+							wing_cap, 0, wing_class_def, 0.0, [], 1.0
+						)
+						_record_district_class_demand(
+							state, dist_id, wing_cat,
+							dist_est_pop, float(wing_class_def.get("required_customer_threshold", 0.0)), true, false
+						)
+						wing_b_idx += 1
 
-			if site_wing_templates.has(cat_name):
-				var wings: Array = site_wing_templates[cat_name]
-				var wing_b_idx: int = 1
-				for wing_def in wings:
-					if not (wing_def is Dictionary):
-						continue
-					var wing_code: String = str(wing_def.get("wing_code", "WING_%d" % wing_b_idx))
-					var wing_suffix: String = str(wing_def.get("name_suffix", wing_code))
-					var wing_cat: String = str(wing_def.get("category_code", cat_name))
-					var wing_cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", wing_cat)
-					var wing_owner: String = str(wing_def.get("owner_org_id", inst_owner_org))
-					var wing_cap: int = maxi(10, int(round(float(capacity) * float(wing_def.get("capacity_ratio", 0.15)))))
-					var wing_title: String = ("%s — %s" % [display_label, wing_suffix]).replace("'", "''")
-
-					estab_inserts.append("""
-						INSERT INTO establishments (
-							establishment_id, district_id, building_index, unit_door_number,
-							owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-						) VALUES (%d, '%s', %d, '%s', '%s', '%s', %d, %d, 0, %d, NULL, %d);
-					""" % [est_id, dist_id, wing_b_idx, wing_code, wing_owner, wing_title, wing_cat_id, wing_cap, sim_start_day, reason_world_gen_id])
-
-					_register_est_cat(by_cat, wing_cat, est_id, dist_id, wing_cap)
-					employer_wage_biases[est_id] = 0.0
-					est_id += 1
-					wing_b_idx += 1
-					district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
-
-			var tied_res_a: Dictionary = _generate_tied_units_from_building_class(
-				inst, building_classes, available_tied_housing, estab_inserts,
-				est_id, total_tied_units_count, dist_id, 0, display_label, inst_owner_org,
-				institution_estab_id, int(state["initial_wealth_bracket"]), res_unit_cat_id,
-				sim_start_day, reason_world_gen_id, district_estab_counts
-			)
-			est_id = int(tied_res_a["est_id"])
-			total_tied_units_count = int(tied_res_a["total_tied_units_count"])
-
-		# Sub-Block Embedded Civics (resolved from building_classes via establishment_category)
+		# Sub-Block Embedded Civics
 		if d.has("embedded_civics"):
 			for civic_key in d["embedded_civics"]:
-				var c_arch: Dictionary = archetypes.get(civic_key, {})
+				assert(archetypes.has(civic_key), "FATAL: [PremisesWorkplaceBuilder] Embedded civic archetype '%s' missing." % str(civic_key))
+				var c_arch: Dictionary = archetypes[civic_key]
 				var c_cat_name: String = str(c_arch.get("establishment_category", civic_key.to_upper())).strip_edges().to_upper()
 				var c_inst: Dictionary = _lookup_building_class(building_classes, c_cat_name)
-				assert(not c_inst.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Embedded civic category '%s' not found in building_classes!" % c_cat_name)
+				assert(not c_inst.is_empty(),
+					"FATAL: [PremisesWorkplaceBuilder] Embedded civic category '%s' not found in building_classes!" % c_cat_name)
+				if not _check_explicit_placement_caps(state, c_inst, c_cat_name, dist_id, 0):
+					continue
+				_record_placement_counts(state, c_cat_name, dist_id, 0)
 				assert(c_arch.has("sector_class"), "FATAL: Embedded civic archetype '%s' missing mandatory 'sector_class'!" % civic_key)
+				assert(c_inst.has("default_capacity"), "FATAL: Embedded civic '%s' missing 'default_capacity'." % c_cat_name)
 				var c_sector: String = str(c_arch["sector_class"]).to_upper()
 				var c_base_label: String = str(c_inst.get("display_name", c_arch.get("display_name", c_cat_name)))
 				var c_display: String = _format_civic_anchor_title(
 					c_base_label, district_display, borough_name, street_root, civic_naming_formats, rng
-				).replace("'", "''")
-				var c_cap: int = int(c_inst.get("default_capacity", 250))
-				var c_cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", c_cat_name)
-				var embedded_estab_id: int = est_id
+				)
+				var c_cap: int = int(c_inst["default_capacity"])
 				var c_owner_org: String = str(category_org_map.get(c_cat_name, default_civic_org_id))
 				if c_cat_name == "POLICE_STATION" and borough_police_orgs.has(borough_id):
 					c_owner_org = str(borough_police_orgs[borough_id])
-
-				estab_inserts.append("""
-					INSERT INTO establishments (
-						establishment_id, district_id, building_index, unit_door_number,
-						owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-					) VALUES (%d, '%s', 0, 'CIVIC_PARCEL', '%s', '%s', %d, %d, 0, %d, NULL, %d);
-				""" % [embedded_estab_id, dist_id, c_owner_org, c_display, c_cat_id, c_cap, sim_start_day, reason_world_gen_id])
-
-				_register_est_cat(by_cat, c_cat_name, embedded_estab_id, dist_id, c_cap)
-				employer_wage_biases[embedded_estab_id] = 0.0
 				var c_pop_ratio: float = float(c_arch.get("pop_ratio", 0.0))
 				var c_pop_scale: float = clampf(total_city_est_pop / c_pop_ratio, 0.08, 1.0) if c_pop_ratio > 0.0 else 1.0
-				current_slot_id = expand_staffing_slots(
-					available_job_slots, job_slot_inserts, current_slot_id, embedded_estab_id, dist_id,
-					c_sector, c_inst, job_definitions, 0.0, sim_start_day, reason_world_gen_id, rng,
-					c_owner_org, host_orgs_by_category.get(c_cat_name, []), c_pop_scale
-				)
-				est_id += 1
-				district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
 
-				var tied_res_e: Dictionary = _generate_tied_units_from_building_class(
-					c_inst, building_classes, available_tied_housing, estab_inserts,
-					est_id, total_tied_units_count, dist_id, 0, c_display, c_owner_org,
-					embedded_estab_id, int(state["initial_wealth_bracket"]), res_unit_cat_id,
-					sim_start_day, reason_world_gen_id, district_estab_counts
+				_spawn_establishment_record(
+					state, estab_inserts, job_slot_inserts, dist_id, 0, "CIVIC_PARCEL",
+					c_owner_org, c_display, c_cat_name, c_sector,
+					c_cap, 0, c_inst, 0.0, host_orgs_by_category.get(c_cat_name, []), c_pop_scale
 				)
-				est_id = int(tied_res_e["est_id"])
-				total_tied_units_count = int(tied_res_e["total_tied_units_count"])
+				_record_district_class_demand(
+					state, dist_id, c_cat_name,
+					dist_est_pop, float(c_inst.get("required_customer_threshold", 0.0)), true, false
+				)
 
 		if block_idx > 0 and block_idx % batch_size == 0:
-			DB_MANAGER.execute_batch(dist_inserts)
-			DB_MANAGER.execute_batch(estab_inserts)
-			if not job_slot_inserts.is_empty():
-				DB_MANAGER.execute_batch(job_slot_inserts)
-				job_slot_inserts.clear()
-			dist_inserts.clear()
-			estab_inserts.clear()
-			if on_progress.is_valid():
-				on_progress.call(float(block_idx), float(maxi(1, districts.size())), "Districts & Civics: %d / %d" % [block_idx, districts.size()])
-				var loop = Engine.get_main_loop()
-				if loop is SceneTree:
-					await (loop as SceneTree).process_frame
+			await _flush_generation_batch(
+				[dist_inserts, estab_inserts, job_slot_inserts],
+				on_progress, float(block_idx), float(maxi(1, districts.size())),
+				"Districts & Civics: %d / %d" % [block_idx, districts.size()]
+			)
 
 		block_idx += 1
 
-	if not dist_inserts.is_empty():
-		DB_MANAGER.execute_batch(dist_inserts)
-	if not estab_inserts.is_empty():
-		DB_MANAGER.execute_batch(estab_inserts)
-	if not job_slot_inserts.is_empty():
-		DB_MANAGER.execute_batch(job_slot_inserts)
-
-	state["est_id"] = est_id
-	state["current_slot_id"] = current_slot_id
-	state["total_tied_units_count"] = total_tied_units_count
+	await _flush_generation_batch([dist_inserts, estab_inserts, job_slot_inserts])
 
 ## Phase B: Builds residential establishments and initial households without job/school allocation
 static func build_residential_and_households(state: Dictionary, on_progress: Callable = Callable()) -> void:
 	var districts: Dictionary = state["districts"]
 	var archetypes: Dictionary = state["archetypes"]
 	var building_classes: Dictionary = state["building_classes"]
-	var job_definitions: Dictionary = state["job_definitions"]
 	var cultural: Dictionary = state["cultural"]
 	var rng: RandomNumberGenerator = state["rng"]
 	var sim_start_day: int = int(state["sim_start_day"])
@@ -538,6 +827,7 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 	var res_unit_cat_id: int = int(state["res_unit_cat_id"])
 	var default_civic_org_id: String = str(state["default_civic_org_id"])
 	var batch_size: int = int(state["district_batch_size"])
+	var res_vacant_prob: float = float(state["res_vacant_prob"])
 
 	var street_roots: Array = state["street_roots"]
 	var street_suffixes: Array = state["street_suffixes"]
@@ -550,11 +840,7 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 	var fmt_street_unit: String = str(state["fmt_street_unit"])
 	var fmt_street_door: String = str(state["fmt_street_door"])
 
-	var by_cat: Dictionary = state["by_cat"]
 	var generated_households: Array[Dictionary] = state["generated_households"]
-	var available_job_slots: Array[Dictionary] = state["available_job_slots"]
-	var available_tied_housing: Dictionary = state["available_tied_housing"]
-	var employer_wage_biases: Dictionary = state["employer_wage_biases"]
 	var district_naming: Dictionary = state["district_naming"]
 	var district_estab_counts: Dictionary = state["district_estab_counts"]
 
@@ -563,8 +849,6 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 	var job_slot_inserts: Array[String] = []
 	var est_id: int = int(state["est_id"])
 	var current_household_id: int = int(state["current_household_id"])
-	var current_slot_id: int = int(state["current_slot_id"])
-	var total_tied_units_count: int = int(state["total_tied_units_count"])
 	var block_idx: int = 0
 
 	for dist_id in districts.keys():
@@ -581,16 +865,14 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 		assert(not res_tenants_cfg.is_empty(),
 			"FATAL: [PremisesWorkplaceBuilder] building_classes missing 'residential_tenants'")
 
-		var allocations: Array = d.get("building_allocations", [])
-		for alloc in allocations:
+		for alloc in d.get("building_allocations", []):
 			var b_idx: int = int(alloc["building_index"])
 			var num_homes: int = int(alloc["habitable_units"])
 			if num_homes <= 0:
 				continue
 
-			var floor_units: Array = alloc.get("floor_units", [])
 			var res_segments: Array[Dictionary] = []
-			for fl_entry in floor_units:
+			for fl_entry in alloc.get("floor_units", []):
 				if fl_entry is Dictionary and str(fl_entry.get("sector", "")).to_upper() == "RESIDENTIAL":
 					var seg_units: int = int(fl_entry.get("units", 0))
 					if seg_units > 0:
@@ -618,10 +900,10 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 				assert(res_tenants_cfg.has(res_type_code) and res_tenants_cfg[res_type_code] is Dictionary,
 					"FATAL: [PremisesWorkplaceBuilder] Residential class '%s' not found in building_classes['residential_tenants']." % res_type_code)
 				var res_class_def: Dictionary = res_tenants_cfg[res_type_code]
-				assert(res_class_def.has("tenure_type"),
-					"FATAL: [PremisesWorkplaceBuilder] Residential class '%s' missing mandatory 'tenure_type'." % res_type_code)
+				assert(res_class_def.has("tenure_type") and res_class_def.has("default_capacity"),
+					"FATAL: [PremisesWorkplaceBuilder] Residential class '%s' missing mandatory 'tenure_type' or 'default_capacity'." % res_type_code)
 				var tenure_type: String = str(res_class_def["tenure_type"])
-				var unit_cap: int = int(res_class_def.get("default_capacity", 5))
+				var unit_cap: int = int(res_class_def["default_capacity"])
 				var res_type_id: int = DB_MANAGER.get_label_id("RESIDENCE_TYPE", res_type_code)
 				var seg_count: int = int(seg["units"])
 				var is_upper_or_multi: bool = (seg_level > 0 or seg_count > 1)
@@ -652,7 +934,7 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 						unit_door = fmt_street_door.replace("{door}", str(door_num))
 						unit_name = fmt_street_unit.replace("{door}", str(door_num)).replace("{street}", str(naming["parcel_street_name"]))
 
-					var is_vacant: int = 1 if (rng.randf() < 0.03) else 0
+					var is_vacant: int = 1 if (rng.randf() < res_vacant_prob) else 0
 					var res_owner_sql: String = "'%s'" % default_civic_org_id if tenure_type == "COUNCIL_TENANT" else "NULL"
 
 					estab_inserts.append("""
@@ -681,6 +963,7 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 							initial_wealth_bracket, eth_id, religion_id, sim_start_day, reason_world_gen_id
 						])
 
+						var unemp_range: Array = arch.get("unemployment_rate_range", [0.0, 0.0])
 						generated_households.append({
 							"household_id": current_household_id,
 							"establishment_id": est_id,
@@ -691,90 +974,52 @@ static func build_residential_and_households(state: Dictionary, on_progress: Cal
 							"religion": cult["religion"],
 							"religion_id": religion_id,
 							"surnames_pool": cult["surnames_pool"],
-							"unemp_rate": float(arch.get("unemployment_rate_range", [0.10, 0.15])[0])
+							"unemp_rate": float(unemp_range[0]) if not unemp_range.is_empty() else 0.0
 						})
 						current_household_id += 1
 
 					est_id += 1
 					district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
 
-					# Co-located Household Domestic Service Establishment & Tied Quarters (driven by building_classes)
+					# Co-located Household Domestic Service Establishment
 					var co_cat_code: String = str(arch.get("establishment_category", "")).strip_edges().to_upper()
 					if is_vacant == 0 and not co_cat_code.is_empty() and not bool(arch.get("is_public_landmark", false)):
 						var co_class_def: Dictionary = _lookup_building_class(building_classes, co_cat_code)
 						assert(not co_class_def.is_empty(),
-							"FATAL: [PremisesWorkplaceBuilder] Co-located establishment_category '%s' on residential archetype '%s' not found in building_classes!" % [co_cat_code, district_type])
-						var co_estab_id: int = est_id
-						var co_cap: int = int(co_class_def.get("default_capacity", 4))
-						var co_cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", co_cat_code)
-						var co_title: String = ("%s — Household Service" % unit_name).replace("'", "''")
-						var co_sector: String = str(co_class_def.get("sector", "COMMERCIAL")).to_upper()
-
-						estab_inserts.append("""
-							INSERT INTO establishments (
-								establishment_id, district_id, building_index, unit_door_number,
-								owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-							) VALUES (%d, '%s', %d, 'HOUSEHOLD_SERVICE', NULL, '%s', %d, %d, 0, %d, NULL, %d);
-						""" % [co_estab_id, dist_id, b_idx, co_title, co_cat_id, co_cap, sim_start_day, reason_world_gen_id])
-
-						_register_est_cat(by_cat, co_cat_code, co_estab_id, dist_id, co_cap)
-						var co_wage_bias: float = _roll_employer_wage_bias(rng)
-						employer_wage_biases[co_estab_id] = co_wage_bias
-						current_slot_id = expand_staffing_slots(
-							available_job_slots, job_slot_inserts, current_slot_id, co_estab_id, dist_id,
-							co_sector, co_class_def, job_definitions, co_wage_bias, sim_start_day, reason_world_gen_id, rng
+							"FATAL: [PremisesWorkplaceBuilder] Co-located category '%s' on '%s' missing in building_classes." % [co_cat_code, district_type])
+						assert(co_class_def.has("default_capacity") and co_class_def.has("sector"),
+							"FATAL: [PremisesWorkplaceBuilder] Co-located class '%s' missing default_capacity or sector." % co_cat_code)
+						state["est_id"] = est_id
+						_spawn_establishment_record(
+							state, estab_inserts, job_slot_inserts, dist_id, b_idx, "HOUSEHOLD_SERVICE",
+							"", "%s — Household Service" % unit_name, co_cat_code,
+							str(co_class_def["sector"]).to_upper(), int(co_class_def["default_capacity"]),
+							0, co_class_def, _roll_employer_wage_bias(rng), [], 1.0
 						)
-						est_id += 1
-						district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+						est_id = int(state["est_id"])
 
-						var tied_res_co: Dictionary = _generate_tied_units_from_building_class(
-							co_class_def, building_classes, available_tied_housing, estab_inserts,
-							est_id, total_tied_units_count, dist_id, b_idx, unit_name, "",
-							co_estab_id, initial_wealth_bracket, res_unit_cat_id,
-							sim_start_day, reason_world_gen_id, district_estab_counts
-						)
-						est_id = int(tied_res_co["est_id"])
-						total_tied_units_count = int(tied_res_co["total_tied_units_count"])
-
+		state["est_id"] = est_id
 		if block_idx > 0 and block_idx % batch_size == 0:
-			DB_MANAGER.execute_batch(estab_inserts)
-			DB_MANAGER.execute_batch(household_inserts)
-			if not job_slot_inserts.is_empty():
-				DB_MANAGER.execute_batch(job_slot_inserts)
-				job_slot_inserts.clear()
-			estab_inserts.clear()
-			household_inserts.clear()
-			if on_progress.is_valid():
-				on_progress.call(float(block_idx), float(maxi(1, districts.size())), "Residential & Households: %d / %d" % [block_idx, districts.size()])
-				var loop = Engine.get_main_loop()
-				if loop is SceneTree:
-					await (loop as SceneTree).process_frame
+			await _flush_generation_batch(
+				[estab_inserts, household_inserts, job_slot_inserts],
+				on_progress, float(block_idx), float(maxi(1, districts.size())),
+				"Residential & Households: %d / %d" % [block_idx, districts.size()]
+			)
 
 		block_idx += 1
 
-	if not estab_inserts.is_empty():
-		DB_MANAGER.execute_batch(estab_inserts)
-	if not household_inserts.is_empty():
-		DB_MANAGER.execute_batch(household_inserts)
-	if not job_slot_inserts.is_empty():
-		DB_MANAGER.execute_batch(job_slot_inserts)
-
-	state["est_id"] = est_id
+	await _flush_generation_batch([estab_inserts, household_inserts, job_slot_inserts])
 	state["current_household_id"] = current_household_id
-	state["current_slot_id"] = current_slot_id
-	state["total_tied_units_count"] = total_tied_units_count
 
 ## Phase C: Allocates commercial & industrial establishments based on population/demand rules and generates job slots
 static func build_commercial_industrial_and_slots(state: Dictionary, on_progress: Callable = Callable()) -> void:
 	var districts: Dictionary = state["districts"]
 	var archetypes: Dictionary = state["archetypes"]
-	var job_definitions: Dictionary = state["job_definitions"]
 	var cultural: Dictionary = state["cultural"]
 	var lexicon: Dictionary = state["lexicon"]
 	var rng: RandomNumberGenerator = state["rng"]
-	var sim_start_day: int = int(state["sim_start_day"])
 	var sim_start_year: int = int(state["sim_start_year"])
-	var reason_world_gen_id: int = int(state["reason_world_gen_id"])
+	var era_bounds: Dictionary = state["era_bounds"]
 	var batch_size: int = int(state["district_batch_size"])
 
 	var comm_classes: Dictionary = state["comm_classes"]
@@ -790,18 +1035,15 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 
 	var block_estimates: Dictionary = state["block_estimates"]
 	var by_cat: Dictionary = state["by_cat"]
-	var class_city_counts: Dictionary = state["class_city_counts"]
 	var commercial_instances_by_type: Dictionary = state["commercial_instances_by_type"]
-	var available_job_slots: Array[Dictionary] = state["available_job_slots"]
 	var proprietor_hints: Dictionary = state["proprietor_hints"]
-	var employer_wage_biases: Dictionary = state["employer_wage_biases"]
 	var district_naming: Dictionary = state["district_naming"]
 	var district_estab_counts: Dictionary = state["district_estab_counts"]
 
+	var vacant_classes: Dictionary = state["vacant_classes"]
+	var building_classes_ref: Dictionary = state["building_classes"]
 	var estab_inserts: Array[String] = []
 	var job_slot_inserts: Array[String] = []
-	var est_id: int = int(state["est_id"])
-	var current_slot_id: int = int(state["current_slot_id"])
 	var block_idx: int = 0
 
 	for dist_id in districts.keys():
@@ -820,65 +1062,62 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 		var borough_name: String = str(naming["borough_name"])
 		var used_names_in_district: Dictionary = naming["used_names"]
 		var center_vec: Vector2 = SPATIAL_RESOLVER._resolve_vector2(d.get("spatial_anchor", Vector2.ZERO))
+		var dist_est_pop: float = float(block_estimates.get(dist_id, 0.0))
+		var area_sqm: float = float(d.get("area_sqm", 0.0))
+		var enforce_sqm: bool = area_sqm > 0.0
+		var remaining_sqm: float = maxf(0.0, area_sqm - float(d.get("built_sqm", 0.0))) if enforce_sqm else 0.0
 
-		var allocations: Array = d.get("building_allocations", [])
-		var block_tenancy_counts: Dictionary = {}
-
-		for alloc in allocations:
+		for alloc in d.get("building_allocations", []):
 			var b_idx: int = int(alloc["building_index"])
 			var num_comm: int = int(alloc["commercial_units"])
 			var num_ind: int = int(alloc["industrial_units"])
 
-			# Commercial Units
+			# Commercial Units (pre-filtered by archetype, caps, catchment viability, and remaining sqm)
 			if num_comm > 0:
 				for _c in range(num_comm):
-					var tenancy: Dictionary = pick_tenancy(rng, comm_classes, embedded_civic_classes, district_type)
-					var cat_code: String = tenancy["code"]
-
-					var max_per_block: int = 2 if cat_code in ["CORNER_SHOP", "LOCAL_PUB"] else 1
-					var attempts := 0
-					while attempts < 10:
-						var over_block: bool = block_tenancy_counts.get(cat_code, 0) >= max_per_block
-						var over_city: bool = tenancy.has("max_per_city") and int(class_city_counts.get(cat_code, 0)) >= int(tenancy["max_per_city"])
-						if not over_block and not over_city:
-							break
-						attempts += 1
-						tenancy = pick_tenancy(rng, comm_classes, embedded_civic_classes, district_type)
-						cat_code = tenancy["code"]
-
-					if tenancy.has("max_per_city") and int(class_city_counts.get(cat_code, 0)) >= int(tenancy["max_per_city"]):
+					var tenancy: Dictionary = _pick_eligible_tenancy(
+						state, comm_classes, embedded_civic_classes, district_type,
+						dist_id, b_idx, center_vec, remaining_sqm, enforce_sqm
+					)
+					if tenancy.is_empty():
+						assert(vacant_classes.has("VACANT_COMMERCIAL"),
+							"FATAL: [PremisesWorkplaceBuilder] building_classes['vacant_tenants'] missing 'VACANT_COMMERCIAL'.")
+						var vac_def: Dictionary = vacant_classes["VACANT_COMMERCIAL"]
+						var vac_title: String = "%s — %s" % [street_root, str(vac_def.get("display_name", "Vacant Commercial Premises"))]
+						var vac_id: int = _spawn_establishment_record(
+							state, estab_inserts, job_slot_inserts, dist_id, b_idx, "SHOP",
+							"", vac_title, "VACANT_COMMERCIAL", "COMMERCIAL",
+							0, 1, vac_def, 0.0, [], 1.0
+						)
+						_register_est_cat(by_cat, "COMMERCIAL", vac_id, dist_id, 0)
+						_record_district_class_demand(state, dist_id, "VACANT_COMMERCIAL", dist_est_pop, 0.0, false, true)
 						continue
 
-					block_tenancy_counts[cat_code] = block_tenancy_counts.get(cat_code, 0) + 1
-					class_city_counts[cat_code] = int(class_city_counts.get(cat_code, 0)) + 1
+					var cat_code: String = str(tenancy["code"])
+					var req_threshold: float = float(tenancy["_req_threshold"])
+					var travel_dist: float = float(tenancy["_travel_dist"])
+					var shared_ratio: float = float(tenancy["_shared_ratio"])
+					if travel_dist > 0.0 and shared_ratio < 1.0:
+						SPATIAL_RESOLVER.mark_catchment_served_districts(center_vec, districts, travel_dist, cat_code)
+
+					_record_placement_counts(state, cat_code, dist_id, b_idx)
+					_record_establishment_footprint(d, tenancy, building_classes_ref)
+					if enforce_sqm:
+						remaining_sqm = float(d.get("vacant_sqm", 0.0))
 
 					var name_result: Dictionary = _generate_business_name(
 						cat_code, tenancy, false, district_type,
-						street_root, district_prefix, district_display, borough_name, sim_start_year,
+						street_root, district_prefix, district_display, borough_name, sim_start_year, era_bounds,
 						comm_naming, civic_naming_formats, cultural, lexicon, used_names_in_district, rng
 					)
 					var display_title: String = str(name_result["title"])
 					used_names_in_district[display_title] = true
+					var next_est_id: int = int(state["est_id"])
 					if name_result.has("proprietor"):
-						proprietor_hints[est_id] = name_result["proprietor"]
+						proprietor_hints[next_est_id] = name_result["proprietor"]
 
-					var cap: int = int(tenancy.get("default_capacity", 20))
-					var is_exclusive: bool = bool(tenancy.get("exclusive_catchment", false))
-					var travel_dist: float = float(tenancy.get("customer_travel_distance_m", 600.0))
-					var req_threshold: float = float(tenancy.get("required_customer_threshold", 100))
-
-					var existing_list: Array = commercial_instances_by_type.get(cat_code, [])
-					var is_viable: bool = SPATIAL_RESOLVER.is_catchment_viable(
-						center_vec, existing_list, districts, block_estimates, travel_dist, req_threshold, is_exclusive, cat_code
-					)
-
-					var is_vacant: int = 0
-					if not is_viable:
-						if is_exclusive or rng.randf() < 0.50:
-							is_vacant = 1
-							cap = 0
-					elif is_exclusive:
-						SPATIAL_RESOLVER.mark_catchment_served_districts(center_vec, districts, travel_dist, cat_code)
+					assert(tenancy.has("default_capacity"), "FATAL: [PremisesWorkplaceBuilder] Commercial class '%s' missing 'default_capacity'." % cat_code)
+					var cap: int = int(tenancy["default_capacity"])
 
 					var comm_owner_org: String = ""
 					if category_org_map.has(cat_code):
@@ -893,190 +1132,225 @@ static func build_commercial_industrial_and_slots(state: Dictionary, on_progress
 								comm_owner_org = str(brand_org_map[b_title])
 								break
 
-					var comm_owner_sql: String = "'%s'" % comm_owner_org if not comm_owner_org.is_empty() else "NULL"
-					var cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", cat_code)
+					assert(tenancy.has("sector"), "FATAL: Commercial tenancy '%s' missing mandatory 'sector' field!" % cat_code)
+					var comm_sector: String = str(tenancy["sector"]).to_upper()
+					var wage_bias: float = 0.0 if not comm_owner_org.is_empty() else _roll_employer_wage_bias(rng)
 
-					estab_inserts.append("""
-						INSERT INTO establishments (
-							establishment_id, district_id, building_index, unit_door_number,
-							owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-						) VALUES (%d, '%s', %d, 'SHOP', %s, '%s', %d, %d, %d, %d, NULL, %d);
-					""" % [est_id, dist_id, b_idx, comm_owner_sql, display_title.replace("'", "''"), cat_id, cap, is_vacant, sim_start_day, reason_world_gen_id])
+					var spawned_id: int = _spawn_establishment_record(
+						state, estab_inserts, job_slot_inserts, dist_id, b_idx, "SHOP",
+						comm_owner_org, display_title, cat_code, comm_sector,
+						cap, 0, tenancy, wage_bias, [], 1.0
+					)
 
 					if not commercial_instances_by_type.has(cat_code):
 						commercial_instances_by_type[cat_code] = []
 					commercial_instances_by_type[cat_code].append(center_vec)
+					_register_est_cat(by_cat, "COMMERCIAL", spawned_id, dist_id, cap)
+					_record_district_class_demand(
+						state, dist_id, cat_code,
+						dist_est_pop, req_threshold, true, false
+					)
 
-					_register_est_cat(by_cat, cat_code, est_id, dist_id, cap)
-					_register_est_cat(by_cat, "COMMERCIAL", est_id, dist_id, cap)
-
-					if is_vacant == 0:
-						assert(tenancy.has("sector"), "FATAL: Commercial tenancy '%s' missing mandatory 'sector' field!" % cat_code)
-						var comm_sector: String = str(tenancy["sector"]).to_upper()
-						var wage_bias: float = 0.0 if comm_owner_sql != "NULL" else _roll_employer_wage_bias(rng)
-						employer_wage_biases[est_id] = wage_bias
-						current_slot_id = expand_staffing_slots(
-							available_job_slots, job_slot_inserts, current_slot_id, est_id, dist_id,
-							comm_sector, tenancy, job_definitions, wage_bias, sim_start_day, reason_world_gen_id, rng,
-							comm_owner_org
-						)
-
-					est_id += 1
-					district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
-
-			# Industrial Units
+			# Industrial Units (pre-filtered by archetype, caps, catchment viability, and remaining sqm)
 			if num_ind > 0:
 				for _i in range(num_ind):
-					var ind_tenancy: Dictionary = pick_tenancy(rng, ind_classes, {}, district_type)
-					var i_code: String = ind_tenancy["code"]
-					if ind_tenancy.has("max_per_city") and int(class_city_counts.get(i_code, 0)) >= int(ind_tenancy["max_per_city"]):
+					var ind_tenancy: Dictionary = _pick_eligible_tenancy(
+						state, ind_classes, {}, district_type,
+						dist_id, b_idx, center_vec, remaining_sqm, enforce_sqm
+					)
+					if ind_tenancy.is_empty():
+						assert(vacant_classes.has("VACANT_INDUSTRIAL"),
+							"FATAL: [PremisesWorkplaceBuilder] building_classes['vacant_tenants'] missing 'VACANT_INDUSTRIAL'.")
+						var vac_ind_def: Dictionary = vacant_classes["VACANT_INDUSTRIAL"]
+						var vac_ind_title: String = "%s — %s" % [street_root, str(vac_ind_def.get("display_name", "Vacant Industrial Premises"))]
+						var vac_ind_id: int = _spawn_establishment_record(
+							state, estab_inserts, job_slot_inserts, dist_id, b_idx, "WORKS",
+							"", vac_ind_title, "VACANT_INDUSTRIAL", "INDUSTRIAL",
+							0, 1, vac_ind_def, 0.0, [], 1.0
+						)
+						_register_est_cat(by_cat, "INDUSTRIAL", vac_ind_id, dist_id, 0)
+						_record_district_class_demand(state, dist_id, "VACANT_INDUSTRIAL", dist_est_pop, 0.0, false, true)
 						continue
-					class_city_counts[i_code] = int(class_city_counts.get(i_code, 0)) + 1
+
+					var i_code: String = str(ind_tenancy["code"])
+					var i_req_threshold: float = float(ind_tenancy["_req_threshold"])
+					var i_travel_dist: float = float(ind_tenancy["_travel_dist"])
+					var i_shared_ratio: float = float(ind_tenancy["_shared_ratio"])
+					if i_travel_dist > 0.0 and i_shared_ratio < 1.0:
+						SPATIAL_RESOLVER.mark_catchment_served_districts(center_vec, districts, i_travel_dist, i_code)
+
+					_record_placement_counts(state, i_code, dist_id, b_idx)
+					_record_establishment_footprint(d, ind_tenancy, building_classes_ref)
+					if enforce_sqm:
+						remaining_sqm = float(d.get("vacant_sqm", 0.0))
+
 					var ind_name_res: Dictionary = _generate_business_name(
 						i_code, ind_tenancy, true, district_type,
-						street_root, district_prefix, district_display, borough_name, sim_start_year,
+						street_root, district_prefix, district_display, borough_name, sim_start_year, era_bounds,
 						comm_naming, civic_naming_formats, cultural, lexicon, used_names_in_district, rng
 					)
 					var i_title: String = str(ind_name_res["title"])
 					used_names_in_district[i_title] = true
 					if ind_name_res.has("proprietor"):
-						proprietor_hints[est_id] = ind_name_res["proprietor"]
+						proprietor_hints[int(state["est_id"])] = ind_name_res["proprietor"]
 
-					var i_cap: int = int(ind_tenancy.get("default_capacity", 40))
-					var i_cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", i_code)
-
-					estab_inserts.append("""
-						INSERT INTO establishments (
-							establishment_id, district_id, building_index, unit_door_number,
-							owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-						) VALUES (%d, '%s', %d, 'WORKS', NULL, '%s', %d, %d, 0, %d, NULL, %d);
-					""" % [est_id, dist_id, b_idx, i_title.replace("'", "''"), i_cat_id, i_cap, sim_start_day, reason_world_gen_id])
-
-					_register_est_cat(by_cat, i_code, est_id, dist_id, i_cap)
-					_register_est_cat(by_cat, "INDUSTRIAL", est_id, dist_id, i_cap)
-
+					assert(ind_tenancy.has("default_capacity"), "FATAL: [PremisesWorkplaceBuilder] Industrial class '%s' missing 'default_capacity'." % i_code)
 					assert(ind_tenancy.has("sector"), "FATAL: Industrial tenancy '%s' missing mandatory 'sector' field!" % i_code)
-					var ind_sector: String = str(ind_tenancy["sector"]).to_upper()
-					var ind_wage_bias: float = _roll_employer_wage_bias(rng)
-					employer_wage_biases[est_id] = ind_wage_bias
-					current_slot_id = expand_staffing_slots(
-						available_job_slots, job_slot_inserts, current_slot_id, est_id, dist_id,
-						ind_sector, ind_tenancy, job_definitions, ind_wage_bias, sim_start_day, reason_world_gen_id, rng
+					var i_cap: int = int(ind_tenancy["default_capacity"])
+					var i_sector: String = str(ind_tenancy["sector"]).to_upper()
+					var spawned_ind_id: int = _spawn_establishment_record(
+						state, estab_inserts, job_slot_inserts, dist_id, b_idx, "WORKS",
+						"", i_title, i_code, i_sector,
+						i_cap, 0, ind_tenancy, _roll_employer_wage_bias(rng), [], 1.0
 					)
-					est_id += 1
-					district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+					if not commercial_instances_by_type.has(i_code):
+						commercial_instances_by_type[i_code] = []
+					commercial_instances_by_type[i_code].append(center_vec)
+					_register_est_cat(by_cat, "INDUSTRIAL", spawned_ind_id, dist_id, i_cap)
+					_record_district_class_demand(state, dist_id, i_code, dist_est_pop, i_req_threshold, true, false)
 
-		# Sparse Clandestine Establishments (only when crime flavour overlay provides clandestine_tenants)
-		if not clandestine_classes.is_empty() and rng.randf() < 0.25:
-			var clan_pool: Array[Dictionary] = []
-			for c_code in clandestine_classes.keys():
-				var c_def: Dictionary = clandestine_classes[c_code]
-				var c_spawns: Array = c_def.get("spawns_in_archetypes", [])
-				if c_spawns.has(district_type) or c_spawns.is_empty():
-					clan_pool.append({"code": c_code, "weight": int(c_def.get("weight", 8)), "data": c_def})
-			if not clan_pool.is_empty():
-				var total_cw := 0
-				for ce in clan_pool:
-					total_cw += int(ce["weight"])
-				var cr: int = rng.randi() % maxi(1, total_cw)
-				var cacc := 0
-				var chosen_clan: Dictionary = clan_pool[0]
-				for ce in clan_pool:
-					cacc += int(ce["weight"])
-					if cr < cacc:
-						chosen_clan = ce
-						break
-				var clan_code: String = str(chosen_clan["code"])
-				var clan_def: Dictionary = chosen_clan["data"]
-				var clan_name_res: Dictionary = _generate_business_name(
-					clan_code, clan_def, false, district_type,
-					street_root, district_prefix, district_display, borough_name, sim_start_year,
-					comm_naming, civic_naming_formats, cultural, lexicon, used_names_in_district, rng
-				)
-				var clan_title: String = str(clan_name_res["title"])
-				used_names_in_district[clan_title] = true
-				if clan_name_res.has("proprietor"):
-					proprietor_hints[est_id] = clan_name_res["proprietor"]
-
-				var clan_cap: int = int(clan_def.get("default_capacity", 6))
-				var clan_cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", clan_code)
-				estab_inserts.append("""
-					INSERT INTO establishments (
-						establishment_id, district_id, building_index, unit_door_number,
-						owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-					) VALUES (%d, '%s', 0, 'CLANDESTINE', NULL, '%s', %d, %d, 0, %d, NULL, %d);
-				""" % [est_id, dist_id, clan_title.replace("'", "''"), clan_cat_id, clan_cap, sim_start_day, reason_world_gen_id])
-
-				_register_est_cat(by_cat, clan_code, est_id, dist_id, clan_cap)
-				_register_est_cat(by_cat, "ILLICIT_CLANDESTINE", est_id, dist_id, clan_cap)
-
-				var clan_sector: String = str(clan_def.get("sector", "ILLICIT_CLANDESTINE")).to_upper()
-				var clan_bias: float = _roll_employer_wage_bias(rng)
-				employer_wage_biases[est_id] = clan_bias
-				current_slot_id = expand_staffing_slots(
-					available_job_slots, job_slot_inserts, current_slot_id, est_id, dist_id,
-					clan_sector, clan_def, job_definitions, clan_bias, sim_start_day, reason_world_gen_id, rng
-				)
-				est_id += 1
-				district_estab_counts[dist_id] = int(district_estab_counts[dist_id]) + 1
+		# Sparse Clandestine Establishments (when flavour overlay provides clandestine_tenants)
+		if not clandestine_classes.is_empty():
+			assert(clandestine_classes.has("_spawn_probability"),
+				"FATAL: [PremisesWorkplaceBuilder] clandestine_tenants missing '_spawn_probability'.")
+			var clan_spawn_prob: float = float(clandestine_classes["_spawn_probability"])
+			if clan_spawn_prob > 0.0 and rng.randf() < clan_spawn_prob:
+				var clan_pool: Array[Dictionary] = []
+				for c_code in clandestine_classes.keys():
+					if str(c_code).begins_with("_"):
+						continue
+					var c_def: Dictionary = clandestine_classes[c_code]
+					var c_spawns: Array = c_def.get("spawns_in_archetypes", [])
+					if c_spawns.has(district_type) or c_spawns.is_empty():
+						assert(c_def.has("weight"), "FATAL: [PremisesWorkplaceBuilder] Clandestine class '%s' missing 'weight'." % str(c_code))
+						var cw: int = int(c_def["weight"])
+						assert(cw > 0, "FATAL: [PremisesWorkplaceBuilder] Clandestine class '%s' weight must be > 0." % str(c_code))
+						clan_pool.append({"code": c_code, "weight": cw, "data": c_def})
+				if not clan_pool.is_empty():
+					var total_cw := 0
+					for ce in clan_pool:
+						total_cw += int(ce["weight"])
+					assert(total_cw > 0, "FATAL: [PremisesWorkplaceBuilder] Clandestine pool total weight must be > 0.")
+					var cr: int = rng.randi() % total_cw
+					var cacc := 0
+					var chosen_clan: Dictionary = clan_pool[0]
+					for ce in clan_pool:
+						cacc += int(ce["weight"])
+						if cr < cacc:
+							chosen_clan = ce
+							break
+					var clan_code: String = str(chosen_clan["code"])
+					var clan_def: Dictionary = chosen_clan["data"]
+					if _check_explicit_placement_caps(state, clan_def, clan_code, dist_id, 0):
+						_record_placement_counts(state, clan_code, dist_id, 0)
+						var clan_name_res: Dictionary = _generate_business_name(
+							clan_code, clan_def, false, district_type,
+							street_root, district_prefix, district_display, borough_name, sim_start_year, era_bounds,
+							comm_naming, civic_naming_formats, cultural, lexicon, used_names_in_district, rng
+						)
+						var clan_title: String = str(clan_name_res["title"])
+						used_names_in_district[clan_title] = true
+						if clan_name_res.has("proprietor"):
+							proprietor_hints[int(state["est_id"])] = clan_name_res["proprietor"]
+						assert(clan_def.has("default_capacity") and clan_def.has("sector"),
+							"FATAL: [PremisesWorkplaceBuilder] Clandestine class '%s' missing default_capacity or sector." % clan_code)
+						var spawned_clan_id: int = _spawn_establishment_record(
+							state, estab_inserts, job_slot_inserts, dist_id, 0, "CLANDESTINE",
+							"", clan_title, clan_code, str(clan_def["sector"]).to_upper(),
+							int(clan_def["default_capacity"]), 0, clan_def, _roll_employer_wage_bias(rng), [], 1.0
+						)
+						_register_est_cat(by_cat, "ILLICIT_CLANDESTINE", spawned_clan_id, dist_id, int(clan_def["default_capacity"]))
+						_record_district_class_demand(state, dist_id, clan_code, dist_est_pop, 0.0, true, false)
 
 		# Single-Entity District Canonical Establishment Guarantee (backed by building_classes)
 		if int(district_estab_counts[dist_id]) == 0:
-			var building_classes_ref: Dictionary = state["building_classes"]
 			var fallback_cat: String = str(arch.get("establishment_category", district_type.to_upper())).strip_edges().to_upper()
 			var fallback_class_def: Dictionary = _lookup_building_class(building_classes_ref, fallback_cat)
-			var fallback_cap: int = int(fallback_class_def.get("default_capacity", 25))
-			var fallback_cat_id: int = DB_MANAGER.get_label_id("ESTABLISHMENT_CATEGORY", fallback_cat)
+			assert(not fallback_class_def.is_empty(),
+				"FATAL: [PremisesWorkplaceBuilder] Canonical category '%s' for district '%s' not found in building_classes." % [fallback_cat, dist_id])
+			assert(fallback_class_def.has("default_capacity"),
+				"FATAL: [PremisesWorkplaceBuilder] Canonical class '%s' missing 'default_capacity'." % fallback_cat)
+			assert(fallback_class_def.has("sector") or arch.has("sector_class"),
+				"FATAL: [PremisesWorkplaceBuilder] Canonical class '%s' / archetype '%s' missing 'sector'." % [fallback_cat, district_type])
+			var fallback_cap: int = int(fallback_class_def["default_capacity"])
 			var fallback_title: String = _format_civic_anchor_title(
 				str(fallback_class_def.get("display_name", arch.get("display_name", fallback_cat))),
 				district_display, borough_name, street_root, civic_naming_formats, rng
-			).replace("'", "''")
-			var fallback_sector: String = str(fallback_class_def.get("sector", arch.get("sector_class", "CIVIC"))).to_upper()
+			)
+			var fallback_sector: String = str(fallback_class_def.get("sector", arch.get("sector_class", ""))).to_upper()
 			var fallback_owner: String = str(category_org_map.get(fallback_cat, default_civic_org_id if fallback_sector == "CIVIC" else ""))
-			var fallback_owner_sql: String = "'%s'" % fallback_owner if not fallback_owner.is_empty() else "NULL"
 
-			estab_inserts.append("""
-				INSERT INTO establishments (
-					establishment_id, district_id, building_index, unit_door_number,
-					owner_org_id, name, category_id, capacity, is_vacant, valid_from, valid_to, change_reason_id
-				) VALUES (%d, '%s', 0, 'MAIN', %s, '%s', %d, %d, 0, %d, NULL, %d);
-			""" % [est_id, dist_id, fallback_owner_sql, fallback_title, fallback_cat_id, fallback_cap, sim_start_day, reason_world_gen_id])
-			_register_est_cat(by_cat, fallback_cat, est_id, dist_id, fallback_cap)
-			employer_wage_biases[est_id] = 0.0
-			if not fallback_class_def.is_empty():
-				_record_establishment_footprint(d, fallback_class_def, building_classes_ref)
-				current_slot_id = expand_staffing_slots(
-					available_job_slots, job_slot_inserts, current_slot_id, est_id, dist_id,
-					fallback_sector, fallback_class_def, job_definitions, 0.0, sim_start_day, reason_world_gen_id, rng,
-					fallback_owner
-				)
-			est_id += 1
-			district_estab_counts[dist_id] = 1
+			_record_establishment_footprint(d, fallback_class_def, building_classes_ref)
+			_spawn_establishment_record(
+				state, estab_inserts, job_slot_inserts, dist_id, 0, "MAIN",
+				fallback_owner, fallback_title, fallback_cat, fallback_sector,
+				fallback_cap, 0, fallback_class_def, 0.0, [], 1.0
+			)
+			_record_district_class_demand(state, dist_id, fallback_cat, dist_est_pop, 0.0, true, false)
 
 		if block_idx > 0 and block_idx % batch_size == 0:
-			DB_MANAGER.execute_batch(estab_inserts)
-			if not job_slot_inserts.is_empty():
-				DB_MANAGER.execute_batch(job_slot_inserts)
-				job_slot_inserts.clear()
-			estab_inserts.clear()
-			if on_progress.is_valid():
-				on_progress.call(float(block_idx), float(maxi(1, districts.size())), "Commercial & Industrial: %d / %d" % [block_idx, districts.size()])
-				var loop = Engine.get_main_loop()
-				if loop is SceneTree:
-					await (loop as SceneTree).process_frame
+			await _flush_generation_batch(
+				[estab_inserts, job_slot_inserts],
+				on_progress, float(block_idx), float(maxi(1, districts.size())),
+				"Commercial & Industrial: %d / %d" % [block_idx, districts.size()]
+			)
 
 		block_idx += 1
 
-	if not estab_inserts.is_empty():
-		DB_MANAGER.execute_batch(estab_inserts)
-	if not job_slot_inserts.is_empty():
-		DB_MANAGER.execute_batch(job_slot_inserts)
+	await _flush_generation_batch([estab_inserts, job_slot_inserts])
 
-	state["est_id"] = est_id
-	state["current_slot_id"] = current_slot_id
+## Resolves active city save directory for export_demand_audit.csv; fails loudly if unavailable
+static func _resolve_city_save_dir(state: Dictionary) -> String:
+	var ws: Dictionary = state.get("world_state", {})
+	var meta: Dictionary = ws.get("metadata", {})
+	if meta.has("save_dir") and not str(meta["save_dir"]).strip_edges().is_empty():
+		return str(meta["save_dir"]).strip_edges()
+	assert(meta.has("active_slot_id") and not str(meta["active_slot_id"]).strip_edges().is_empty(),
+		"FATAL: [PremisesWorkplaceBuilder] export_demand_audit_csv enabled but world_state.metadata missing 'active_slot_id' or 'save_dir'.")
+	var slot_id: String = str(meta["active_slot_id"]).strip_edges()
+	return "user://saves/%s" % slot_id
+
+## Exports district_class_demand audit rows into export_demand_audit.csv inside the active city save folder
+static func _write_demand_audit_csv(state: Dictionary) -> void:
+	if not bool(state["export_demand_audit_csv"]):
+		return
+	var save_dir: String = _resolve_city_save_dir(state)
+	var mk_err := DirAccess.make_dir_recursive_absolute(save_dir)
+	assert(mk_err == OK or DirAccess.dir_exists_absolute(save_dir),
+		"FATAL: [PremisesWorkplaceBuilder] Failed to ensure save directory '%s' for export_demand_audit.csv (err=%d)." % [save_dir, mk_err])
+
+	var csv_path: String = save_dir.path_join("export_demand_audit.csv")
+	var file := FileAccess.open(csv_path, FileAccess.WRITE)
+	assert(file != null,
+		"FATAL: [PremisesWorkplaceBuilder] Failed to open '%s' for writing." % csv_path)
+
+	file.store_line("district_id,class_code,expected_population,required_threshold,target_instances,placed_instances,vacant_instances,demand_met,demand_outstanding")
+	var ledger: Dictionary = state["demand_ledger"]
+	var dist_keys: Array = ledger.keys()
+	dist_keys.sort()
+	for d_id in dist_keys:
+		var dist_map: Dictionary = ledger[d_id]
+		var class_keys: Array = dist_map.keys()
+		class_keys.sort()
+		for c_code in class_keys:
+			var row: Dictionary = dist_map[c_code]
+			file.store_line("\"%s\",\"%s\",%.2f,%.2f,%d,%d,%d,%.2f,%.2f" % [
+				str(row["district_id"]).replace("\"", "\"\""),
+				str(row["class_code"]).replace("\"", "\"\""),
+				float(row["expected_population"]),
+				float(row["required_threshold"]),
+				int(row["target_instances"]),
+				int(row["placed_instances"]),
+				int(row["vacant_instances"]),
+				float(row["demand_met"]),
+				float(row["demand_outstanding"])
+			])
+	file.close()
 
 ## Returns the canonical physical_state dictionary consumed by CitizenDemographicsHydrator and DunbarGraphWeaver
 static func finalize_physical_state(state: Dictionary) -> Dictionary:
+	_flush_demand_ledger_to_db(state)
+	_write_demand_audit_csv(state)
 	SystemLogger.log_info("  ✓ Pass 2: Generated %d establishments, %d active households, %d vacant tied living units, and %d workplace positions." % [
 		int(state["est_id"]) - 1,
 		int(state["current_household_id"]) - 1,
@@ -1092,7 +1366,8 @@ static func finalize_physical_state(state: Dictionary) -> Dictionary:
 		"available_tied_housing": state["available_tied_housing"],
 		"proprietor_hints": state["proprietor_hints"],
 		"employer_wage_biases": state["employer_wage_biases"],
-		"org_pay_cadences": state["org_pay_cadences"]
+		"org_pay_cadences": state["org_pay_cadences"],
+		"demand_ledger": state["demand_ledger"]
 	}
 
 ## Looks up a class definition across any tenant group dictionary in building_classes (and flavour overlays)
@@ -1113,9 +1388,10 @@ static func _record_establishment_footprint(d: Dictionary, class_def: Dictionary
 	var area_sqm: float = float(d.get("area_sqm", 0.0))
 	if area_sqm <= 0.0:
 		return
+	assert(class_def.has("footprint_sqm") or building_classes.has("default_footprint_sqm"),
+		"FATAL: [PremisesWorkplaceBuilder] Missing 'footprint_sqm' on class and 'default_footprint_sqm' on building_classes.")
 	var fp: float = float(class_def.get("footprint_sqm", building_classes.get("default_footprint_sqm", 0.0)))
-	if fp <= 0.0:
-		return
+	assert(fp > 0.0, "FATAL: [PremisesWorkplaceBuilder] footprint_sqm must be > 0.")
 	var cur_built: float = float(d.get("built_sqm", 0.0))
 	var new_built: float = minf(area_sqm, cur_built + fp)
 	d["built_sqm"] = new_built
@@ -1150,14 +1426,12 @@ static func _format_civic_anchor_title(
 	civic_formats: Array,
 	rng: RandomNumberGenerator
 ) -> String:
-	if civic_formats.is_empty():
-		return "%s %s" % [district_display, base_trade_name]
+	assert(not civic_formats.is_empty(), "FATAL: [PremisesWorkplaceBuilder] civic_naming_formats cannot be empty.")
 	var fmt: String = str(civic_formats[rng.randi() % civic_formats.size()])
 	return fmt.replace("{district_name}", district_display).replace("{borough_name}", borough_name).replace("{street_root}", street_root).replace("{trade}", base_trade_name)
 
 ## Rolls an employer-level wage generosity bias [-1.0..+1.0] representing owner generosity & future-planning vs. greed
 static func _roll_employer_wage_bias(rng: RandomNumberGenerator) -> float:
-	# Triangular/normal-ish draw centered around 0.0 (midpoint rate)
 	return clampf((rng.randf() + rng.randf() - 1.0), -1.0, 1.0)
 
 ## Computes an establishment's wage generosity bias directly from a proprietor/manager's OCEAN personality traits
@@ -1178,6 +1452,7 @@ static func _generate_business_name(
 	district_display: String,
 	borough_name: String,
 	calendar_year: int,
+	era_bounds: Dictionary,
 	comm_naming: Dictionary,
 	civic_naming_formats: Array,
 	cultural: Dictionary,
@@ -1188,15 +1463,17 @@ static func _generate_business_name(
 	var base_trade_name: String = str(tenancy.get("display_name", cat_code))
 	var allow_proprietor: bool = bool(tenancy.get("use_proprietor_name", true))
 	var forced_ethnicity: String = str(tenancy.get("proprietor_ethnicity", "")).strip_edges()
+	var default_from_yr: int = int(era_bounds["default_from_year"])
+	var default_to_yr: int = int(era_bounds["default_to_year"])
 
-	# 1. Era-Windowed Corporate / High-Street Chains (keyed directly by building_classes code)
+	# 1. Era-Windowed Corporate / High-Street Chains
 	var era_brands: Dictionary = comm_naming.get("era_brands", {})
 	if era_brands.has(cat_code):
 		var active_brands: Array[String] = []
 		for entry in era_brands[cat_code]:
 			if entry is Dictionary:
-				var from_yr: int = int(entry.get("valid_from_year", 1900))
-				var to_yr: int = int(entry.get("valid_to_year", 2100))
+				var from_yr: int = int(entry.get("valid_from_year", default_from_yr))
+				var to_yr: int = int(entry.get("valid_to_year", default_to_yr))
 				if calendar_year >= from_yr and calendar_year <= to_yr:
 					active_brands.append(str(entry["name"]))
 		if not active_brands.is_empty():
@@ -1206,7 +1483,7 @@ static func _generate_business_name(
 				resolved_brand = "%s (%s)" % [resolved_brand, street_root]
 			return { "title": resolved_brand }
 
-	# 2. Data-Driven Proper Venue Name Pools (keyed directly by building_classes code, e.g. LOCAL_PUB)
+	# 2. Data-Driven Proper Venue Name Pools
 	var named_pools: Dictionary = comm_naming.get("named_pools", {})
 	if named_pools.has(cat_code) and named_pools[cat_code] is Array:
 		var pool_names: Array = named_pools[cat_code]
@@ -1216,7 +1493,7 @@ static func _generate_business_name(
 				candidate_title = "%s (%s)" % [candidate_title, street_root]
 			return { "title": candidate_title }
 
-	# 3. Non-Proprietor / Civic Establishments (Police, Clinics, Courts, Libraries, Depots)
+	# 3. Non-Proprietor / Civic Establishments
 	if not allow_proprietor:
 		var civic_title: String = _format_civic_anchor_title(
 			base_trade_name, district_display, borough_name, street_root, civic_naming_formats, rng
@@ -1231,8 +1508,10 @@ static func _generate_business_name(
 		assert(not ind_formats.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Missing 'industrial_formats' in commercial_naming.")
 		var fmt: String = str(ind_formats[rng.randi() % ind_formats.size()])
 		var cult: Dictionary = _resolve_proprietor_culture(cultural, rng, district_type, forced_ethnicity)
-		var pool_key: String = str(cult.get("surnames_pool", "surnames"))
-		var surnames_arr: Array = lexicon.get(pool_key, lexicon.get("surnames", ["Smith"]))
+		var pool_key: String = str(cult["surnames_pool"])
+		assert(lexicon.has(pool_key), "FATAL: [PremisesWorkplaceBuilder] Lexicon missing surnames pool '%s'." % pool_key)
+		var surnames_arr: Array = lexicon[pool_key]
+		assert(not surnames_arr.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Surnames pool '%s' is empty." % pool_key)
 		var surname: String = str(surnames_arr[rng.randi() % surnames_arr.size()])
 		var title: String = fmt.replace("{surname}", surname).replace("{district_prefix}", district_prefix).replace("{street_root}", street_root).replace("{trade}", base_trade_name)
 		var res: Dictionary = { "title": title }
@@ -1245,15 +1524,18 @@ static func _generate_business_name(
 			}
 		return res
 
-	# 5. Independent Commercial Trades (Family Proprietor vs Street/District Location)
-	var fam_prob: float = 1.0 if not forced_ethnicity.is_empty() else float(comm_naming.get("family_trade_probability", 0.65))
+	# 5. Independent Commercial Trades
+	assert(comm_naming.has("family_trade_probability"), "FATAL: [PremisesWorkplaceBuilder] Missing 'family_trade_probability' in commercial_naming.")
+	var fam_prob: float = 1.0 if not forced_ethnicity.is_empty() else float(comm_naming["family_trade_probability"])
 	if rng.randf() < fam_prob:
 		var fam_formats: Array = comm_naming.get("family_formats", [])
 		assert(not fam_formats.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Missing 'family_formats' in commercial_naming.")
 		var fmt: String = str(fam_formats[rng.randi() % fam_formats.size()])
 		var cult: Dictionary = _resolve_proprietor_culture(cultural, rng, district_type, forced_ethnicity)
-		var pool_key: String = str(cult.get("surnames_pool", "surnames"))
-		var surnames_arr: Array = lexicon.get(pool_key, lexicon.get("surnames", ["Smith"]))
+		var pool_key: String = str(cult["surnames_pool"])
+		assert(lexicon.has(pool_key), "FATAL: [PremisesWorkplaceBuilder] Lexicon missing surnames pool '%s'." % pool_key)
+		var surnames_arr: Array = lexicon[pool_key]
+		assert(not surnames_arr.is_empty(), "FATAL: [PremisesWorkplaceBuilder] Surnames pool '%s' is empty." % pool_key)
 		var surname: String = str(surnames_arr[rng.randi() % surnames_arr.size()])
 		var initial_char: String = char(65 + (rng.randi() % 26))
 		var title: String = fmt.replace("{initial}", initial_char).replace("{surname}", surname).replace("{trade}", base_trade_name)
@@ -1286,12 +1568,14 @@ static func _resolve_proprietor_culture(
 	if forced_ethnicity.is_empty():
 		return roll_household_culture(cultural, rng, district_type)
 	var ethnicities: Dictionary = cultural.get("ethnicities", {})
-	if not ethnicities.has(forced_ethnicity):
-		return roll_household_culture(cultural, rng, district_type)
+	assert(ethnicities.has(forced_ethnicity),
+		"FATAL: [PremisesWorkplaceBuilder] Forced proprietor_ethnicity '%s' not found in cultural.ethnicities." % forced_ethnicity)
 	var eth_profile: Dictionary = ethnicities[forced_ethnicity]
 	var defaults: Dictionary = cultural.get("defaults", {})
+	assert(defaults.has("secular_or_unaffiliated_religion_key"),
+		"FATAL: [PremisesWorkplaceBuilder] cultural.defaults missing 'secular_or_unaffiliated_religion_key'.")
 	var rel_weights: Dictionary = eth_profile.get("religion_distribution", {})
-	var chosen_rel: String = str(defaults.get("secular_or_unaffiliated_religion_key", "UNAFFILIATED"))
+	var chosen_rel: String = str(defaults["secular_or_unaffiliated_religion_key"])
 	var roll: float = rng.randf()
 	var cumulative: float = 0.0
 	for rel in rel_weights.keys():
@@ -1299,15 +1583,18 @@ static func _resolve_proprietor_culture(
 		if roll <= cumulative:
 			chosen_rel = str(rel)
 			break
+	assert(eth_profile.has("surnames_pool"),
+		"FATAL: [PremisesWorkplaceBuilder] Ethnicity '%s' missing 'surnames_pool'." % forced_ethnicity)
 	return {
 		"ethnicity": forced_ethnicity,
 		"religion": chosen_rel,
-		"surnames_pool": eth_profile.get("surnames_pool", "surnames")
+		"surnames_pool": eth_profile["surnames_pool"]
 	}
 
 static func _generate_tied_units_from_building_class(
 	class_def: Dictionary,
 	building_classes: Dictionary,
+	tied_accomm_rules: Dictionary,
 	available_tied_housing: Dictionary,
 	estab_inserts: Array[String],
 	starting_est_id: int,
@@ -1327,6 +1614,10 @@ static func _generate_tied_units_from_building_class(
 	var total_tied_units_count: int = starting_tied_count
 	var tied_accomms_cfg: Dictionary = building_classes.get("tied_accommodations", {})
 	var requested_counts: Dictionary = {}
+	var occupants_per_unit: float = float(tied_accomm_rules["occupants_per_unit"])
+	var max_units_per_estab: int = int(tied_accomm_rules["max_units_per_establishment"])
+	assert(occupants_per_unit > 0.0 and max_units_per_estab > 0,
+		"FATAL: [PremisesWorkplaceBuilder] Invalid tied_accommodation_rules bounds.")
 
 	if class_def.has("staffing_roster") and class_def["staffing_roster"] is Array:
 		for r_item in class_def["staffing_roster"]:
@@ -1335,16 +1626,26 @@ static func _generate_tied_units_from_building_class(
 			var t_key: String = str(r_item.get("tied_accomodation", "")).strip_edges()
 			if t_key.is_empty():
 				continue
-			var t_range: Array = r_item.get("target_count", [1, 1])
-			var t_max: int = maxi(1, int(t_range[t_range.size() - 1]))
+			var t_max: int = 0
+			if r_item.has("target_count") and r_item["target_count"] is Array and (r_item["target_count"] as Array).size() >= 1:
+				var t_range: Array = r_item["target_count"]
+				t_max = maxi(1, int(t_range[t_range.size() - 1]))
+			elif r_item.has("max_count"):
+				t_max = maxi(1, int(r_item["max_count"]))
+			elif r_item.has("min_count"):
+				t_max = maxi(1, int(r_item["min_count"]))
+			else:
+				assert(false, "FATAL: [PremisesWorkplaceBuilder] Roster item with tied_accomodation '%s' missing target_count or scaling count." % t_key)
 			requested_counts[t_key] = int(requested_counts.get(t_key, 0)) + t_max
 
 	if class_def.has("client_profile") and class_def["client_profile"] is Dictionary:
 		var c_prof: Dictionary = class_def["client_profile"]
 		var ct_key: String = str(c_prof.get("tied_accomodation", "")).strip_edges()
 		if not ct_key.is_empty():
-			var c_cap: int = int(class_def.get("default_capacity", 60))
-			requested_counts[ct_key] = maxi(int(requested_counts.get(ct_key, 0)), maxi(1, int(round(float(c_cap) / 2.0))))
+			assert(class_def.has("default_capacity"),
+				"FATAL: [PremisesWorkplaceBuilder] Class with client_profile tied accommodation missing 'default_capacity'.")
+			var c_cap: int = int(class_def["default_capacity"])
+			requested_counts[ct_key] = maxi(int(requested_counts.get(ct_key, 0)), maxi(1, int(round(float(c_cap) / occupants_per_unit))))
 
 	var owner_sql: String = "'%s'" % owner_org_id if not owner_org_id.is_empty() else "NULL"
 
@@ -1358,8 +1659,8 @@ static func _generate_tied_units_from_building_class(
 
 		var int_res_type_id: int = DB_MANAGER.get_label_id("RESIDENCE_TYPE", t_code)
 		var int_tenure_type: String = str(t_spec["tenure_type"])
-		var max_cap_units: int = maxi(1, int(round(float(t_spec["default_capacity"]) / 2.0)))
-		var units_to_generate: int = clampi(int(requested_counts[t_code]), 1, mini(max_cap_units, 60))
+		var max_cap_units: int = maxi(1, int(round(float(t_spec["default_capacity"]) / occupants_per_unit)))
+		var units_to_generate: int = clampi(int(requested_counts[t_code]), 1, mini(max_cap_units, max_units_per_estab))
 
 		if not available_tied_housing.has(t_code):
 			available_tied_housing[t_code] = []
@@ -1421,14 +1722,19 @@ static func resolve_standardized_compensation(
 	assert(not bracket_key.is_empty() and wage_brackets.has(bracket_key), "FATAL: [PremisesWorkplaceBuilder] Role missing valid 'wage_bracket' key '%s'." % bracket_key)
 	var bracket_def: Dictionary = wage_brackets[bracket_key]
 
-	var schedule_window: String = str(sched_def.get("schedule_window", "DAYTIME"))
-	var weekly_hours: float = float(sched_def.get("weekly_hours", 37.5))
-	var pay_cadence: String = str(sched_def.get("pay_cadence", "WEEKLY"))
-	var pay_basis: String = str(bracket_def.get("pay_basis", "HOURLY"))
+	assert(sched_def.has("schedule_window") and sched_def.has("weekly_hours") and sched_def.has("pay_cadence"),
+		"FATAL: [PremisesWorkplaceBuilder] Schedule '%s' missing schedule_window, weekly_hours, or pay_cadence." % sched_key)
+	assert(bracket_def.has("pay_basis") and bracket_def.has("min_rate") and bracket_def.has("midpoint_rate") and bracket_def.has("max_rate"),
+		"FATAL: [PremisesWorkplaceBuilder] Wage bracket '%s' missing required rate/basis keys." % bracket_key)
 
-	var min_rate: float = float(bracket_def.get("min_rate", 0.0))
-	var mid_rate: float = float(bracket_def.get("midpoint_rate", 0.0))
-	var max_rate: float = float(bracket_def.get("max_rate", 0.0))
+	var schedule_window: String = str(sched_def["schedule_window"])
+	var weekly_hours: float = float(sched_def["weekly_hours"])
+	var pay_cadence: String = str(sched_def["pay_cadence"])
+	var pay_basis: String = str(bracket_def["pay_basis"])
+
+	var min_rate: float = float(bracket_def["min_rate"])
+	var mid_rate: float = float(bracket_def["midpoint_rate"])
+	var max_rate: float = float(bracket_def["max_rate"])
 
 	if pay_basis == "FLAT_STIPEND":
 		return {
@@ -1439,19 +1745,21 @@ static func resolve_standardized_compensation(
 			"hourly_rate": 0.0
 		}
 
-	# Employer OCEAN bias modulates rate around bracket midpoint
 	var base_rate: float = mid_rate
 	if employer_wage_bias >= 0.0:
 		base_rate = mid_rate + (employer_wage_bias * (max_rate - mid_rate))
 	else:
 		base_rate = mid_rate + (employer_wage_bias * (mid_rate - min_rate))
 
-	# Unsocial hours & rotating shift uplift applies to HOURLY roles
 	var uplift_pct: float = 0.0
 	if pay_basis == "HOURLY":
 		if schedule_window == "SHIFTS_ROTATING":
-			var rot_key: String = str(sched_def.get("rotation_pattern", "THREE_SHIFT_STANDARD"))
-			var rot_def: Dictionary = shift_rotations.get(rot_key, {})
+			assert(sched_def.has("rotation_pattern"),
+				"FATAL: [PremisesWorkplaceBuilder] Rotating schedule '%s' missing 'rotation_pattern'." % sched_key)
+			var rot_key: String = str(sched_def["rotation_pattern"])
+			assert(shift_rotations.has(rot_key) and shift_rotations[rot_key] is Dictionary,
+				"FATAL: [PremisesWorkplaceBuilder] Shift rotation pattern '%s' missing in job_definitions." % rot_key)
+			var rot_def: Dictionary = shift_rotations[rot_key]
 			var splits: Dictionary = rot_def.get("shift_splits", {})
 			for s_win in splits.keys():
 				uplift_pct += float(splits[s_win]) * float(shift_uplifts.get(s_win, 0.0))
@@ -1467,14 +1775,110 @@ static func resolve_standardized_compensation(
 		"hourly_rate": final_rate
 	}
 
+## Resolves and validates role metadata with explicit fail-loud assertions
+static func _resolve_roster_role_spec(item: Dictionary, host_def: Dictionary, master_job: Dictionary, estab_id: int, job_code: String) -> Dictionary:
+	var contract_type_code: String = ""
+	if item.has("contract_type"):
+		contract_type_code = str(item["contract_type"])
+	elif host_def.has("contract_type"):
+		contract_type_code = str(host_def["contract_type"])
+	elif master_job.has("contract_type"):
+		contract_type_code = str(master_job["contract_type"])
+	else:
+		assert(false, "FATAL: Job role '%s' (establishment %d) is missing mandatory 'contract_type'." % [job_code, estab_id])
+
+	var contract_class: String = str(item.get("contract_class", master_job.get("contract_class", "")))
+	assert(not contract_class.is_empty(), "FATAL: Role '%s' missing mandatory 'contract_class'." % job_code)
+
+	var edu_req: String = str(item.get("education_required", master_job.get("education_required", "")))
+	assert(not edu_req.is_empty(), "FATAL: Role '%s' missing mandatory 'education_required'." % job_code)
+
+	assert(master_job.has("social_tier") and master_job.has("intel_clearance"),
+		"FATAL: Role '%s' missing social_tier or intel_clearance." % job_code)
+
+	return {
+		"contract_type_id": DB_MANAGER.get_label_id("CONTRACT_TYPE", contract_type_code),
+		"contract_class": contract_class,
+		"contract_class_id": DB_MANAGER.get_label_id("CONTRACT_CLASS", contract_class),
+		"edu_req": edu_req,
+		"min_education_level_id": DB_MANAGER.get_label_id("EDUCATION_LEVEL", edu_req),
+		"social_tier": str(master_job["social_tier"]),
+		"intel_clearance": float(master_job["intel_clearance"])
+	}
+
+## Appends a single job slot record to slots_array and SQL insert batch
+static func _append_job_slot(
+	slots_array: Array[Dictionary],
+	sql_inserts: Array[String],
+	slot_id: int,
+	estab_id: int,
+	dist_id: String,
+	employer_org_id: String,
+	sector_category_id: int,
+	job_code: String,
+	role_spec: Dictionary,
+	sched_id: int,
+	pay_cadence: String,
+	pay_basis: String,
+	rate: float,
+	hours: float,
+	is_field: bool,
+	tied_res: String,
+	sim_start_day: int,
+	reason_id: int
+) -> void:
+	var role_id: int = DB_MANAGER.get_label_id("ROLE_TITLE", job_code)
+	slots_array.append({
+		"slot_id": slot_id,
+		"estab_id": estab_id,
+		"district_id": dist_id,
+		"employer_org_id": employer_org_id,
+		"sector_category_id": sector_category_id,
+		"role_title": job_code,
+		"role_title_id": role_id,
+		"contract_class": role_spec["contract_class"],
+		"contract_class_id": role_spec["contract_class_id"],
+		"contract_type_id": role_spec["contract_type_id"],
+		"edu_req": role_spec["edu_req"],
+		"min_education_level_id": role_spec["min_education_level_id"],
+		"schedule_window_id": sched_id,
+		"pay_cadence": pay_cadence,
+		"pay_basis": pay_basis,
+		"social_tier": role_spec["social_tier"],
+		"intel_clearance": role_spec["intel_clearance"],
+		"rate": rate,
+		"hours": hours,
+		"is_field_worker": is_field,
+		"tied_accomodation": tied_res
+	})
+	sql_inserts.append("""
+		INSERT INTO workplace_job_slots (
+			slot_id, establishment_id, sector_category_id, role_title_id,
+			contract_class_id, contract_type_id, min_education_level_id, schedule_window_id,
+			weekly_hours, hourly_rate, is_field_worker,
+			is_filled, active_resident_id, valid_from, valid_to, change_reason_id
+		) VALUES (
+			%d, %d, %d, %d,
+			%d, %d, %d, %d,
+			%.1f, %.2f, %d,
+			0, NULL, %d, NULL, %d
+		);
+	""" % [
+		slot_id, estab_id, sector_category_id, role_id,
+		role_spec["contract_class_id"], role_spec["contract_type_id"],
+		role_spec["min_education_level_id"], sched_id,
+		hours, rate, 1 if is_field else 0,
+		sim_start_day, reason_id
+	])
+
 static func expand_staffing_slots(
 	slots_array: Array[Dictionary],
 	sql_inserts: Array[String],
 	starting_slot_id: int,
-	estab_id: int, 
-	dist_id: String, 
-	sector_category_code: String, 
-	host_def: Dictionary, 
+	estab_id: int,
+	dist_id: String,
+	sector_category_code: String,
+	host_def: Dictionary,
 	job_definitions: Dictionary,
 	employer_wage_bias: float,
 	sim_start_day: int,
@@ -1482,46 +1886,30 @@ static func expand_staffing_slots(
 	rng: RandomNumberGenerator,
 	primary_org_id: String = "",
 	hosted_sub_orgs: Array = [],
-	roster_scale: float = 1.0
+	roster_scale: float = 1.0,
+	build_state: Dictionary = {}
 ) -> int:
 	var slot_id_counter: int = starting_slot_id
 	var estab_multiplier: float = float(host_def.get("wage_multiplier", 1.0))
 	var estab_bonus: float = float(host_def.get("wage_bonus", 0.0))
 
-	# Sector Category lookup - fail loud if missing or invalid
 	assert(not sector_category_code.is_empty(), "FATAL: Empty sector_category provided for establishment ID %d!" % estab_id)
 	var sector_category_id: int = DB_MANAGER.get_label_id("SECTOR_CATEGORY", sector_category_code)
 
-	# Extract canonical master roles dictionary
-	var master_roles: Dictionary = job_definitions.get("roles", job_definitions)
+	assert(job_definitions.has("roles") and job_definitions["roles"] is Dictionary,
+		"FATAL: [PremisesWorkplaceBuilder] job_definitions missing canonical 'roles' dictionary.")
+	var master_roles: Dictionary = job_definitions["roles"]
 
 	if host_def.has("staffing_roster"):
+		assert(host_def["staffing_roster"] is Array,
+			"FATAL: [PremisesWorkplaceBuilder] staffing_roster must be an Array for establishment %d." % estab_id)
 		for item in host_def["staffing_roster"]:
+			assert(item is Dictionary, "FATAL: [PremisesWorkplaceBuilder] staffing_roster entry must be a Dictionary.")
 			var job_code: String = str(item.get("job_id", item.get("role_title", "")))
 			assert(not job_code.is_empty(), "FATAL: Staffing roster entry missing 'job_id' or 'role_title' in establishment %d!" % estab_id)
 			assert(master_roles.has(job_code), "FATAL: Undefined job role '%s' referenced in staffing roster for establishment %d!" % [job_code, estab_id])
 			var master_job: Dictionary = master_roles[job_code]
-
-			# Resolve contract_type: Roster item override > Building Class override > Job definition baseline
-			var contract_type_code: String = ""
-			if item.has("contract_type"):
-				contract_type_code = str(item["contract_type"])
-			elif host_def.has("contract_type"):
-				contract_type_code = str(host_def["contract_type"])
-			elif master_job.has("contract_type"):
-				contract_type_code = str(master_job["contract_type"])
-			else:
-				assert(false, "FATAL: Job role '%s' (establishment %d) is missing mandatory 'contract_type' in roster item, building_classes, or job_definitions!" % [job_code, estab_id])
-
-			var contract_type_id: int = DB_MANAGER.get_label_id("CONTRACT_TYPE", contract_type_code)
-
-			var contract_class: String = str(item.get("contract_class", master_job.get("contract_class", "")))
-			assert(not contract_class.is_empty(), "FATAL: Role '%s' missing mandatory 'contract_class'!" % job_code)
-			var class_id: int = DB_MANAGER.get_label_id("CONTRACT_CLASS", contract_class)
-
-			var edu_req: String = str(item.get("education_required", master_job.get("education_required", "")))
-			assert(not edu_req.is_empty(), "FATAL: Role '%s' missing mandatory 'education_required'!" % job_code)
-			var edu_id: int = DB_MANAGER.get_label_id("EDUCATION_LEVEL", edu_req)
+			var role_spec: Dictionary = _resolve_roster_role_spec(item, host_def, master_job, estab_id, job_code)
 
 			var role_multiplier: float = float(item.get("wage_multiplier", estab_multiplier))
 			var role_bonus: float = float(item.get("wage_bonus", estab_bonus))
@@ -1531,19 +1919,24 @@ static func expand_staffing_slots(
 			var sched_id: int = DB_MANAGER.get_label_id("SCHEDULE_WINDOW", schedule_code)
 			var hours: float = float(item.get("weekly_hours", comp["weekly_hours"]))
 			var resolved_rate: float = float(item["hourly_rate"]) if item.has("hourly_rate") else float(comp["hourly_rate"])
-
 			var is_field: bool = bool(item.get("is_field_worker", master_job.get("is_field_worker", false)))
 			var tied_res: String = str(item.get("tied_accomodation", ""))
-			var social_tier: String = str(master_job.get("social_tier", "STAFF"))
-			var intel_clearance: float = float(master_job.get("intel_clearance", 0.3))
 
-			var count_range: Array = item.get("target_count", [1, 1])
-			var raw_min: int = maxi(0, int(count_range[0]))
-			var raw_max: int = maxi(raw_min, int(count_range[count_range.size() - 1]))
-			var min_functional_slots: int = int(round(float(raw_min) * clampf(roster_scale, 0.0, 1.0)))
-			var max_functional_slots: int = maxi(min_functional_slots, int(round(float(raw_max) * roster_scale)))
-			var count: int = rng.randi_range(min_functional_slots, max_functional_slots)
-			var role_id: int = DB_MANAGER.get_label_id("ROLE_TITLE", job_code)
+			var has_scaling: bool = item.has("min_count") or item.has("pop_threshold") or item.has("residents_per_slot") or item.has("max_count") or item.has("scaling_condition")
+			var count: int = 0
+			if has_scaling:
+				assert(not build_state.is_empty(),
+					"FATAL: [PremisesWorkplaceBuilder] Population-scaled role '%s' requires build_state context." % job_code)
+				count = _evaluate_role_slot_count(item, build_state, dist_id, rng, roster_scale)
+			else:
+				assert(item.has("target_count") and item["target_count"] is Array and (item["target_count"] as Array).size() >= 1,
+					"FATAL: [PremisesWorkplaceBuilder] Role '%s' missing valid 'target_count'." % job_code)
+				var count_range: Array = item["target_count"]
+				var raw_min: int = maxi(0, int(count_range[0]))
+				var raw_max: int = maxi(raw_min, int(count_range[count_range.size() - 1]))
+				var min_functional_slots: int = int(round(float(raw_min) * clampf(roster_scale, 0.0, 1.0)))
+				var max_functional_slots: int = maxi(min_functional_slots, int(round(float(raw_max) * roster_scale)))
+				count = rng.randi_range(min_functional_slots, max_functional_slots)
 
 			for slot_idx in range(count):
 				var s_id: int = slot_id_counter
@@ -1551,151 +1944,178 @@ static func expand_staffing_slots(
 				var slot_org_id: String = primary_org_id
 				if not hosted_sub_orgs.is_empty():
 					slot_org_id = str(hosted_sub_orgs[slot_idx % hosted_sub_orgs.size()])
-
-				slots_array.append({
-					"slot_id": s_id,
-					"estab_id": estab_id,
-					"district_id": dist_id,
-					"employer_org_id": slot_org_id,
-					"sector_category_id": sector_category_id,
-					"role_title": job_code,
-					"role_title_id": role_id,
-					"contract_class": contract_class,
-					"contract_class_id": class_id,
-					"contract_type_id": contract_type_id,
-					"edu_req": edu_req,
-					"min_education_level_id": edu_id,
-					"schedule_window_id": sched_id,
-					"pay_cadence": comp["pay_cadence"],
-					"pay_basis": comp["pay_basis"],
-					"social_tier": social_tier,
-					"intel_clearance": intel_clearance,
-					"rate": resolved_rate,
-					"hours": hours,
-					"is_field_worker": is_field,
-					"tied_accomodation": tied_res
-				})
-
-				sql_inserts.append("""
-					INSERT INTO workplace_job_slots (
-						slot_id, establishment_id, sector_category_id, role_title_id,
-						contract_class_id, contract_type_id, min_education_level_id, schedule_window_id,
-						weekly_hours, hourly_rate, is_field_worker,
-						is_filled, active_resident_id, valid_from, valid_to, change_reason_id
-					) VALUES (
-						%d, %d, %d, %d,
-						%d, %d, %d, %d,
-						%.1f, %.2f, %d,
-						0, NULL, %d, NULL, %d
-					);
-				""" % [
-					s_id, estab_id, sector_category_id, role_id,
-					class_id, contract_type_id, edu_id, sched_id,
-					hours, resolved_rate, 1 if is_field else 0,
-					sim_start_day, reason_id
-				])
+				_append_job_slot(
+					slots_array, sql_inserts, s_id, estab_id, dist_id, slot_org_id,
+					sector_category_id, job_code, role_spec, sched_id,
+					comp["pay_cadence"], comp["pay_basis"], resolved_rate, hours,
+					is_field, tied_res, sim_start_day, reason_id
+				)
 
 	else:
-		var emp_range: Array = host_def.get("employee_range", host_def.get("default_employees", [1, 3]))
+		assert(host_def.has("employee_range") or host_def.has("default_employees"),
+			"FATAL: [PremisesWorkplaceBuilder] Host '%s' lacks staffing_roster, employee_range, and default_employees." % str(host_def.get("display_name", estab_id)))
+		var emp_range: Array = host_def.get("employee_range", host_def.get("default_employees"))
+		assert(emp_range.size() >= 2, "FATAL: [PremisesWorkplaceBuilder] Invalid employee_range on establishment %d." % estab_id)
 		var count: int = rng.randi_range(int(emp_range[0]), int(emp_range[1]))
-		var fallback_job: String = "MANUAL_WORKS" if sector_category_code == "INDUSTRIAL" else "COMMERCIAL_SERVICE"
-		assert(master_roles.has(fallback_job), "FATAL: Standard fallback role '%s' missing in job_definitions!" % fallback_job)
+		assert(host_def.has("fallback_role"),
+			"FATAL: [PremisesWorkplaceBuilder] Host '%s' without staffing_roster missing explicit 'fallback_role'." % str(host_def.get("display_name", estab_id)))
+		var fallback_job: String = str(host_def["fallback_role"])
+		assert(master_roles.has(fallback_job), "FATAL: Fallback role '%s' missing in job_definitions!" % fallback_job)
 		var master: Dictionary = master_roles[fallback_job]
-
-		# Resolve contract_type: Building Class override > Fallback role baseline
-		var contract_type_code: String = ""
-		if host_def.has("contract_type"):
-			contract_type_code = str(host_def["contract_type"])
-		elif master.has("contract_type"):
-			contract_type_code = str(master["contract_type"])
-		else:
-			assert(false, "FATAL: Fallback role '%s' missing mandatory 'contract_type' in building_classes or job_definitions!" % fallback_job)
-
-		var contract_type_id: int = DB_MANAGER.get_label_id("CONTRACT_TYPE", contract_type_code)
-		var contract_class: String = str(master.get("contract_class", "FORMAL_LEGAL"))
-		var formal_class_id: int = DB_MANAGER.get_label_id("CONTRACT_CLASS", contract_class)
-		var default_edu: String = str(master.get("education_required", "EDUCATION_LEVEL_1"))
-		var fallback_edu_id: int = DB_MANAGER.get_label_id("EDUCATION_LEVEL", default_edu)
-		var fallback_role_id: int = DB_MANAGER.get_label_id("ROLE_TITLE", fallback_job)
+		var role_spec: Dictionary = _resolve_roster_role_spec({}, host_def, master, estab_id, fallback_job)
 
 		var comp: Dictionary = resolve_standardized_compensation(master, job_definitions, employer_wage_bias, estab_multiplier, estab_bonus)
 		var fallback_sched_id: int = DB_MANAGER.get_label_id("SCHEDULE_WINDOW", str(comp["schedule_window"]))
 		var default_hours: float = float(comp["weekly_hours"])
 		var rate: float = float(comp["hourly_rate"])
-		var social_tier: String = str(master.get("social_tier", "STAFF"))
-		var intel_clearance: float = float(master.get("intel_clearance", 0.3))
 
 		for _i in range(count):
 			var s_id: int = slot_id_counter
 			slot_id_counter += 1
-
-			slots_array.append({
-				"slot_id": s_id,
-				"estab_id": estab_id,
-				"district_id": dist_id,
-				"employer_org_id": primary_org_id,
-				"sector_category_id": sector_category_id,
-				"role_title": fallback_job,
-				"role_title_id": fallback_role_id,
-				"contract_class": contract_class,
-				"contract_class_id": formal_class_id,
-				"contract_type_id": contract_type_id,
-				"edu_req": default_edu,
-				"min_education_level_id": fallback_edu_id,
-				"schedule_window_id": fallback_sched_id,
-				"pay_cadence": comp["pay_cadence"],
-				"pay_basis": comp["pay_basis"],
-				"social_tier": social_tier,
-				"intel_clearance": intel_clearance,
-				"rate": rate,
-				"hours": default_hours,
-				"is_field_worker": false,
-				"tied_accomodation": ""
-			})
-
-			sql_inserts.append("""
-				INSERT INTO workplace_job_slots (
-					slot_id, establishment_id, sector_category_id, role_title_id,
-					contract_class_id, contract_type_id, min_education_level_id, schedule_window_id,
-					weekly_hours, hourly_rate, is_field_worker,
-					is_filled, active_resident_id, valid_from, valid_to, change_reason_id
-				) VALUES (
-					%d, %d, %d, %d,
-					%d, %d, %d, %d,
-					%.1f, %.2f, 0,
-					0, NULL, %d, NULL, %d
-				);
-			""" % [
-				s_id, estab_id, sector_category_id, fallback_role_id,
-				formal_class_id, contract_type_id, fallback_edu_id, fallback_sched_id,
-				default_hours, rate,
-				sim_start_day, reason_id
-			])
+			_append_job_slot(
+				slots_array, sql_inserts, s_id, estab_id, dist_id, primary_org_id,
+				sector_category_id, fallback_job, role_spec, fallback_sched_id,
+				comp["pay_cadence"], comp["pay_basis"], rate, default_hours,
+				false, "", sim_start_day, reason_id
+			)
 
 	return slot_id_counter
 
-static func pick_tenancy(rng: RandomNumberGenerator, primary_classes: Dictionary, secondary_classes: Dictionary, district_type: String) -> Dictionary:
-	var pool: Array[Dictionary] = []
-	for code in primary_classes.keys():
-		var item: Dictionary = primary_classes[code]
-		var spawns: Array = item.get("spawns_in_archetypes", [])
-		if spawns.has(district_type) or spawns.is_empty():
-			pool.append({"code": code, "display_name": item.get("display_name", code), "weight": item.get("weight", 10), "data": item})
+static func _resolve_class_footprint_sqm(class_def: Dictionary, building_classes: Dictionary) -> float:
+	assert(class_def.has("footprint_sqm") or building_classes.has("default_footprint_sqm"),
+		"FATAL: [PremisesWorkplaceBuilder] Missing 'footprint_sqm' on class and 'default_footprint_sqm' on building_classes.")
+	var fp: float = float(class_def.get("footprint_sqm", building_classes.get("default_footprint_sqm", 0.0)))
+	assert(fp > 0.0, "FATAL: [PremisesWorkplaceBuilder] footprint_sqm must be > 0.")
+	return fp
 
-	for code in secondary_classes.keys():
-		var item: Dictionary = secondary_classes[code]
-		var spawns: Array = item.get("spawns_in_archetypes", [])
-		if spawns.has(district_type) or spawns.is_empty():
-			pool.append({"code": code, "display_name": item.get("display_name", code), "weight": item.get("weight", 5), "data": item})
+static func _check_catchment_viability(
+	state: Dictionary,
+	class_def: Dictionary,
+	cat_code: String,
+	center_vec: Vector2
+) -> Dictionary:
+	var has_pop_req: bool = class_def.has("required_customer_threshold") or class_def.has("customer_travel_distance_m")
+	if not has_pop_req:
+		return {"viable": true, "req_threshold": 0.0, "travel_dist": 0.0, "shared_ratio": 1.0}
+	assert(class_def.has("customer_travel_distance_m") and class_def.has("required_customer_threshold") and class_def.has("shared_population_ratio"),
+		"FATAL: [PremisesWorkplaceBuilder] Class '%s' with catchment pop rules requires customer_travel_distance_m, required_customer_threshold, and shared_population_ratio." % cat_code)
+	var travel_dist: float = float(class_def["customer_travel_distance_m"])
+	var req_threshold: float = float(class_def["required_customer_threshold"])
+	var shared_ratio: float = float(class_def["shared_population_ratio"])
+	assert(shared_ratio >= 0.0 and shared_ratio <= 1.0,
+		"FATAL: [PremisesWorkplaceBuilder] Class '%s' shared_population_ratio must be in [0.0, 1.0]." % cat_code)
+	var existing_list: Array = state["commercial_instances_by_type"].get(cat_code, [])
+	var viable: bool = SPATIAL_RESOLVER.is_catchment_viable(
+		center_vec, existing_list, state["districts"], state["block_estimates"],
+		travel_dist, req_threshold, shared_ratio, cat_code
+	)
+	return {"viable": viable, "req_threshold": req_threshold, "travel_dist": travel_dist, "shared_ratio": shared_ratio}
+
+static func _pick_eligible_tenancy(
+	state: Dictionary,
+	primary_classes: Dictionary,
+	secondary_classes: Dictionary,
+	district_type: String,
+	dist_id: String,
+	building_idx: int,
+	center_vec: Vector2,
+	remaining_sqm: float,
+	enforce_sqm: bool
+) -> Dictionary:
+	var rng: RandomNumberGenerator = state["rng"]
+	var building_classes_ref: Dictionary = state["building_classes"]
+	var pool: Array[Dictionary] = []
+
+	for src_idx in range(2):
+		var src_dict: Dictionary = primary_classes if src_idx == 0 else secondary_classes
+		var is_primary: bool = (src_idx == 0)
+		for code in src_dict.keys():
+			if str(code).begins_with("_"):
+				continue
+			var item: Dictionary = src_dict[code]
+			if not is_primary and not item.has("weight"):
+				continue
+			var spawns: Array = item.get("spawns_in_archetypes", [])
+			if not (spawns.has(district_type) or spawns.is_empty()):
+				continue
+			if is_primary:
+				assert(item.has("weight"), "FATAL: [PremisesWorkplaceBuilder] Class '%s' missing 'weight'." % str(code))
+			var w: int = int(item["weight"])
+			assert(w > 0, "FATAL: [PremisesWorkplaceBuilder] Class '%s' weight must be > 0." % str(code))
+
+			var cat_code: String = str(code)
+			if not _check_explicit_placement_caps(state, item, cat_code, dist_id, building_idx):
+				continue
+			if enforce_sqm and _resolve_class_footprint_sqm(item, building_classes_ref) > remaining_sqm:
+				continue
+			var catch_res: Dictionary = _check_catchment_viability(state, item, cat_code, center_vec)
+			if not bool(catch_res["viable"]):
+				continue
+
+			pool.append({
+				"code": cat_code,
+				"weight": w,
+				"data": item,
+				"req_threshold": float(catch_res["req_threshold"]),
+				"travel_dist": float(catch_res["travel_dist"]),
+				"shared_ratio": float(catch_res["shared_ratio"])
+			})
 
 	if pool.is_empty():
-		return {"code": "COMMERCIAL", "display_name": "Local Retail Unit", "sector": "COMMERCIAL", "default_capacity": 10, "required_customer_threshold": 50, "customer_travel_distance_m": 500.0}
+		return {}
 
 	var total_w := 0
 	for entry in pool:
 		total_w += int(entry["weight"])
+	var r: int = rng.randi() % total_w
+	var acc := 0
+	var chosen: Dictionary = pool[0]
+	for entry in pool:
+		acc += int(entry["weight"])
+		if r < acc:
+			chosen = entry
+			break
 
-	var r: int = rng.randi() % max(1, total_w)
+	var res: Dictionary = chosen["data"].duplicate()
+	res["code"] = chosen["code"]
+	res["_req_threshold"] = chosen["req_threshold"]
+	res["_travel_dist"] = chosen["travel_dist"]
+	res["_shared_ratio"] = chosen["shared_ratio"]
+	return res
+
+static func pick_tenancy(rng: RandomNumberGenerator, primary_classes: Dictionary, secondary_classes: Dictionary, district_type: String) -> Dictionary:
+	var pool: Array[Dictionary] = []
+	for code in primary_classes.keys():
+		if str(code).begins_with("_"):
+			continue
+		var item: Dictionary = primary_classes[code]
+		var spawns: Array = item.get("spawns_in_archetypes", [])
+		if spawns.has(district_type) or spawns.is_empty():
+			assert(item.has("weight"), "FATAL: [PremisesWorkplaceBuilder] Class '%s' missing 'weight'." % str(code))
+			var w: int = int(item["weight"])
+			assert(w > 0, "FATAL: [PremisesWorkplaceBuilder] Class '%s' weight must be > 0." % str(code))
+			pool.append({"code": code, "display_name": item.get("display_name", code), "weight": w, "data": item})
+
+	for code in secondary_classes.keys():
+		if str(code).begins_with("_"):
+			continue
+		var item: Dictionary = secondary_classes[code]
+		if not item.has("weight"):
+			continue
+		var spawns: Array = item.get("spawns_in_archetypes", [])
+		if spawns.has(district_type) or spawns.is_empty():
+			var w: int = int(item["weight"])
+			assert(w > 0, "FATAL: [PremisesWorkplaceBuilder] Secondary class '%s' weight must be > 0." % str(code))
+			pool.append({"code": code, "display_name": item.get("display_name", code), "weight": w, "data": item})
+
+	assert(not pool.is_empty(), "FATAL: [PremisesWorkplaceBuilder] No eligible tenancy classes found for district_type '%s'." % district_type)
+
+	var total_w := 0
+	for entry in pool:
+		total_w += int(entry["weight"])
+	assert(total_w > 0, "FATAL: [PremisesWorkplaceBuilder] Total tenancy weight for '%s' must be > 0." % district_type)
+
+	var r: int = rng.randi() % total_w
 	var acc := 0
 	for entry in pool:
 		acc += int(entry["weight"])
@@ -1704,7 +2124,9 @@ static func pick_tenancy(rng: RandomNumberGenerator, primary_classes: Dictionary
 			res["code"] = entry["code"]
 			return res
 
-	return pool[0]["data"]
+	var fallback_res: Dictionary = pool[0]["data"].duplicate()
+	fallback_res["code"] = pool[0]["code"]
+	return fallback_res
 
 static func _register_est_cat(by_cat: Dictionary, cat_name: String, est_id: int, dist_id: String, capacity: int = 100) -> void:
 	if not by_cat.has(cat_name):
@@ -1712,33 +2134,45 @@ static func _register_est_cat(by_cat: Dictionary, cat_name: String, est_id: int,
 	by_cat[cat_name].append({"id": est_id, "district_id": dist_id, "capacity": capacity})
 
 static func roll_household_culture(cultural: Dictionary, rng: RandomNumberGenerator, district_type: String) -> Dictionary:
+	assert(cultural.has("district_ethnic_weights") and cultural["district_ethnic_weights"] is Dictionary,
+		"FATAL: [PremisesWorkplaceBuilder] cultural missing 'district_ethnic_weights'.")
+	assert(cultural.has("defaults") and cultural["defaults"] is Dictionary,
+		"FATAL: [PremisesWorkplaceBuilder] cultural missing 'defaults'.")
 	var weights_key := "high_density" if district_type.begins_with("high_density") else ("commercial" if district_type == "commercial" else "suburban_low_density")
-	var dist_weights: Dictionary = cultural["district_ethnic_weights"][weights_key]
+	var dew: Dictionary = cultural["district_ethnic_weights"]
+	assert(dew.has(weights_key), "FATAL: [PremisesWorkplaceBuilder] district_ethnic_weights missing key '%s'." % weights_key)
+	var dist_weights: Dictionary = dew[weights_key]
 	var defaults: Dictionary = cultural["defaults"]
+	assert(defaults.has("fallback_ethnicity") and defaults.has("secular_or_unaffiliated_religion_key"),
+		"FATAL: [PremisesWorkplaceBuilder] cultural.defaults missing required keys.")
 
-	var chosen_eth: String = defaults["fallback_ethnicity"]
+	var chosen_eth: String = str(defaults["fallback_ethnicity"])
 	var roll := rng.randf()
 	var cumulative := 0.0
 	for eth in dist_weights.keys():
 		cumulative += float(dist_weights[eth])
 		if roll <= cumulative:
-			chosen_eth = eth
+			chosen_eth = str(eth)
 			break
 
+	assert(cultural.has("ethnicities") and (cultural["ethnicities"] as Dictionary).has(chosen_eth),
+		"FATAL: [PremisesWorkplaceBuilder] Ethnicity '%s' missing in cultural.ethnicities." % chosen_eth)
 	var eth_profile: Dictionary = cultural["ethnicities"][chosen_eth]
 	var rel_weights: Dictionary = eth_profile["religion_distribution"]
-	var chosen_rel: String = defaults["secular_or_unaffiliated_religion_key"]
+	var chosen_rel: String = str(defaults["secular_or_unaffiliated_religion_key"])
 
 	roll = rng.randf()
 	cumulative = 0.0
 	for rel in rel_weights.keys():
 		cumulative += float(rel_weights[rel])
 		if roll <= cumulative:
-			chosen_rel = rel
+			chosen_rel = str(rel)
 			break
 
+	assert(eth_profile.has("surnames_pool"),
+		"FATAL: [PremisesWorkplaceBuilder] Ethnicity '%s' missing 'surnames_pool'." % chosen_eth)
 	return {
 		"ethnicity": chosen_eth,
 		"religion": chosen_rel,
-		"surnames_pool": eth_profile.get("surnames_pool", "surnames")
+		"surnames_pool": eth_profile["surnames_pool"]
 	}
