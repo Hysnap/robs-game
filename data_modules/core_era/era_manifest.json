@@ -32,16 +32,16 @@
     }
   },
   "replace_modules": {
-    "civic_hierarchy": "res://data_modules/core_era/spatial/society/civic_hierarchy_na_1970_2000.json",
     "cultural_demographics": "res://data_modules/core_era/spatial/society/cultural_demographics_na_1970_2000.json",
-    "demographics": "res://data_modules/core_era/spatial/society/demographics_na_1970_2000.json",
     "fiscal_regimes": "res://data_modules/core_era/economy/fiscal_regimes_na.json",
-    "life_cycle_rules": "res://data_modules/core_era/spatial/society/life_cycle_rules_na_1970_2000.json",
     "spatial_lexicon": "res://data_modules/core_era/spatial/districts/names/en_us.json"
   },
   "modules": {
     "archetypes": "res://data_modules/core_era/spatial/districts/archetypes_na_1970_2000.json",
     "building_classes": "res://data_modules/core_era/spatial/society/building_classes_na_1970_2000.json",
-    "job_definitions": "res://data_modules/core_era/spatial/society/job_definitions_na_1970_2000.json"
+    "civic_hierarchy": "res://data_modules/core_era/spatial/society/civic_hierarchy_na_1970_2000.json",
+    "demographics": "res://data_modules/core_era/spatial/society/demographics_na_1970_2000.json",
+    "job_definitions": "res://data_modules/core_era/spatial/society/job_definitions_na_1970_2000.json",
+    "life_cycle_rules": "res://data_modules/core_era/spatial/society/life_cycle_rules_na_1970_2000.json"
   }
 }

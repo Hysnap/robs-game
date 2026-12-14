@@ -11,7 +11,7 @@
     "avg_disposable_income_range": [1.6, 2.5]
   },
   "demolition_cleared_site": {
-    "display_name": "Cleared Site & Open Parking"
+    "display_name": "Cleared Site & Waste Ground"
   },
   "railway_sidings_and_scrap": {
     "display_name": "Disused Sidings & Scrap Yard",
@@ -235,7 +235,7 @@
       "prefer_sectors": ["INDUSTRIAL"]
     },
     "unemployment_rate_range": [0.0, 0.0],
-    "avg_disposable_income_range": [70.0, 95.0],
+    "avg_disposable_income_range": [1.2, 2.0],
     "zone_health_index_range": [75.0, 85.0],
     "consumer_desperation_index": 0.2,
     "actual_police_heat": 15.0,
@@ -316,7 +316,7 @@
     },
     "population_range": [0, 5],
     "unemployment_rate_range": [0.0, 0.05],
-    "avg_disposable_income_range": [80.0, 110.0],
+    "avg_disposable_income_range": [1.5, 2.5],
     "zone_health_index_range": [70.0, 80.0],
     "consumer_desperation_index": 0.3,
     "actual_police_heat": 50.0,

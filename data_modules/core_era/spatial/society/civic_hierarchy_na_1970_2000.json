@@ -2,27 +2,15 @@
   "_meta": {
     "era": "1970-2000",
     "region": "North America",
-    "version": "1.0.0",
-    "description": "Generic North America 1970-2000 municipal clustering, public/banking holiday calendar, civic organizations, wing sub-establishments, disbursement schedules, and postal rules."
-  },
-  "hierarchy_scales": {
-    "blocks_per_borough": 90,
-    "neighbourhood_block_span": 16
+    "version": "2.0.0",
+    "description": "Generic North America 1970-2000 civic hierarchy delta overlay (deep-merged onto core/spatial/society/civic_hierarchy.json)."
   },
   "borough_clustering": {
-    "allocation_model": "uk_concentric_organic",
-    "target_population_per_ward": 25000.0,
-    "core_radius_ratio": 0.22,
-    "cardinal_sectors": 4,
-    "outer_ring_angle_offset_deg": 45.0,
     "central_core_borough": {
-      "borough_id": "BOROUGH_CORE",
       "display_name": "Downtown Municipal Core"
     }
   },
   "holiday_calendar": {
-    "non_working_days_of_week": [7],
-    "banking_non_working_days_of_week": [6, 7],
     "rules": [
       {
         "id": "NEW_YEARS_DAY",
@@ -87,11 +75,9 @@
         "observed": "NEXT_WEEKDAY",
         "valid_from_year": 1870
       }
-    ],
-    "one_off_dates": []
+    ]
   },
   "institutions": {
-    "default_civic_org_id": "ORG:CIVIC",
     "seeded_organizations": [
       {
         "org_id": "ORG:CIVIC",
@@ -397,28 +383,14 @@
   },
   "anchor_controls": {
     "default_spatial_radius_m": 1500.0,
-    "prefer_same_district": true,
     "dole_civic_categories": [
       "LOCAL_GOVERNMENT",
       "CIVIC",
       "TOWN_HALL",
       "COMMUNITY_CENTRE"
-    ],
-    "fallback_establishment_id": 1,
-    "school_categories": {
-      "CHILD": "PRIMARY_SCHOOL",
-      "STUDENT": "SECONDARY_SCHOOL",
-      "HIGHER_ED_STUDENT": "UNIVERSITY_OR_POLYTECHNIC"
-    },
-    "category_aliases": {
-      "CHURCH": ["PLACE_OF_WORSHIP", "CHURCH", "COMMUNITY_PARISH"],
-      "PUB": ["LOCAL_PUB", "PUB", "PUBLIC_HOUSE", "SOCIAL_CLUB", "HOSPITALITY"]
-    }
+    ]
   },
   "wealth_bracket_rules": {
-    "initial_wealth_bracket": 2,
-    "recalculation_mode": "RESIDENT_EARNINGS_AND_DEPENDENTS",
-    "dependent_weight": 0.25,
     "brackets": [
       {
         "bracket_id": 1,
@@ -438,58 +410,15 @@
       }
     ]
   },
-  "labor_allocation_controls": {
-    "labor_allocation_mode": "RESIDENT_TO_JOB",
-    "consolidate_existing_employers_first": false,
-    "leave_unfilled_slots_vacant": true
-  },
-  "org_leadership_rules": {
-    "management_clearance_threshold": 0.85,
-    "executive_clearance_threshold": 1.0,
-    "management_authority_mask": 1,
-    "executive_authority_mask": 3,
-    "backfill_min_compensation_rate": 4.5,
-    "backfill_authority_mask": 2
-  },
   "civic_schedules": {
-    "authority_org_id": "ORG:CIVIC",
     "unemployment_sign_on": {
-      "cohort_count": 5,
-      "cohort_weekdays": [1, 2, 3, 4, 5],
-      "recurrence_days": 14,
-      "giro_settlement_working_days": 3,
-      "sign_on_location_category": "JOBCENTRE",
       "giro_encash_location_category": "RETAIL_BANK"
     },
     "state_pension": {
-      "weekday": 1,
-      "recurrence_days": 7,
       "encash_location_category": "RETAIL_BANK"
-    },
-    "employer_default_paydays": {
-      "WEEKLY": { "weekday": 5, "recurrence_days": 7 },
-      "FORTNIGHTLY": { "weekday": 5, "recurrence_days": 14 },
-      "MONTHLY": { "rule": "LAST_WORKING_DAY", "recurrence_days": 28 }
     }
   },
   "postal_rules": {
-    "classes": {
-      "FIRST_CLASS": {
-        "label_token": "UI_POST_FIRST_CLASS",
-        "is_physical": true,
-        "stamps_commodity_id": "POSTAGE_STAMP_1ST"
-      },
-      "SECOND_CLASS": {
-        "label_token": "UI_POST_SECOND_CLASS",
-        "is_physical": true,
-        "stamps_commodity_id": "POSTAGE_STAMP_2ND"
-      },
-      "ELECTRONIC_NOTICE": {
-        "label_token": "UI_POST_ELECTRONIC_NOTICE",
-        "is_physical": false,
-        "stamps_commodity_id": ""
-      }
-    },
     "era_schedules": [
       {
         "valid_from_year": 1970,

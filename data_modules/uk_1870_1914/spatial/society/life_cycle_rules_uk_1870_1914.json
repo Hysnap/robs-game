@@ -1,153 +1,19 @@
 {
   "_meta": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "scope": "LIFE_CYCLE_RULES",
     "era": "1870-1914",
     "region": "United Kingdom",
-    "description": "Victorian and Edwardian UK (1870-1914) age-banded causes of death, monthly seasonality multipliers, maternal fertility, era-windowed infectious/chronic illnesses, and event leakage rules."
-  },
-  "event_tokens": {
-    "birth_title_token": "UI_EVENT_LIFE_BIRTH",
-    "death_title_token": "UI_EVENT_LIFE_DEATH",
-    "illness_case_title_token": "UI_EVENT_ILLNESS_CASE",
-    "outbreak_public_title_token": "UI_EVENT_ILLNESS_OUTBREAK"
+    "description": "Victorian and Edwardian UK (1870-1914) life_cycle_rules delta overlay (deep-merged onto core/spatial/society/life_cycle_rules.json)."
   },
   "proactive_event_leakage": {
     "base_permeability": 0.14,
-    "per_participant_increment": 0.04,
-    "max_permeability": 0.95,
     "rumour_base_effort": 2.2,
     "public_outbreak_case_threshold": 12
   },
-  "month_seasonality_multipliers": {
-    "RESPIRATORY_ACUTE": [
-      1.55, 1.48, 1.32, 1.04, 0.82, 0.68, 0.6, 0.6, 0.76, 0.96, 1.22, 1.45
-    ],
-    "CARDIOVASCULAR": [
-      1.26, 1.22, 1.12, 1.0, 0.92, 0.85, 0.82, 0.82, 0.9, 0.98, 1.1, 1.2
-    ],
-    "CEREBROVASCULAR_STROKE": [
-      1.24, 1.2, 1.1, 1.0, 0.92, 0.86, 0.84, 0.84, 0.92, 0.98, 1.08, 1.18
-    ],
-    "NEOPLASM_CANCER": [
-      1.02, 1.01, 1.01, 1.0, 0.99, 0.99, 0.98, 0.98, 0.99, 1.0, 1.01, 1.02
-    ],
-    "INFECTIOUS_DISEASE": [
-      1.18, 1.15, 1.1, 0.98, 0.9, 0.95, 1.15, 1.25, 1.12, 0.96, 1.05, 1.15
-    ],
-    "PERINATAL_INFANT": [
-      1.15, 1.12, 1.05, 0.98, 0.92, 0.95, 1.1, 1.18, 1.06, 0.96, 1.04, 1.12
-    ],
-    "ROAD_TRAFFIC_ACCIDENT": [
-      0.92, 0.9, 0.96, 1.0, 1.04, 1.08, 1.1, 1.1, 1.04, 1.0, 0.96, 0.94
-    ],
-    "WORKPLACE_ACCIDENT": [
-      0.96, 0.96, 1.0, 1.02, 1.04, 1.05, 1.04, 1.0, 1.04, 1.02, 0.98, 0.92
-    ],
-    "STREET_VIOLENCE": [
-      0.9, 0.9, 0.96, 1.0, 1.05, 1.1, 1.14, 1.14, 1.04, 0.98, 0.94, 0.96
-    ],
-    "CHRONIC_ILLNESS": [
-      1.16, 1.14, 1.08, 1.0, 0.94, 0.9, 0.88, 0.88, 0.92, 0.98, 1.06, 1.14
-    ],
-    "NATURAL_CAUSES": [
-      1.22, 1.18, 1.08, 1.0, 0.92, 0.86, 0.84, 0.84, 0.92, 0.98, 1.08, 1.18
-    ]
-  },
-  "mortality_age_bands": [
-    {
-      "band_id": "INFANT_CHILD",
-      "age_min": 0,
-      "age_max": 14,
-      "annual_mortality_rate": 0.022,
-      "cause_weights": {
-        "PERINATAL_INFANT": 0.36,
-        "INFECTIOUS_DISEASE": 0.32,
-        "RESPIRATORY_ACUTE": 0.24,
-        "ROAD_TRAFFIC_ACCIDENT": 0.05,
-        "NEOPLASM_CANCER": 0.03
-      }
-    },
-    {
-      "band_id": "YOUNG_ADULT",
-      "age_min": 15,
-      "age_max": 34,
-      "annual_mortality_rate": 0.0055,
-      "cause_weights": {
-        "INFECTIOUS_DISEASE": 0.42,
-        "RESPIRATORY_ACUTE": 0.22,
-        "WORKPLACE_ACCIDENT": 0.14,
-        "ROAD_TRAFFIC_ACCIDENT": 0.08,
-        "STREET_VIOLENCE": 0.06,
-        "CARDIOVASCULAR": 0.05,
-        "NEOPLASM_CANCER": 0.03
-      }
-    },
-    {
-      "band_id": "WORKING_AGE",
-      "age_min": 35,
-      "age_max": 64,
-      "annual_mortality_rate": 0.0145,
-      "cause_weights": {
-        "RESPIRATORY_ACUTE": 0.26,
-        "INFECTIOUS_DISEASE": 0.22,
-        "CARDIOVASCULAR": 0.2,
-        "NEOPLASM_CANCER": 0.12,
-        "CEREBROVASCULAR_STROKE": 0.08,
-        "WORKPLACE_ACCIDENT": 0.07,
-        "CHRONIC_ILLNESS": 0.05
-      }
-    },
-    {
-      "band_id": "OLDER_ADULT",
-      "age_min": 65,
-      "age_max": 74,
-      "annual_mortality_rate": 0.052,
-      "cause_weights": {
-        "RESPIRATORY_ACUTE": 0.28,
-        "CARDIOVASCULAR": 0.26,
-        "CEREBROVASCULAR_STROKE": 0.16,
-        "NEOPLASM_CANCER": 0.12,
-        "CHRONIC_ILLNESS": 0.1,
-        "NATURAL_CAUSES": 0.08
-      }
-    },
-    {
-      "band_id": "ELDERLY",
-      "age_min": 75,
-      "age_max": 84,
-      "annual_mortality_rate": 0.115,
-      "cause_weights": {
-        "RESPIRATORY_ACUTE": 0.3,
-        "CARDIOVASCULAR": 0.24,
-        "CEREBROVASCULAR_STROKE": 0.18,
-        "NATURAL_CAUSES": 0.16,
-        "CHRONIC_ILLNESS": 0.07,
-        "NEOPLASM_CANCER": 0.05
-      }
-    },
-    {
-      "band_id": "OLDEST_OLD",
-      "age_min": 85,
-      "age_max": 120,
-      "annual_mortality_rate": 0.24,
-      "cause_weights": {
-        "RESPIRATORY_ACUTE": 0.3,
-        "NATURAL_CAUSES": 0.26,
-        "CARDIOVASCULAR": 0.22,
-        "CEREBROVASCULAR_STROKE": 0.16,
-        "CHRONIC_ILLNESS": 0.04,
-        "NEOPLASM_CANCER": 0.02
-      }
-    }
-  ],
   "fertility_rules": {
     "min_maternal_age": 17,
     "max_maternal_age": 46,
-    "min_birth_spacing_days": 365,
-    "female_gender_code": "F",
-    "male_gender_code": "M",
-    "male_birth_probability": 0.512,
     "age_band_annual_rates": [
       { "age_min": 17, "age_max": 19, "annual_birth_rate": 0.024 },
       { "age_min": 20, "age_max": 24, "annual_birth_rate": 0.125 },
@@ -155,9 +21,6 @@
       { "age_min": 30, "age_max": 34, "annual_birth_rate": 0.145 },
       { "age_min": 35, "age_max": 39, "annual_birth_rate": 0.095 },
       { "age_min": 40, "age_max": 46, "annual_birth_rate": 0.032 }
-    ],
-    "month_multipliers": [
-      0.98, 1.02, 1.05, 1.04, 1.03, 1.0, 0.99, 0.98, 1.01, 0.98, 0.96, 0.96
     ]
   },
   "health_conditions": {
