@@ -133,6 +133,45 @@ static func get_active_order_composer_manifest_path() -> String:
 	assert(not composer_path.is_empty(), "FATAL: [ShellRegistry] Shell '%s' manifest missing 'order_composer_manifest'." % shell_id)
 	return composer_path
 
+## Returns the manifest dictionary for the currently active shell
+static func get_active_shell_manifest(calendar_year: int = 0) -> Dictionary:
+	var shell_id := get_configured_shell_id(calendar_year)
+	return get_shell_manifest(shell_id)
+
+## Loads supported UI shell layout modes from [ui_shells] in business_rules.cfg (zero hardcoded fallbacks)
+static func get_supported_layout_modes() -> Array[String]:
+	var cfg: ConfigFile = ScenarioManifestManagerScript.get_business_rules_config()
+	assert(cfg != null, "FATAL: [ShellRegistry] Business rules ConfigFile is null.")
+	assert(cfg.has_section_key("ui_shells", "supported_layout_modes"),
+		"FATAL: [ShellRegistry] business_rules.cfg missing [ui_shells] supported_layout_modes.")
+
+	var raw_modes = cfg.get_value("ui_shells", "supported_layout_modes")
+	assert(raw_modes is Array and not raw_modes.is_empty(),
+		"FATAL: [ShellRegistry] [ui_shells] supported_layout_modes must be a non-empty Array.")
+
+	var modes: Array[String] = []
+	for entry in raw_modes:
+		var clean: String = str(entry).strip_edges().to_upper()
+		assert(not clean.is_empty(),
+			"FATAL: [ShellRegistry] [ui_shells] supported_layout_modes contains an empty entry.")
+		if not modes.has(clean):
+			modes.append(clean)
+	return modes
+
+## Returns the explicit layout_mode declared by the active shell manifest, failing loudly if missing or unsupported
+static func get_active_layout_mode(calendar_year: int = 0) -> String:
+	var shell_id := get_configured_shell_id(calendar_year)
+	var manifest := get_shell_manifest(shell_id)
+	var mode: String = str(manifest.get("layout_mode", "")).strip_edges().to_upper()
+	assert(not mode.is_empty(), "FATAL: [ShellRegistry] Shell '%s' manifest missing explicit 'layout_mode'." % shell_id)
+
+	var supported_modes: Array[String] = get_supported_layout_modes()
+	assert(supported_modes.has(mode),
+		"FATAL: [ShellRegistry] Shell '%s' declares unsupported layout_mode '%s'. Supported: %s" % [
+			shell_id, mode, str(supported_modes)
+		])
+	return mode
+
 ## Instantiates and returns the spread wrapper scene for the active shell
 static func instantiate_active_spread(calendar_year: int = 0) -> Control:
 	var shell_id := get_configured_shell_id(calendar_year)
@@ -144,6 +183,33 @@ static func instantiate_active_spread(calendar_year: int = 0) -> Control:
 
 	var scene: PackedScene = load(scene_path)
 	return scene.instantiate() as Control
+
+## Instantiates and returns the standalone order shell scene for the active shell
+static func instantiate_active_order_shell(calendar_year: int = 0) -> Control:
+	var shell_id := get_configured_shell_id(calendar_year)
+	var manifest := get_shell_manifest(shell_id)
+	var scene_path: String = str(manifest.get("order_shell_scene", "")).strip_edges()
+
+	assert(not scene_path.is_empty() and ResourceLoader.exists(scene_path),
+		"FATAL: [ShellRegistry] Shell manifest '%s' missing or invalid 'order_shell_scene': '%s'" % [shell_id, scene_path])
+
+	var scene: PackedScene = load(scene_path)
+	var instance := scene.instantiate()
+	assert(instance is Control, "FATAL: [ShellRegistry] order_shell_scene '%s' did not instantiate as Control." % scene_path)
+	return instance as Control
+
+## Returns the explicit order_shell_window_size declared by the active shell manifest
+static func get_active_order_shell_window_size(calendar_year: int = 0) -> Vector2:
+	var shell_id := get_configured_shell_id(calendar_year)
+	var manifest := get_shell_manifest(shell_id)
+	var raw_size = manifest.get("order_shell_window_size", null)
+	assert(raw_size is Array and raw_size.size() >= 2,
+		"FATAL: [ShellRegistry] Shell manifest '%s' missing valid 'order_shell_window_size' [w, h]." % shell_id)
+	var w: float = float(raw_size[0])
+	var h: float = float(raw_size[1])
+	assert(w > 0.0 and h > 0.0,
+		"FATAL: [ShellRegistry] Shell manifest '%s' has non-positive 'order_shell_window_size': %s" % [shell_id, str(raw_size)])
+	return Vector2(w, h)
 
 ## Resolves and instantiates a compiled UI view via N-tier variant lookup (<view_variant> -> core), failing visibly if missing
 static func instantiate_generated_view(view_filename: String, calendar_year: int = 0) -> Control:

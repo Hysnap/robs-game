@@ -132,6 +132,14 @@ func register_view(domain_key: String, view_control: Control) -> void:
 			if not view_control.is_connected("action_clicked", act_cb):
 				view_control.connect("action_clicked", act_cb)
 
+func _prepare_spread_for_rebind() -> void:
+	if shell_node != null and is_instance_valid(shell_node._active_spread) and shell_node._active_spread.has_method("prepare_for_rebind"):
+		shell_node._active_spread.prepare_for_rebind()
+
+func _refresh_spread_pagination() -> void:
+	if shell_node != null and is_instance_valid(shell_node._active_spread) and shell_node._active_spread.has_method("refresh_pagination"):
+		shell_node._active_spread.refresh_pagination()
+
 ## Swaps whatever view is currently mounted in CONTENT slot
 func switch_to_domain(domain_key: String) -> void:
 	if not _views.has(domain_key) or shell_node == null:
@@ -144,8 +152,10 @@ func switch_to_domain(domain_key: String) -> void:
 		_views.erase(domain_key)
 		return
 
+	_prepare_spread_for_rebind()
 	_active_domain = domain_key
 	shell_node.mount_view("CONTENT", target_view, false)
+	_refresh_spread_pagination()
 
 func get_active_domain() -> String:
 	return _active_domain
@@ -155,7 +165,9 @@ func update_active_view_data(display_data: Dictionary) -> void:
 	if _views.has(_active_domain):
 		var active_view: Control = _views[_active_domain]
 		if is_instance_valid(active_view) and active_view.has_method("bind_data"):
+			_prepare_spread_for_rebind()
 			active_view.bind_data(display_data)
+			_refresh_spread_pagination()
 
 ## Checks whether a registered domain view supports the inscribe_entry protocol
 func supports_inscriptions(domain_key: String) -> bool:
@@ -169,7 +181,12 @@ func inscribe_entry_to_domain(domain_key: String, entry_data: Dictionary) -> voi
 	if _views.has(domain_key):
 		var target_view: Control = _views[domain_key]
 		if is_instance_valid(target_view) and target_view.has_method("inscribe_entry"):
+			var is_active: bool = (domain_key == _active_domain)
+			if is_active:
+				_prepare_spread_for_rebind()
 			target_view.inscribe_entry(entry_data)
+			if is_active:
+				_refresh_spread_pagination()
 	else:
 		SystemLogger.log_warn("[ViewHost] Cannot inscribe entry: unknown domain '%s'." % domain_key)
 		push_warning("[ViewHost] Cannot inscribe entry: unknown domain '%s'" % domain_key)
@@ -215,6 +232,7 @@ func show_feedback_inbox() -> void:
 
 ## Frees registered domain views and action planner without tearing down persistent desk inbox
 func clear_registered_views() -> void:
+	_prepare_spread_for_rebind()
 	for domain_key in _views.keys():
 		var v = _views[domain_key]
 		if is_instance_valid(v):
@@ -227,6 +245,7 @@ func clear_registered_views() -> void:
 
 ## Cleanly frees all registered view instances and clears cached references
 func cleanup() -> void:
+	_prepare_spread_for_rebind()
 	for domain_key in _views.keys():
 		var v = _views[domain_key]
 		if is_instance_valid(v):

@@ -3,7 +3,7 @@
     "entity_type": "STATIONERY_DEFINITION",
     "id": "INDEX_CARD"
   },
-  "dimensions": [300.0, 200.0],
+  "dimensions": [150.0, 100.0],
   "corner_radius": 0,
   "padding": 12,
   "shadow": {

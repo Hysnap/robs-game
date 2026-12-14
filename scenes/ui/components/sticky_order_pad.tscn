@@ -4,6 +4,7 @@
 
 [node name="StickyOrderPad" type="PanelContainer" unique_id=1129053897]
 z_index = 25
+clip_contents = true
 custom_minimum_size = Vector2(380, 480)
 offset_left = 550.0
 offset_top = 110.0
@@ -13,6 +14,7 @@ script = ExtResource("1_order_pad")
 
 [node name="VBox" type="VBoxContainer" parent="." unique_id=826798299]
 layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="Header" type="HBoxContainer" parent="VBox" unique_id=1507471124]
 layout_mode = 2
@@ -21,6 +23,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 text = "UI_PAD_DRAG_HANDLE"
+autowrap_mode = 3
 
 [node name="BtnClose" type="Button" parent="VBox/Header" unique_id=585401304]
 layout_mode = 2
@@ -28,119 +31,212 @@ text = " X "
 
 [node name="NotesGrid" type="GridContainer" parent="VBox" unique_id=532231081]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
 columns = 2
 
 [node name="Slot_Action" type="PanelContainer" parent="VBox/NotesGrid" unique_id=260024265]
+clip_contents = true
+layout_mode = 2
+
+[node name="SlotScroll" type="ScrollContainer" parent="VBox/NotesGrid/Slot_Action"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Action" unique_id=397023108]
+[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Action/SlotScroll" unique_id=397023108]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="SlotHeader_Action" type="Label" parent="VBox/NotesGrid/Slot_Action/VBox" unique_id=182138820]
+[node name="SlotHeader_Action" type="Label" parent="VBox/NotesGrid/Slot_Action/SlotScroll/VBox" unique_id=182138820]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "LBL_HDR_ACTION"
+autowrap_mode = 3
 
-[node name="VerbOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Action/VBox" unique_id=34174436]
+[node name="VerbOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Action/SlotScroll/VBox" unique_id=34174436]
 layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
 
 [node name="Slot_Target" type="PanelContainer" parent="VBox/NotesGrid" unique_id=830118750]
+clip_contents = true
+layout_mode = 2
+
+[node name="SlotScroll" type="ScrollContainer" parent="VBox/NotesGrid/Slot_Target"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Target" unique_id=786834326]
+[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Target/SlotScroll" unique_id=786834326]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="SlotHeader_Target" type="Label" parent="VBox/NotesGrid/Slot_Target/VBox" unique_id=2133139349]
+[node name="SlotHeader_Target" type="Label" parent="VBox/NotesGrid/Slot_Target/SlotScroll/VBox" unique_id=2133139349]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "LBL_HDR_TARGET"
+autowrap_mode = 3
 
-[node name="CategoryOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Target/VBox" unique_id=794341097]
+[node name="CategoryOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Target/SlotScroll/VBox" unique_id=794341097]
 layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
 
-[node name="TargetOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Target/VBox" unique_id=256766905]
+[node name="TargetOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Target/SlotScroll/VBox" unique_id=256766905]
 layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
 
 [node name="Slot_Scalar" type="PanelContainer" parent="VBox/NotesGrid" unique_id=1738786309]
+clip_contents = true
+layout_mode = 2
+
+[node name="SlotScroll" type="ScrollContainer" parent="VBox/NotesGrid/Slot_Scalar"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Scalar" unique_id=801393100]
+[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Scalar/SlotScroll" unique_id=801393100]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="SlotHeader_Scalar" type="Label" parent="VBox/NotesGrid/Slot_Scalar/VBox" unique_id=1861859527]
+[node name="SlotHeader_Scalar" type="Label" parent="VBox/NotesGrid/Slot_Scalar/SlotScroll/VBox" unique_id=1861859527]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "LBL_HDR_SCALAR"
+autowrap_mode = 3
 
-[node name="AmountSpin" type="SpinBox" parent="VBox/NotesGrid/Slot_Scalar/VBox" unique_id=1498093921]
+[node name="AmountSpin" type="SpinBox" parent="VBox/NotesGrid/Slot_Scalar/SlotScroll/VBox" unique_id=1498093921]
 layout_mode = 2
+size_flags_horizontal = 3
 min_value = 1.0
 max_value = 1000.0
 value = 10.0
 
-[node name="RailOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Scalar/VBox" unique_id=1498093922]
+[node name="RailOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Scalar/SlotScroll/VBox" unique_id=1498093922]
 visible = false
 layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
 
-[node name="PostalOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Scalar/VBox" unique_id=1498093923]
+[node name="PostalOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Scalar/SlotScroll/VBox" unique_id=1498093923]
 visible = false
 layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
 
 [node name="Slot_Actor" type="PanelContainer" parent="VBox/NotesGrid" unique_id=2122077675]
+clip_contents = true
+layout_mode = 2
+
+[node name="SlotScroll" type="ScrollContainer" parent="VBox/NotesGrid/Slot_Actor"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Actor" unique_id=519370182]
+[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Actor/SlotScroll" unique_id=519370182]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="SlotHeader_Actor" type="Label" parent="VBox/NotesGrid/Slot_Actor/VBox" unique_id=7282238]
+[node name="SlotHeader_Actor" type="Label" parent="VBox/NotesGrid/Slot_Actor/SlotScroll/VBox" unique_id=7282238]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "LBL_HDR_ACTOR"
+autowrap_mode = 3
 
-[node name="WhoOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Actor/VBox" unique_id=797702458]
+[node name="WhoOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Actor/SlotScroll/VBox" unique_id=797702458]
 layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
 
 [node name="Slot_Location" type="PanelContainer" parent="VBox/NotesGrid" unique_id=511750996]
+clip_contents = true
+layout_mode = 2
+
+[node name="SlotScroll" type="ScrollContainer" parent="VBox/NotesGrid/Slot_Location"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Location" unique_id=1483889091]
+[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Location/SlotScroll" unique_id=1483889091]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="SlotHeader_Location" type="Label" parent="VBox/NotesGrid/Slot_Location/VBox" unique_id=1070376566]
+[node name="SlotHeader_Location" type="Label" parent="VBox/NotesGrid/Slot_Location/SlotScroll/VBox" unique_id=1070376566]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "LBL_HDR_LOCATION"
+autowrap_mode = 3
 
-[node name="WhereFilterOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Location/VBox" unique_id=1631661042]
+[node name="WhereFilterOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Location/SlotScroll/VBox" unique_id=1631661042]
 layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
 
-[node name="WhereOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Location/VBox" unique_id=760809725]
+[node name="WhereOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Location/SlotScroll/VBox" unique_id=760809725]
 layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
 
-[node name="ContactOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Location/VBox" unique_id=365655794]
+[node name="ContactOption" type="OptionButton" parent="VBox/NotesGrid/Slot_Location/SlotScroll/VBox" unique_id=365655794]
 layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
 
 [node name="Slot_Telemetry" type="PanelContainer" parent="VBox/NotesGrid" unique_id=1900079599]
+clip_contents = true
+layout_mode = 2
+
+[node name="SlotScroll" type="ScrollContainer" parent="VBox/NotesGrid/Slot_Telemetry"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Telemetry" unique_id=1589710175]
+[node name="VBox" type="VBoxContainer" parent="VBox/NotesGrid/Slot_Telemetry/SlotScroll" unique_id=1589710175]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="SlotHeader_Telemetry" type="Label" parent="VBox/NotesGrid/Slot_Telemetry/VBox" unique_id=882701904]
+[node name="SlotHeader_Telemetry" type="Label" parent="VBox/NotesGrid/Slot_Telemetry/SlotScroll/VBox" unique_id=882701904]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "LBL_HDR_TELEMETRY"
+autowrap_mode = 3
 
-[node name="EstimatedCostLabel" type="Label" parent="VBox/NotesGrid/Slot_Telemetry/VBox" unique_id=1600024020]
+[node name="EstimatedCostLabel" type="Label" parent="VBox/NotesGrid/Slot_Telemetry/SlotScroll/VBox" unique_id=1600024020]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "FMT_CURRENCY"
+autowrap_mode = 3
+
+[node name="PageNav" type="HBoxContainer" parent="VBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnPrevPage" type="Button" parent="VBox/PageNav"]
+custom_minimum_size = Vector2(88, 26)
+layout_mode = 2
+focus_mode = 0
+
+[node name="LblPageCounter" type="Label" parent="VBox/PageNav"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnNextPage" type="Button" parent="VBox/PageNav"]
+custom_minimum_size = Vector2(88, 26)
+layout_mode = 2
+focus_mode = 0
 
 [node name="ButtonBox" type="HBoxContainer" parent="VBox" unique_id=928360015]
 layout_mode = 2

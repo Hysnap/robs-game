@@ -3,7 +3,7 @@
     "entity_type": "STATIONERY_DEFINITION",
     "id": "SPIRAL_ORDER_PAD"
   },
-  "dimensions": [380.0, 480.0],
+  "dimensions": [127.0, 200.0],
   "corner_radius": 2,
   "padding": 8,
   "layout_variant": "SPIRAL_RULED_PAD",
@@ -14,7 +14,7 @@
   "shadow": {
     "size": 6,
     "offset": [3.0, 4.0],
-    "alpha": 0.30
+    "alpha": 0.3
   },
   "header_template": "{title} // WK {week}",
   "palettes": {

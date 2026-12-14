@@ -3,7 +3,7 @@
     "entity_type": "STATIONERY_DEFINITION",
     "id": "TORN_RECEIPT"
   },
-  "dimensions": [200.0, 100.0],
+  "dimensions": [57, 120.0],
   "corner_radius": 1,
   "padding": 10,
   "shadow": {

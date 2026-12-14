@@ -1,7 +1,11 @@
 {
   "id": "apple2",
   "display_name": "Apple //e CRT Monitor ///",
+  "layout_mode": "CONTINUOUS_SCROLL",
   "spread_scene": "res://scenes/ui/shells/apple2/apple2_crt_spread.tscn",
+  "order_shell_scene": "res://scenes/ui/shells/apple2/apple2_order_shell.tscn",
   "default_theme_profile": "apple2_phosphor_green",
+  "window_size": [980, 560],
+  "order_shell_window_size": [420, 520],
   "supports_customizer": true
 }
