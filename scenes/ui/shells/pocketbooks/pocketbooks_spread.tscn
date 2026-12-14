@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cs6h5kwh7xnvr" path="res://scenes/ui/shells/pocketbooks/pocketbooks_spread.gd" id="1_pb_spread"]
 
-[node name="PocketbooksSpread" type="PanelContainer" unique_id=426373992]
+[node name="PocketbooksSpread" type="PanelContainer"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -12,56 +12,89 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("1_pb_spread")
 
-[node name="DeskMargin" type="MarginContainer" parent="." unique_id=1858538637]
+[node name="DeskMargin" type="MarginContainer" parent="."]
 layout_mode = 2
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 12
 
-[node name="DeskHBox" type="HBoxContainer" parent="DeskMargin" unique_id=953609448]
+[node name="DeskHBox" type="HBoxContainer" parent="DeskMargin"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="BookStackFrame" type="PanelContainer" parent="DeskMargin/DeskHBox" unique_id=26989367]
+[node name="BookStackFrame" type="PanelContainer" parent="DeskMargin/DeskHBox"]
 custom_minimum_size = Vector2(125, 0)
 layout_mode = 2
 
-[node name="NavSlot" type="MarginContainer" parent="DeskMargin/DeskHBox/BookStackFrame" unique_id=347438339]
+[node name="NavSlot" type="MarginContainer" parent="DeskMargin/DeskHBox/BookStackFrame"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="NotebookSpread" type="HBoxContainer" parent="DeskMargin/DeskHBox" unique_id=923695687]
+[node name="NotebookColumn" type="VBoxContainer" parent="DeskMargin/DeskHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="NotebookSpread" type="HBoxContainer" parent="DeskMargin/DeskHBox/NotebookColumn"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 0
 
-[node name="LeftPageFrame" type="PanelContainer" parent="DeskMargin/DeskHBox/NotebookSpread" unique_id=1937391803]
+[node name="LeftPageFrame" type="PanelContainer" parent="DeskMargin/DeskHBox/NotebookColumn/NotebookSpread"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ContentSlot" type="ScrollContainer" parent="DeskMargin/DeskHBox/NotebookSpread/LeftPageFrame" unique_id=398404898]
+[node name="ContentSlot" type="Control" parent="DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/LeftPageFrame"]
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
 
-[node name="CenterFoldSeam" type="PanelContainer" parent="DeskMargin/DeskHBox/NotebookSpread" unique_id=955220855]
+[node name="CenterFoldSeam" type="PanelContainer" parent="DeskMargin/DeskHBox/NotebookColumn/NotebookSpread"]
 custom_minimum_size = Vector2(5, 0)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="RightPageFrame" type="PanelContainer" parent="DeskMargin/DeskHBox/NotebookSpread" unique_id=990765404]
+[node name="RightPageFrame" type="PanelContainer" parent="DeskMargin/DeskHBox/NotebookColumn/NotebookSpread"]
 custom_minimum_size = Vector2(215, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ActionSlot" type="ScrollContainer" parent="DeskMargin/DeskHBox/NotebookSpread/RightPageFrame" unique_id=774758937]
+[node name="RightPageViewport" type="Control" parent="DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/RightPageFrame"]
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
+
+[node name="RightPageSlot" type="VBoxContainer" parent="DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/RightPageFrame/RightPageViewport"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+theme_override_constants/separation = 6
+
+[node name="PageNavFooter" type="HBoxContainer" parent="DeskMargin/DeskHBox/NotebookColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnPrevPage" type="Button" parent="DeskMargin/DeskHBox/NotebookColumn/PageNavFooter"]
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+focus_mode = 0
+
+[node name="LblPageCounter" type="Label" parent="DeskMargin/DeskHBox/NotebookColumn/PageNavFooter"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnNextPage" type="Button" parent="DeskMargin/DeskHBox/NotebookColumn/PageNavFooter"]
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+focus_mode = 0

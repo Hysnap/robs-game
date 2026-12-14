@@ -3,7 +3,8 @@ class_name PocketbooksSpread
 extends PanelContainer
 
 const RETRO_THEME = preload("res://scenes/ui/shell_host/retro_theme.gd")
-const StickyOrderPadScene = preload("res://scenes/ui/components/sticky_order_pad.tscn")
+const ShellRegistryScript = preload("res://scenes/ui/shell_host/shell_registry.gd")
+const PageSpreadPaginatorScript = preload("res://scenes/ui/components/page_spread_paginator.gd")
 
 # Vintage cloth-bound pocketbook cover palette (Oxblood, Forest, Navy, Manilla Tan, Slate, Ochre)
 const BOOK_SPINE_PALETTE: Array[Color] = [
@@ -20,36 +21,54 @@ const BOOK_STAGGER_RIGHT: Array[int] = [8, 0, 6, 0, 9, 3]
 
 @onready var book_stack_frame: PanelContainer = $DeskMargin/DeskHBox/BookStackFrame
 @onready var nav_slot: Control = $DeskMargin/DeskHBox/BookStackFrame/NavSlot
-@onready var left_page_frame: PanelContainer = $DeskMargin/DeskHBox/NotebookSpread/LeftPageFrame
-@onready var content_slot: Control = $DeskMargin/DeskHBox/NotebookSpread/LeftPageFrame/ContentSlot
-@onready var center_seam: PanelContainer = $DeskMargin/DeskHBox/NotebookSpread/CenterFoldSeam
-@onready var right_page_frame: PanelContainer = $DeskMargin/DeskHBox/NotebookSpread/RightPageFrame
-@onready var action_slot: Control = $DeskMargin/DeskHBox/NotebookSpread/RightPageFrame/ActionSlot
+@onready var left_page_frame: PanelContainer = $DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/LeftPageFrame
+@onready var content_slot: Control = $DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/LeftPageFrame/ContentSlot
+@onready var center_seam: PanelContainer = $DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/CenterFoldSeam
+@onready var right_page_frame: PanelContainer = $DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/RightPageFrame
+@onready var right_page_slot: VBoxContainer = $DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/RightPageFrame/RightPageViewport/RightPageSlot
+@onready var btn_prev_page: Button = $DeskMargin/DeskHBox/NotebookColumn/PageNavFooter/BtnPrevPage
+@onready var lbl_page_counter: Label = $DeskMargin/DeskHBox/NotebookColumn/PageNavFooter/LblPageCounter
+@onready var btn_next_page: Button = $DeskMargin/DeskHBox/NotebookColumn/PageNavFooter/BtnNextPage
 
-var _directive_modal: Control = null
 var _active_book_id: String = "diary"
+var _paginator: PageSpreadPaginator = null
 
 func _ready() -> void:
 	RETRO_THEME.load_all_catalog_profiles("pocketbooks")
 	RETRO_THEME.register_theme_listener(apply_visual_skin)
 	apply_visual_skin()
-	_setup_era_modal()
+	_setup_paginator()
 
 func _exit_tree() -> void:
 	RETRO_THEME.unregister_theme_listener(apply_visual_skin)
 
-func _setup_era_modal() -> void:
-	if _directive_modal == null:
-		_directive_modal = StickyOrderPadScene.instantiate() as Control
-		_directive_modal.visible = false
-		_directive_modal.z_index = 25
-		add_child(_directive_modal)
+func _setup_paginator() -> void:
+	var layout_mode: String = ShellRegistryScript.get_active_layout_mode()
+	match layout_mode:
+		"FIXED_PAGE_SPREAD":
+			_paginator = PageSpreadPaginatorScript.new()
+			_paginator.name = "PageSpreadPaginator"
+			add_child(_paginator)
+			_paginator.configure(
+				content_slot,
+				right_page_slot,
+				layout_mode,
+				btn_prev_page,
+				btn_next_page,
+				lbl_page_counter
+			)
+		_:
+			assert(false, "FATAL: [PocketbooksSpread] Unsupported layout_mode '%s' for PocketbooksSpread." % layout_mode)
 
-## Contract method for ViewHost to retrieve the active era input composer (Spiral-Bound Order Pad)
-func get_directive_modal() -> Control:
-	if _directive_modal == null:
-		_setup_era_modal()
-	return _directive_modal
+## Restores any right-page parked nodes before ViewHost rebinds or swaps the active content view
+func prepare_for_rebind() -> void:
+	if is_instance_valid(_paginator):
+		_paginator.prepare_for_rebind()
+
+## Triggers a deferred pagination reflow after a mounted view finishes bind_data()
+func refresh_pagination() -> void:
+	if is_instance_valid(_paginator):
+		_paginator.schedule_reflow()
 
 func apply_visual_skin() -> void:
 	var cover_style: StyleBoxFlat = RETRO_THEME.create_cover_style()
@@ -165,7 +184,6 @@ func _style_nav_as_book_pile() -> void:
 		btn.add_theme_color_override("font_hover_color", foil_ink.lightened(0.08))
 		btn.add_theme_color_override("font_pressed_color", foil_ink)
 
-		# Apply staggered book-pile offsets via container margins if wrapped, or stylebox margins
 		normal_sb.content_margin_left = float(14 + left_pad)
 		normal_sb.content_margin_right = float(10 + right_pad)
 		hover_sb.content_margin_left = float(18 + left_pad)
@@ -186,7 +204,6 @@ func _style_nav_as_book_pile() -> void:
 func _create_pocketbook_cover_stylebox(cover_color: Color, is_active: bool, is_hovered: bool) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = cover_color.lightened(0.08) if is_active else cover_color
-	# Thick dark cloth spine on the left, cream paper block edge on top/right/bottom
 	sb.border_color = cover_color.darkened(0.45)
 	sb.border_width_left = 10
 	sb.border_width_top = 2
@@ -205,19 +222,17 @@ func _create_pocketbook_cover_stylebox(cover_color: Color, is_active: bool, is_h
 
 func get_slot(slot_name: String) -> Control:
 	match slot_name.to_upper():
-		"MODAL", "COMPOSER", "DIRECTIVE_MODAL":
-			return get_directive_modal()
 		"NAV":
 			if nav_slot != null:
 				return nav_slot
 			return get_node_or_null("DeskMargin/DeskHBox/BookStackFrame/NavSlot") as Control
-		"CONTENT", "DOSSIER", "MAIN":
+		"CONTENT", "DOSSIER", "MAIN", "PAGE_LEFT":
 			if content_slot != null:
 				return content_slot
-			return get_node_or_null("DeskMargin/DeskHBox/NotebookSpread/LeftPageFrame/ContentSlot") as Control
-		"ACTION", "PLANNER", "RIGHT":
-			if action_slot != null:
-				return action_slot
-			return get_node_or_null("DeskMargin/DeskHBox/NotebookSpread/RightPageFrame/ActionSlot") as Control
+			return get_node_or_null("DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/LeftPageFrame/ContentSlot") as Control
+		"PAGE_RIGHT", "RIGHT":
+			if right_page_slot != null:
+				return right_page_slot
+			return get_node_or_null("DeskMargin/DeskHBox/NotebookColumn/NotebookSpread/RightPageFrame/RightPageViewport/RightPageSlot") as Control
 		_:
 			return get_node_or_null(slot_name) as Control

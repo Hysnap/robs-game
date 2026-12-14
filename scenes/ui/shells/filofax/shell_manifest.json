@@ -1,9 +1,13 @@
 {
   "id": "filofax",
   "display_name": "1984 Personal Organiser",
+  "layout_mode": "FIXED_PAGE_SPREAD",
   "spread_scene": "res://scenes/ui/shells/filofax/filofax_spread.tscn",
+  "order_shell_scene": "res://scenes/ui/shells/filofax/filofax_order_shell.tscn",
   "inbox_manifest": "res://data_modules/core/ui_schemas/stationary/manifests/filofax_1984_inbox.json",
   "order_composer_manifest": "res://data_modules/core/ui_schemas/stationary/manifests/filofax_1984_order_pad.json",
   "default_theme_profile": "classic_1984_oxblood",
+  "window_size": [980, 560],
+  "order_shell_window_size": [380, 520],
   "supports_customizer": true
 }

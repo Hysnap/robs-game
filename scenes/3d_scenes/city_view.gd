@@ -21,6 +21,7 @@ const SkyEnvironmentControllerScript = preload("res://scripts/world/sky_environm
 const TurnProgressBannerScript = preload("res://scenes/ui/components/turn_progress_banner.gd")
 
 var view_host: ViewHost = null
+var order_shell: Control = null
 var shell_customizer: Control = null
 var feedback_inbox: Control = null
 var directive_modal: Control = null
@@ -123,6 +124,9 @@ func _exit_tree() -> void:
 			_turn_banner.finish_turn()
 		_turn_banner.queue_free()
 		_turn_banner = null
+	if is_instance_valid(order_shell):
+		order_shell.queue_free()
+		order_shell = null
 	if is_instance_valid(view_host):
 		view_host.cleanup()
 	for indicator in _district_indicators.values():
@@ -284,11 +288,36 @@ func _mount_shell_and_views(initial_domain: String, preserved_directives: Array)
 	view_host.register_view("RESIDENTIAL_DOCKET", ShellRegistryScript.instantiate_generated_view("gen_residential_docket.gd", current_year))
 	view_host.register_view("OPERATIVE_DOSSIER", ShellRegistryScript.instantiate_generated_view("gen_operative_dossier.gd", current_year))
 	
-	# D. Mount Interactive Action Planner into ACTION slot
+	# D. Mount Standalone Era Order Shell & Interactive Action Planner
+	if is_instance_valid(order_shell):
+		if order_shell.get_parent() != null:
+			order_shell.get_parent().remove_child(order_shell)
+		order_shell.queue_free()
+		order_shell = null
+
+	order_shell = ShellRegistryScript.instantiate_active_order_shell(current_year)
+	assert(order_shell != null, "FATAL: [CityView] ShellRegistry returned null order_shell.")
+
+	var order_shell_size: Vector2 = ShellRegistryScript.get_active_order_shell_window_size(current_year)
+	if order_shell.has_method("apply_window_size"):
+		order_shell.apply_window_size(order_shell_size)
+	order_shell.z_index = 12
+
+	if workspace_canvas != null:
+		workspace_canvas.add_child(order_shell)
+
+	if order_shell.has_signal("close_requested"):
+		order_shell.close_requested.connect(func():
+			if is_instance_valid(order_shell):
+				order_shell.visible = false
+		)
+
+	_position_order_shell_beside_workspace()
+
 	var action_planner_view: Control = ShellRegistryScript.instantiate_generated_view("gen_action_planner.gd", current_year)
-	if outer_shell:
-		outer_shell.mount_view("ACTION", action_planner_view)
-		view_host.set_action_component(action_planner_view)
+	assert(order_shell.has_method("mount_view"), "FATAL: [CityView] Active order_shell missing 'mount_view' contract.")
+	order_shell.mount_view("ACTION", action_planner_view)
+	view_host.set_action_component(action_planner_view)
 
 	for dir_item in preserved_directives:
 		if action_planner_view != null and action_planner_view.has_method("add_directive"):
@@ -308,9 +337,10 @@ func _mount_shell_and_views(initial_domain: String, preserved_directives: Array)
 			view_host.set_desk_inbox(feedback_inbox)
 			OperationsControllerScript.hydrate_pending_slips(view_host)
 
-	# F. Query active spread for its era-specific composer modal and bind to action planner & ViewHost
-	directive_modal = outer_shell.get_slot("MODAL")
-	assert(directive_modal != null, "FATAL: [CityView] Active spread did not supply a MODAL slot.")
+	# F. Query active order shell for its era-specific composer modal and bind to action planner & ViewHost
+	assert(order_shell.has_method("get_slot"), "FATAL: [CityView] Active order_shell missing 'get_slot' contract.")
+	directive_modal = order_shell.get_slot("MODAL")
+	assert(directive_modal != null, "FATAL: [CityView] Active order_shell did not supply a MODAL slot.")
 	assert(directive_modal.has_signal("directive_committed"), "FATAL: [CityView] Modal slot does not expose 'directive_committed' signal.")
 	assert(action_planner_view != null and action_planner_view.has_method("add_directive"), "FATAL: [CityView] Action planner view is missing 'add_directive' contract.")
 
@@ -411,8 +441,39 @@ func _toggle_workspace_visibility() -> void:
 					maxf(min_y, (vp_size.y - shell_size.y) * 0.5)
 				)
 
+		if is_instance_valid(order_shell):
+			order_shell.visible = true
+			_position_order_shell_beside_workspace()
+
 		if view_host != null:
 			OperationsControllerScript.refresh_domain_view(view_host.get_active_domain(), view_host)
+
+func _position_order_shell_beside_workspace() -> void:
+	if not is_instance_valid(order_shell):
+		return
+	var vp := get_viewport()
+	if vp == null:
+		return
+	var vp_size: Vector2 = vp.get_visible_rect().size
+	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
+		return
+
+	var pad_size: Vector2 = order_shell.size
+	if pad_size.x <= 0.0 or pad_size.y <= 0.0:
+		pad_size = order_shell.custom_minimum_size
+
+	var target_x: float = 20.0
+	var target_y: float = 60.0
+	if outer_shell != null:
+		target_x = outer_shell.global_position.x + outer_shell.size.x + 16.0
+		target_y = outer_shell.global_position.y
+
+	var max_x: float = maxf(20.0, vp_size.x - pad_size.x - 20.0)
+	var max_y: float = maxf(60.0, vp_size.y - pad_size.y - 20.0)
+	order_shell.global_position = Vector2(
+		clampf(target_x, 20.0, max_x),
+		clampf(target_y, 60.0, max_y)
+	)
 
 func _toggle_feedback_inbox_visibility() -> void:
 	if feedback_inbox == null or workspace_canvas == null:

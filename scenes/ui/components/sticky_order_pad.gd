@@ -11,8 +11,22 @@ const ShellRegistryScript = preload("res://scenes/ui/shell_host/shell_registry.g
 const DirectiveComposerControllerScript = preload("res://systems/directive_composer_controller.gd")
 const TargetDomainRegistryScript = preload("res://systems/target_domain_registry.gd")
 
+const GRID_SEPARATION := 6.0
+const HEADER_HEIGHT_RESERVE := 36.0
+const PAGENAV_HEIGHT_RESERVE := 34.0
+const BUTTONBOX_HEIGHT_RESERVE := 40.0
+const VIEWPORT_MARGIN := 48.0
+const MAX_GRID_COLUMNS := 3
+const TOTAL_SLOT_COUNT := 6
+
 var drag_handle: Label
 var btn_close: Button
+var notes_grid: GridContainer
+var page_nav: HBoxContainer
+var btn_prev_page: Button
+var lbl_page_counter: Label
+var btn_next_page: Button
+var button_box: HBoxContainer
 
 # Generic Slot Containers
 var slot_action: PanelContainer
@@ -61,12 +75,27 @@ var _cached_locations: Array[Dictionary] = []
 var _active_district_id: String = ""
 var _injected_world_state: Dictionary = {}
 
+# Stationery fixed-size & multi-page state
+var _slot_dimensions: Vector2 = Vector2(220.0, 150.0)
+var _outer_padding: float = 8.0
+var _cols_per_page: int = 2
+var _rows_per_page: int = 3
+var _current_page_index: int = 0
+var _verb_slot_enabled: Dictionary = {} # PanelContainer -> bool
+var _slot_pages: Array = [] # Array[Array[PanelContainer]]
+
 func _enter_tree() -> void:
 	_bind_and_assert_nodes()
 
 func _bind_and_assert_nodes() -> void:
 	drag_handle = get_node("VBox/Header/DragHandle") as Label
 	btn_close = get_node("VBox/Header/BtnClose") as Button
+	notes_grid = get_node("VBox/NotesGrid") as GridContainer
+	page_nav = get_node("VBox/PageNav") as HBoxContainer
+	btn_prev_page = get_node("VBox/PageNav/BtnPrevPage") as Button
+	lbl_page_counter = get_node("VBox/PageNav/LblPageCounter") as Label
+	btn_next_page = get_node("VBox/PageNav/BtnNextPage") as Button
+	button_box = get_node("VBox/ButtonBox") as HBoxContainer
 
 	slot_action = get_node("VBox/NotesGrid/Slot_Action") as PanelContainer
 	slot_target = get_node("VBox/NotesGrid/Slot_Target") as PanelContainer
@@ -75,32 +104,37 @@ func _bind_and_assert_nodes() -> void:
 	slot_location = get_node("VBox/NotesGrid/Slot_Location") as PanelContainer
 	slot_telemetry = get_node("VBox/NotesGrid/Slot_Telemetry") as PanelContainer
 
-	opt_verb = get_node("VBox/NotesGrid/Slot_Action/VBox/VerbOption") as OptionButton
-	opt_category = get_node("VBox/NotesGrid/Slot_Target/VBox/CategoryOption") as OptionButton
-	opt_target = get_node("VBox/NotesGrid/Slot_Target/VBox/TargetOption") as OptionButton
-	spin_amount = get_node("VBox/NotesGrid/Slot_Scalar/VBox/AmountSpin") as SpinBox
-	opt_rail = get_node("VBox/NotesGrid/Slot_Scalar/VBox/RailOption") as OptionButton
-	opt_postal = get_node("VBox/NotesGrid/Slot_Scalar/VBox/PostalOption") as OptionButton
-	opt_who = get_node("VBox/NotesGrid/Slot_Actor/VBox/WhoOption") as OptionButton
-	opt_where_filter = get_node("VBox/NotesGrid/Slot_Location/VBox/WhereFilterOption") as OptionButton
-	opt_where = get_node("VBox/NotesGrid/Slot_Location/VBox/WhereOption") as OptionButton
-	opt_contact = get_node("VBox/NotesGrid/Slot_Location/VBox/ContactOption") as OptionButton
-	lbl_estimate = get_node("VBox/NotesGrid/Slot_Telemetry/VBox/EstimatedCostLabel") as Label
+	opt_verb = get_node("VBox/NotesGrid/Slot_Action/SlotScroll/VBox/VerbOption") as OptionButton
+	opt_category = get_node("VBox/NotesGrid/Slot_Target/SlotScroll/VBox/CategoryOption") as OptionButton
+	opt_target = get_node("VBox/NotesGrid/Slot_Target/SlotScroll/VBox/TargetOption") as OptionButton
+	spin_amount = get_node("VBox/NotesGrid/Slot_Scalar/SlotScroll/VBox/AmountSpin") as SpinBox
+	opt_rail = get_node("VBox/NotesGrid/Slot_Scalar/SlotScroll/VBox/RailOption") as OptionButton
+	opt_postal = get_node("VBox/NotesGrid/Slot_Scalar/SlotScroll/VBox/PostalOption") as OptionButton
+	opt_who = get_node("VBox/NotesGrid/Slot_Actor/SlotScroll/VBox/WhoOption") as OptionButton
+	opt_where_filter = get_node("VBox/NotesGrid/Slot_Location/SlotScroll/VBox/WhereFilterOption") as OptionButton
+	opt_where = get_node("VBox/NotesGrid/Slot_Location/SlotScroll/VBox/WhereOption") as OptionButton
+	opt_contact = get_node("VBox/NotesGrid/Slot_Location/SlotScroll/VBox/ContactOption") as OptionButton
+	lbl_estimate = get_node("VBox/NotesGrid/Slot_Telemetry/SlotScroll/VBox/EstimatedCostLabel") as Label
 
-	lbl_hdr_action = get_node("VBox/NotesGrid/Slot_Action/VBox/SlotHeader_Action") as Label
-	lbl_hdr_target = get_node("VBox/NotesGrid/Slot_Target/VBox/SlotHeader_Target") as Label
-	lbl_hdr_scalar = get_node("VBox/NotesGrid/Slot_Scalar/VBox/SlotHeader_Scalar") as Label
-	lbl_hdr_actor = get_node("VBox/NotesGrid/Slot_Actor/VBox/SlotHeader_Actor") as Label
-	lbl_hdr_location = get_node("VBox/NotesGrid/Slot_Location/VBox/SlotHeader_Location") as Label
-	lbl_hdr_telemetry = get_node("VBox/NotesGrid/Slot_Telemetry/VBox/SlotHeader_Telemetry") as Label
+	lbl_hdr_action = get_node("VBox/NotesGrid/Slot_Action/SlotScroll/VBox/SlotHeader_Action") as Label
+	lbl_hdr_target = get_node("VBox/NotesGrid/Slot_Target/SlotScroll/VBox/SlotHeader_Target") as Label
+	lbl_hdr_scalar = get_node("VBox/NotesGrid/Slot_Scalar/SlotScroll/VBox/SlotHeader_Scalar") as Label
+	lbl_hdr_actor = get_node("VBox/NotesGrid/Slot_Actor/SlotScroll/VBox/SlotHeader_Actor") as Label
+	lbl_hdr_location = get_node("VBox/NotesGrid/Slot_Location/SlotScroll/VBox/SlotHeader_Location") as Label
+	lbl_hdr_telemetry = get_node("VBox/NotesGrid/Slot_Telemetry/SlotScroll/VBox/SlotHeader_Telemetry") as Label
 
 	btn_pin = get_node("VBox/ButtonBox/SaveNoteBtn") as Button
 	btn_pin_another = get_node("VBox/ButtonBox/PinAnotherBtn") as Button
 	btn_tear = get_node("VBox/ButtonBox/DiscardBtn") as Button
 
-
 	# Core Rule 4: Fail Early, Fail Loud
 	assert(drag_handle != null, "FATAL: [StickyOrderPad] DragHandle node missing from scene hierarchy.")
+	assert(notes_grid != null, "FATAL: [StickyOrderPad] NotesGrid node missing from scene hierarchy.")
+	assert(page_nav != null, "FATAL: [StickyOrderPad] PageNav node missing from scene hierarchy.")
+	assert(btn_prev_page != null, "FATAL: [StickyOrderPad] BtnPrevPage node missing from scene hierarchy.")
+	assert(lbl_page_counter != null, "FATAL: [StickyOrderPad] LblPageCounter node missing from scene hierarchy.")
+	assert(btn_next_page != null, "FATAL: [StickyOrderPad] BtnNextPage node missing from scene hierarchy.")
+	assert(button_box != null, "FATAL: [StickyOrderPad] ButtonBox node missing from scene hierarchy.")
 	assert(btn_pin != null, "FATAL: [StickyOrderPad] SaveNoteBtn node missing from scene hierarchy.")
 	assert(btn_pin_another != null, "FATAL: [StickyOrderPad] PinAnotherBtn node missing from scene hierarchy.")
 	assert(opt_verb != null, "FATAL: [StickyOrderPad] VerbOption node missing from scene hierarchy.")
@@ -120,10 +154,11 @@ func _bind_and_assert_nodes() -> void:
 func _ready() -> void:
 	top_level = true
 	z_index = 100
+	clip_contents = true
 
 	drag_handle.mouse_filter = Control.MOUSE_FILTER_STOP
 	drag_handle.gui_input.connect(_on_drag_input)
-	
+
 	if btn_close:
 		btn_close.pressed.connect(_on_close_pressed)
 	if btn_tear:
@@ -134,7 +169,13 @@ func _ready() -> void:
 	if btn_pin_another:
 		btn_pin_another.text = tr("UI_BTN_PIN_ANOTHER")
 		btn_pin_another.pressed.connect(_on_pin_another_pressed)
-		
+	if btn_prev_page:
+		btn_prev_page.text = tr("UI_BTN_PREV_PAGE")
+		btn_prev_page.pressed.connect(_on_prev_page_pressed)
+	if btn_next_page:
+		btn_next_page.text = tr("UI_BTN_NEXT_PAGE")
+		btn_next_page.pressed.connect(_on_next_page_pressed)
+
 	if spin_amount:
 		spin_amount.value_changed.connect(func(_val): _recalculate_estimate())
 	if opt_rail:
@@ -152,7 +193,9 @@ func _ready() -> void:
 	if opt_where:
 		opt_where.item_selected.connect(_on_where_location_selected)
 
+	_init_default_slot_flags()
 	_ensure_dynamic_filter_controls()
+	_enforce_wrapping_recursive(self)
 	_configure_scrollable_popups()
 	_populate_default_verbs()
 
@@ -162,9 +205,24 @@ func _ready() -> void:
 	_apply_form_layout_for_verb(_get_active_verb())
 	_recalculate_estimate()
 
+func _init_default_slot_flags() -> void:
+	for s in _get_ordered_slots():
+		_verb_slot_enabled[s] = true
+
+func _get_ordered_slots() -> Array[PanelContainer]:
+	return [
+		slot_action,
+		slot_target,
+		slot_scalar,
+		slot_actor,
+		slot_location,
+		slot_telemetry
+	]
+
 func open_for_district(district_id: String) -> void:
 	assert(not district_id.is_empty(), "FATAL: [StickyOrderPad] Cannot open order pad with empty district_id.")
 	_active_district_id = district_id
+	_current_page_index = 0
 	_apply_sticky_note_skins()
 	_sync_simulation_data()
 	_select_where_by_id(district_id)
@@ -196,9 +254,142 @@ func _get_world_state() -> Dictionary:
 func _center_on_screen() -> void:
 	var vp_rect := get_viewport_rect()
 	var pad_size := size
-	if pad_size.x <= 0 or pad_size.y <= 0:
-		pad_size = get_combined_minimum_size()
-	global_position = (vp_rect.size - pad_size) * 0.5
+	if pad_size.x <= 0.0 or pad_size.y <= 0.0:
+		pad_size = custom_minimum_size
+	var target_x: float = (vp_rect.size.x - pad_size.x) * 0.5
+	var target_y: float = (vp_rect.size.y - pad_size.y) * 0.5
+	var max_x: float = maxf(16.0, vp_rect.size.x - pad_size.x - 16.0)
+	var max_y: float = maxf(16.0, vp_rect.size.y - pad_size.y - 16.0)
+	global_position = Vector2(
+		clampf(target_x, 16.0, max_x),
+		clampf(target_y, 16.0, max_y)
+	)
+
+## Computes fixed page grid capacity from stationery dimensions vs viewport and locks outer pad dimensions
+func _recompute_fixed_page_geometry() -> void:
+	var vp_size: Vector2 = get_viewport_rect().size
+	if vp_size.x <= 1.0 or vp_size.y <= 1.0:
+		vp_size = Vector2(1280.0, 720.0)
+
+	var max_pad_w: float = maxf(_slot_dimensions.x + (_outer_padding * 2.0), vp_size.x - VIEWPORT_MARGIN)
+	var max_pad_h: float = maxf(_slot_dimensions.y + HEADER_HEIGHT_RESERVE + PAGENAV_HEIGHT_RESERVE + BUTTONBOX_HEIGHT_RESERVE + (_outer_padding * 2.0), vp_size.y - VIEWPORT_MARGIN)
+
+	var avail_grid_w: float = max_pad_w - (_outer_padding * 2.0)
+	var avail_grid_h: float = max_pad_h - (_outer_padding * 2.0) - HEADER_HEIGHT_RESERVE - PAGENAV_HEIGHT_RESERVE - BUTTONBOX_HEIGHT_RESERVE - (GRID_SEPARATION * 3.0)
+
+	var fit_cols: int = int(floor((avail_grid_w + GRID_SEPARATION) / (_slot_dimensions.x + GRID_SEPARATION)))
+	_cols_per_page = clampi(fit_cols, 1, MAX_GRID_COLUMNS)
+
+	var max_rows_needed: int = int(ceil(float(TOTAL_SLOT_COUNT) / float(_cols_per_page)))
+	var fit_rows: int = int(floor((avail_grid_h + GRID_SEPARATION) / (_slot_dimensions.y + GRID_SEPARATION)))
+	_rows_per_page = clampi(fit_rows, 1, max_rows_needed)
+
+	notes_grid.columns = _cols_per_page
+
+	for slot in _get_ordered_slots():
+		slot.custom_minimum_size = _slot_dimensions
+		slot.size = _slot_dimensions
+		slot.clip_contents = true
+		slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		slot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+
+	var grid_w: float = (_cols_per_page * _slot_dimensions.x) + (maxi(0, _cols_per_page - 1) * GRID_SEPARATION)
+	var grid_h: float = (_rows_per_page * _slot_dimensions.y) + (maxi(0, _rows_per_page - 1) * GRID_SEPARATION)
+	var multi_page_possible: bool = (_cols_per_page * _rows_per_page) < TOTAL_SLOT_COUNT
+
+	var fixed_w: float = grid_w + (_outer_padding * 2.0)
+	var fixed_h: float = grid_h + (_outer_padding * 2.0) + HEADER_HEIGHT_RESERVE + BUTTONBOX_HEIGHT_RESERVE + (GRID_SEPARATION * 2.0)
+	if multi_page_possible:
+		fixed_h += PAGENAV_HEIGHT_RESERVE + GRID_SEPARATION
+
+	var locked_size := Vector2(fixed_w, fixed_h)
+	custom_minimum_size = locked_size
+	size = locked_size
+
+	_rebuild_slot_pages()
+
+func _rebuild_slot_pages() -> void:
+	_slot_pages.clear()
+	var slots_per_page: int = maxi(1, _cols_per_page * _rows_per_page)
+	var active_slots: Array[PanelContainer] = []
+	for s in _get_ordered_slots():
+		if bool(_verb_slot_enabled.get(s, true)):
+			active_slots.append(s)
+
+	if active_slots.is_empty():
+		_slot_pages.append([])
+	else:
+		var idx: int = 0
+		while idx < active_slots.size():
+			var page_slice: Array[PanelContainer] = []
+			for _k in range(slots_per_page):
+				if idx < active_slots.size():
+					page_slice.append(active_slots[idx])
+					idx += 1
+			_slot_pages.append(page_slice)
+
+	_current_page_index = clampi(_current_page_index, 0, maxi(0, _slot_pages.size() - 1))
+	_apply_current_page()
+
+func _apply_current_page() -> void:
+	var total_pages: int = maxi(1, _slot_pages.size())
+	var current_page_slots: Array = _slot_pages[_current_page_index] if _current_page_index < _slot_pages.size() else []
+
+	for s in _get_ordered_slots():
+		s.visible = current_page_slots.has(s)
+
+	var is_multi_page: bool = total_pages > 1
+	var is_last_page: bool = (_current_page_index >= total_pages - 1)
+
+	page_nav.visible = is_multi_page
+	if is_multi_page:
+		btn_prev_page.disabled = (_current_page_index <= 0)
+		btn_next_page.disabled = is_last_page
+		lbl_page_counter.text = "%s %d / %d" % [tr("UI_LBL_PAGE_COUNTER"), _current_page_index + 1, total_pages]
+
+	# Submit / Pin / Discard buttons sit on the final page when spread across multiple pages
+	button_box.visible = (not is_multi_page) or is_last_page
+
+func _on_prev_page_pressed() -> void:
+	if _current_page_index > 0:
+		_current_page_index -= 1
+		_apply_current_page()
+
+func _on_next_page_pressed() -> void:
+	if _current_page_index < _slot_pages.size() - 1:
+		_current_page_index += 1
+		_apply_current_page()
+
+## Enforces text wrapping and prevents any control from expanding past its stationery slot width
+func _enforce_wrapping_recursive(node: Node) -> void:
+	if node is Label:
+		var lbl := node as Label
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.custom_minimum_size.x = 0.0
+	elif node is OptionButton:
+		var opt := node as OptionButton
+		opt.fit_to_longest_item = false
+		opt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		opt.clip_text = false
+		opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		opt.custom_minimum_size.x = 0.0
+	elif node is Button:
+		var btn := node as Button
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if btn != btn_close and btn != btn_prev_page and btn != btn_next_page:
+			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	elif node is LineEdit:
+		var le := node as LineEdit
+		le.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		le.custom_minimum_size.x = 0.0
+	elif node is SpinBox:
+		var sb := node as SpinBox
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.custom_minimum_size.x = 0.0
+
+	for child in node.get_children():
+		_enforce_wrapping_recursive(child)
 
 ## Populates verbs dynamically from controller
 func _populate_default_verbs() -> void:
@@ -288,23 +479,22 @@ func _apply_form_layout_for_verb(verb_token: String, preserve_cascade_selection:
 					_opt_cascade.select(default_idx)
 				layout = DirectiveComposerControllerScript.resolve_effective_form_layout(verb_token, _get_selected_cascade_params())
 
+	_verb_slot_enabled[slot_action] = true
+	_verb_slot_enabled[slot_actor] = true
+
 	# 1. Target Slot (Commodity / Entity / Obligation)
 	var target_cfg: Dictionary = layout.get("target_section", {})
-	var target_visible: bool = bool(target_cfg.get("visible", true))
-	slot_target.visible = target_visible
+	_verb_slot_enabled[slot_target] = bool(target_cfg.get("visible", true))
 
 	if lbl_hdr_target and target_cfg.has("label_token"):
-		var token: String = str(target_cfg["label_token"])
-		lbl_hdr_target.text = tr(token)
+		lbl_hdr_target.text = tr(str(target_cfg["label_token"]))
 
 	# 2. Scalar Slot (Amount / Duration)
 	var amount_cfg: Dictionary = layout.get("amount_section", {})
-	var amount_visible: bool = bool(amount_cfg.get("visible", true))
-	slot_scalar.visible = amount_visible
+	_verb_slot_enabled[slot_scalar] = bool(amount_cfg.get("visible", true))
 
 	if lbl_hdr_scalar and amount_cfg.has("label_token"):
-		var token: String = str(amount_cfg["label_token"])
-		lbl_hdr_scalar.text = tr(token)
+		lbl_hdr_scalar.text = tr(str(amount_cfg["label_token"]))
 
 	spin_amount.min_value = float(amount_cfg.get("min_value", 1.0))
 	spin_amount.max_value = float(amount_cfg.get("max_value", 999.0))
@@ -323,35 +513,29 @@ func _apply_form_layout_for_verb(verb_token: String, preserve_cascade_selection:
 
 	# 3. Location Slot
 	var loc_cfg: Dictionary = layout.get("location_section", {})
-	slot_location.visible = bool(loc_cfg.get("visible", true))
+	_verb_slot_enabled[slot_location] = bool(loc_cfg.get("visible", true))
 
 	if lbl_hdr_location and loc_cfg.has("label_token"):
-		var token: String = str(loc_cfg["label_token"])
-		lbl_hdr_location.text = tr(token)
+		lbl_hdr_location.text = tr(str(loc_cfg["label_token"]))
 
 	# 4. Contact Selector
 	var contact_cfg: Dictionary = layout.get("contact_section", {})
 	opt_contact.visible = bool(contact_cfg.get("visible", false))
 
 	# 5. Telemetry Slot
-	slot_telemetry.visible = DirectiveComposerControllerScript.should_show_telemetry(verb_token)
+	_verb_slot_enabled[slot_telemetry] = DirectiveComposerControllerScript.should_show_telemetry(verb_token)
+
+	_rebuild_slot_pages()
 
 ## Ingests simulation state and populates form elements
 func _sync_simulation_data() -> void:
 	var ws: Dictionary = _get_world_state()
 
-	# 1. Responsible Party (Actor Slot from canonical crew residents)
 	_populate_actor_options(ws)
-
-	# 2. Target Items & Category Drill-Down (Target Slot)
 	_refresh_targets_for_active_verb(ws)
-
-	# 3. Location Options (Location Slot)
 	_refresh_where_filters_for_active_verb()
 	_cached_locations = DirectiveComposerControllerScript.build_locations_cache(_get_active_verb(), _active_district_id, ws)
 	_apply_location_filter()
-
-	# 4. Contacts
 	_refresh_contact_options()
 
 func _refresh_rail_options(ws: Dictionary, rail_cfg: Dictionary = {}) -> void:
@@ -430,8 +614,7 @@ func _populate_category_options() -> void:
 	opt_category.clear()
 
 	var categories := DirectiveComposerControllerScript.extract_target_categories(_cached_targets_for_verb)
-	
-	# Index 0: ALL
+
 	opt_category.add_item(tr("UI_CAT_ALL"), 0)
 	opt_category.set_item_metadata(0, "ALL")
 
@@ -567,6 +750,7 @@ func _on_verb_selected(_idx: int) -> void:
 		_target_search_edit.text = ""
 	if _location_search_edit:
 		_location_search_edit.text = ""
+	_current_page_index = 0
 	var verb := _get_active_verb()
 	var ws: Dictionary = _get_world_state()
 	_apply_form_layout_for_verb(verb)
@@ -619,9 +803,9 @@ func _recalculate_estimate() -> void:
 
 	var ws: Dictionary = _get_world_state()
 	var est_data: Dictionary = DirectiveComposerControllerScript.calculate_estimate_with_intel(
-		qty, 
-		target_meta, 
-		location_meta, 
+		qty,
+		target_meta,
+		location_meta,
 		ws
 	)
 
@@ -714,6 +898,7 @@ func _prepare_next_order_carrying_over_actor() -> void:
 	if opt_contact != null and opt_contact.item_count > 0:
 		opt_contact.select(0)
 
+	_current_page_index = 0
 	_apply_form_layout_for_verb(_get_active_verb())
 
 	if opt_who != null and opt_who.item_count > 0 and carried_actor_id != null:
@@ -738,7 +923,7 @@ func _get_active_verb() -> String:
 func _apply_sticky_note_skins() -> void:
 	var composer_path: String = ShellRegistryScript.get_active_order_composer_manifest_path()
 	assert(FileAccess.file_exists(composer_path), "FATAL: [StickyOrderPad] Composer manifest missing: %s" % composer_path)
-	
+
 	var composer_file := FileAccess.open(composer_path, FileAccess.READ)
 	assert(composer_file != null, "FATAL: [StickyOrderPad] Cannot read composer manifest: %s" % composer_path)
 	var composer_manifest = JSON.parse_string(composer_file.get_as_text())
@@ -755,8 +940,19 @@ func _apply_sticky_note_skins() -> void:
 	def_file.close()
 	assert(def_json is Dictionary, "FATAL: [StickyOrderPad] Stationery definition is not a valid JSON Dictionary: %s" % def_path)
 
+	var raw_dims = def_json.get("dimensions", null)
+	assert(raw_dims is Array and raw_dims.size() >= 2,
+		"FATAL: [StickyOrderPad] Stationery definition missing valid 'dimensions' [w, h]: %s" % def_path)
+	var dim_w: float = float(raw_dims[0])
+	var dim_h: float = float(raw_dims[1])
+	assert(dim_w > 0.0 and dim_h > 0.0,
+		"FATAL: [StickyOrderPad] Stationery definition has non-positive 'dimensions': %s (%s)" % [str(raw_dims), def_path])
+	_slot_dimensions = Vector2(dim_w, dim_h)
+
 	var corner_radius: int = int(def_json.get("corner_radius", 2))
 	var padding: int = int(def_json.get("padding", 8))
+	_outer_padding = float(padding)
+
 	var border_conf: Dictionary = def_json.get("border", {})
 	var border_width: int = int(border_conf.get("width", 1))
 	var border_color := Color(str(border_conf.get("color", "#4a4a4a")))
@@ -779,6 +975,8 @@ func _apply_sticky_note_skins() -> void:
 	var header_node := get_node_or_null("VBox/Header")
 	if header_node != null:
 		_apply_ink_color_recursive(header_node, RETRO_THEME.color_page_bg)
+	if page_nav != null:
+		_apply_ink_color_recursive(page_nav, RETRO_THEME.color_page_bg)
 
 	var node_palette_keys: Dictionary = composer_manifest.get("palette_slots", {})
 	assert(!node_palette_keys.is_empty(), "FATAL: [StickyOrderPad] Composer manifest missing 'palette_slots' mapping.")
@@ -810,6 +1008,9 @@ func _apply_sticky_note_skins() -> void:
 
 		_apply_ink_color_recursive(p, ink_color)
 
+	_recompute_fixed_page_geometry()
+	_enforce_wrapping_recursive(self)
+
 func _apply_ink_color_recursive(node: Node, ink_color: Color) -> void:
 	if node is Label:
 		node.add_theme_color_override("font_color", ink_color)
@@ -836,7 +1037,7 @@ func _apply_ink_color_recursive(node: Node, ink_color: Color) -> void:
 		_apply_ink_color_recursive(child, ink_color)
 
 func _ensure_dynamic_filter_controls() -> void:
-	var action_vbox := get_node_or_null("VBox/NotesGrid/Slot_Action/VBox") as VBoxContainer
+	var action_vbox := get_node_or_null("VBox/NotesGrid/Slot_Action/SlotScroll/VBox") as VBoxContainer
 	if action_vbox != null and _opt_cascade == null:
 		_lbl_cascade = Label.new()
 		_lbl_cascade.visible = false
@@ -847,7 +1048,7 @@ func _ensure_dynamic_filter_controls() -> void:
 		_opt_cascade.item_selected.connect(_on_cascade_selected)
 		action_vbox.add_child(_opt_cascade)
 
-	var target_vbox := get_node_or_null("VBox/NotesGrid/Slot_Target/VBox") as VBoxContainer
+	var target_vbox := get_node_or_null("VBox/NotesGrid/Slot_Target/SlotScroll/VBox") as VBoxContainer
 	if target_vbox != null and _target_search_edit == null:
 		_target_search_edit = LineEdit.new()
 		_target_search_edit.placeholder_text = tr("UI_SEARCH_FILTER")
@@ -856,7 +1057,7 @@ func _ensure_dynamic_filter_controls() -> void:
 		target_vbox.add_child(_target_search_edit)
 		target_vbox.move_child(_target_search_edit, opt_target.get_index())
 
-	var loc_vbox := get_node_or_null("VBox/NotesGrid/Slot_Location/VBox") as VBoxContainer
+	var loc_vbox := get_node_or_null("VBox/NotesGrid/Slot_Location/SlotScroll/VBox") as VBoxContainer
 	if loc_vbox != null and _location_search_edit == null:
 		_location_search_edit = LineEdit.new()
 		_location_search_edit.placeholder_text = tr("UI_SEARCH_FILTER")
@@ -868,7 +1069,7 @@ func _ensure_dynamic_filter_controls() -> void:
 		loc_vbox.add_child(_location_search_edit)
 		loc_vbox.move_child(_location_search_edit, opt_where.get_index())
 
-	var actor_vbox := get_node_or_null("VBox/NotesGrid/Slot_Actor/VBox") as VBoxContainer
+	var actor_vbox := get_node_or_null("VBox/NotesGrid/Slot_Actor/SlotScroll/VBox") as VBoxContainer
 	if actor_vbox != null and _lbl_standing_warning == null:
 		_lbl_standing_warning = Label.new()
 		_lbl_standing_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -918,6 +1119,7 @@ func _refresh_standing_order_warning() -> void:
 func _on_drag_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.is_pressed():
+			move_to_front()
 			_is_dragging = true
 			_drag_offset = global_position - get_global_mouse_position()
 			accept_event()
