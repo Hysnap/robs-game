@@ -2,27 +2,16 @@
   "_meta": {
     "era": "1870-1914",
     "region": "United Kingdom",
-    "version": "1.0.0",
-    "description": "Victorian and Edwardian UK (1870-1914) municipal clustering scales, Bank Holidays Act 1871 calendar, Municipal Corporation, Poor Law Union, Voluntary Infirmary, GPO, and Friendly Societies."
-  },
-  "hierarchy_scales": {
-    "blocks_per_borough": 90,
-    "neighbourhood_block_span": 16
+    "version": "2.0.0",
+    "description": "Victorian and Edwardian UK (1870-1914) civic hierarchy delta overlay (deep-merged onto core/spatial/society/civic_hierarchy.json)."
   },
   "borough_clustering": {
-    "allocation_model": "uk_concentric_organic",
-    "target_population_per_ward": 25000.0,
-    "core_radius_ratio": 0.22,
-    "cardinal_sectors": 4,
     "outer_ring_angle_offset_deg": 60.0,
     "central_core_borough": {
-      "borough_id": "BOROUGH_CORE",
       "display_name": "Municipal Corporation & Central Ward"
     }
   },
   "holiday_calendar": {
-    "non_working_days_of_week": [7],
-    "banking_non_working_days_of_week": [7],
     "rules": [
       {
         "id": "GOOD_FRIDAY",
@@ -75,7 +64,6 @@
     ]
   },
   "institutions": {
-    "default_civic_org_id": "ORG:CIVIC",
     "seeded_organizations": [
       {
         "org_id": "ORG:CIVIC",
@@ -352,26 +340,7 @@
       ]
     }
   },
-  "anchor_controls": {
-    "default_spatial_radius_m": 2500.0,
-    "prefer_same_district": true,
-    "dole_civic_categories": ["JOBCENTRE", "LOCAL_GOVERNMENT"],
-    "fallback_establishment_id": 1,
-    "school_categories": {
-      "CHILD": "PRIMARY_SCHOOL",
-      "STUDENT": "SECONDARY_SCHOOL",
-      "HIGHER_ED_STUDENT": "UNIVERSITY_OR_POLYTECHNIC"
-    },
-    "category_aliases": {
-      "CLINIC": ["HOSPITAL", "GP_SURGERY"],
-      "TOWN_HALL": ["LOCAL_GOVERNMENT"],
-      "COURT": ["MAGISTRATES_COURT"]
-    }
-  },
   "wealth_bracket_rules": {
-    "initial_wealth_bracket": 2,
-    "recalculation_mode": "RESIDENT_EARNINGS_AND_DEPENDENTS",
-    "dependent_weight": 0.25,
     "brackets": [
       {
         "bracket_id": 1,
@@ -391,58 +360,25 @@
       }
     ]
   },
-  "labor_allocation_controls": {
-    "labor_allocation_mode": "RESIDENT_TO_JOB",
-    "consolidate_existing_employers_first": false,
-    "leave_unfilled_slots_vacant": true
-  },
   "org_leadership_rules": {
-    "management_clearance_threshold": 0.85,
-    "executive_clearance_threshold": 1.0,
-    "management_authority_mask": 1,
-    "executive_authority_mask": 3,
-    "backfill_min_compensation_rate": 4.5,
-    "backfill_authority_mask": 2
+    "backfill_min_compensation_rate": 0.045
   },
   "civic_schedules": {
     "authority_org_id": "ORG:POOR_LAW_UNION",
     "unemployment_sign_on": {
-      "cohort_count": 5,
-      "cohort_weekdays": [1, 2, 3, 4, 5],
       "recurrence_days": 7,
       "giro_settlement_working_days": 0,
-      "sign_on_location_category": "JOBCENTRE",
       "giro_encash_location_category": "JOBCENTRE"
     },
     "state_pension": {
-      "weekday": 5,
-      "recurrence_days": 7,
-      "encash_location_category": "POST_OFFICE"
+      "weekday": 5
     },
     "employer_default_paydays": {
       "WEEKLY": { "weekday": 6, "recurrence_days": 7 },
-      "FORTNIGHTLY": { "weekday": 6, "recurrence_days": 14 },
-      "MONTHLY": { "rule": "LAST_WORKING_DAY", "recurrence_days": 28 }
+      "FORTNIGHTLY": { "weekday": 6, "recurrence_days": 14 }
     }
   },
   "postal_rules": {
-    "classes": {
-      "FIRST_CLASS": {
-        "label_token": "UI_POST_FIRST_CLASS",
-        "is_physical": true,
-        "stamps_commodity_id": "POSTAGE_STAMP_1ST"
-      },
-      "SECOND_CLASS": {
-        "label_token": "UI_POST_SECOND_CLASS",
-        "is_physical": true,
-        "stamps_commodity_id": "POSTAGE_STAMP_2ND"
-      },
-      "ELECTRONIC_NOTICE": {
-        "label_token": "UI_POST_ELECTRONIC_NOTICE",
-        "is_physical": false,
-        "stamps_commodity_id": ""
-      }
-    },
     "era_schedules": [
       {
         "valid_from_year": 1840,
