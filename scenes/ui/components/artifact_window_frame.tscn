@@ -1,0 +1,38 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/components/artifact_window_frame.gd" id="1_artifact_frame"]
+
+[node name="ArtifactWindowFrame" type="PanelContainer"]
+custom_minimum_size = Vector2(400, 480)
+offset_right = 400.0
+offset_bottom = 480.0
+script = ExtResource("1_artifact_frame")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HeaderBar" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DragHandle" type="Label" parent="Layout/HeaderBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="BtnPopOut" type="Button" parent="Layout/HeaderBar"]
+custom_minimum_size = Vector2(64, 24)
+layout_mode = 2
+focus_mode = 0
+
+[node name="BtnClose" type="Button" parent="Layout/HeaderBar"]
+custom_minimum_size = Vector2(26, 24)
+layout_mode = 2
+focus_mode = 0
+text = "X"
+
+[node name="ContentHost" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3

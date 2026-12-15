@@ -11,7 +11,7 @@
         {
           "id": "btn_back",
           "type": "BUTTON",
-          "font_size": 8,
+          "font_size": 12,
           "token": "UI_BTN_BACK_DOSSIER",
           "action_signal": "action_clicked",
           "emit_args": "\"open_dossier\", {}"
@@ -39,12 +39,12 @@
     {
       "id": "units_directory",
       "header_token": "UI_HDR_STREET_PROPERTIES",
-      "font_size": 8,
+      "font_size": 12,
       "rows": [
         {
           "id": "street_units",
           "type": "LINKED_LIST",
-          "font_size": 8,
+          "font_size": 12,
           "field": "units_summary",
           "key_field": "establishment_id",
           "label_field": "unit_door_number",

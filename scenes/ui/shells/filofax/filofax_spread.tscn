@@ -20,23 +20,35 @@ theme_override_constants/separation = 4
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 
-[node name="LeftPageFrame" type="PanelContainer" parent="SpreadHBox" unique_id=1320085799]
+[node name="BinderColumn" type="VBoxContainer" parent="SpreadHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="BinderSpread" type="HBoxContainer" parent="SpreadHBox/BinderColumn"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="LeftPageFrame" type="PanelContainer" parent="SpreadHBox/BinderColumn/BinderSpread" unique_id=1320085799]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ContentSlot" type="ScrollContainer" parent="SpreadHBox/LeftPageFrame" unique_id=544504675]
+[node name="ContentSlot" type="Control" parent="SpreadHBox/BinderColumn/BinderSpread/LeftPageFrame" unique_id=544504675]
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
 
-[node name="RingSpine" type="VBoxContainer" parent="SpreadHBox" unique_id=1755521370]
+[node name="RingSpine" type="VBoxContainer" parent="SpreadHBox/BinderColumn/BinderSpread" unique_id=1755521370]
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 alignment = 1
 
-[node name="SpineArt" type="Label" parent="SpreadHBox/RingSpine" unique_id=1072454846]
+[node name="SpineArt" type="Label" parent="SpreadHBox/BinderColumn/BinderSpread/RingSpine" unique_id=1072454846]
 layout_mode = 2
 size_flags_vertical = 3
 text = "○
@@ -50,14 +62,41 @@ text = "○
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RightPageFrame" type="PanelContainer" parent="SpreadHBox" unique_id=1486308817]
+[node name="RightPageFrame" type="PanelContainer" parent="SpreadHBox/BinderColumn/BinderSpread" unique_id=1486308817]
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ActionSlot" type="ScrollContainer" parent="SpreadHBox/RightPageFrame" unique_id=963819158]
+[node name="RightPageViewport" type="Control" parent="SpreadHBox/BinderColumn/BinderSpread/RightPageFrame"]
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
+
+[node name="RightPageSlot" type="VBoxContainer" parent="SpreadHBox/BinderColumn/BinderSpread/RightPageFrame/RightPageViewport"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+theme_override_constants/separation = 6
+
+[node name="PageNavFooter" type="HBoxContainer" parent="SpreadHBox/BinderColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnPrevPage" type="Button" parent="SpreadHBox/BinderColumn/PageNavFooter"]
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+focus_mode = 0
+
+[node name="LblPageCounter" type="Label" parent="SpreadHBox/BinderColumn/PageNavFooter"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnNextPage" type="Button" parent="SpreadHBox/BinderColumn/PageNavFooter"]
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+focus_mode = 0

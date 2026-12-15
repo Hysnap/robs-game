@@ -1,0 +1,42 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/shells/apple2/apple2_order_shell.gd" id="1_a2_order_shell"]
+
+[node name="Apple2OrderShell" type="PanelContainer"]
+custom_minimum_size = Vector2(360, 500)
+offset_right = 360.0
+offset_bottom = 500.0
+script = ExtResource("1_a2_order_shell")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BezelStrip" type="PanelContainer" parent="Layout"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+
+[node name="HeaderBar" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DragHandle" type="Label" parent="Layout/HeaderBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="BtnClose" type="Button" parent="Layout/HeaderBar"]
+custom_minimum_size = Vector2(26, 24)
+layout_mode = 2
+text = "X"
+
+[node name="ScreenFrame" type="PanelContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ActionSlot" type="ScrollContainer" parent="Layout/ScreenFrame"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0

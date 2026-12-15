@@ -7,7 +7,7 @@
   "inbox_manifest": "res://data_modules/core/ui_schemas/stationary/manifests/filofax_1984_inbox.json",
   "order_composer_manifest": "res://data_modules/core/ui_schemas/stationary/manifests/filofax_1984_order_pad.json",
   "default_theme_profile": "classic_1984_oxblood",
-  "window_size": [980, 560],
-  "order_shell_window_size": [380, 520],
+  "window_size": [902, 816],
+  "order_shell_window_size": [520, 380],
   "supports_customizer": true
 }

@@ -3,37 +3,56 @@ class_name FilofaxSpread
 extends PanelContainer
 
 const RETRO_THEME = preload("res://scenes/ui/shell_host/retro_theme.gd")
-const StickyOrderPadScene = preload("res://scenes/ui/components/sticky_order_pad.tscn")
+const ShellRegistryScript = preload("res://scenes/ui/shell_host/shell_registry.gd")
+const PageSpreadPaginatorScript = preload("res://scenes/ui/components/page_spread_paginator.gd")
 
 @onready var nav_slot: Control = $SpreadHBox/NavSlot
-@onready var content_slot: Control = $SpreadHBox/LeftPageFrame/ContentSlot
-@onready var action_slot: Control = $SpreadHBox/RightPageFrame/ActionSlot
-@onready var left_page_frame: PanelContainer = $SpreadHBox/LeftPageFrame
-@onready var right_page_frame: PanelContainer = $SpreadHBox/RightPageFrame
+@onready var left_page_frame: PanelContainer = $SpreadHBox/BinderColumn/BinderSpread/LeftPageFrame
+@onready var content_slot: Control = $SpreadHBox/BinderColumn/BinderSpread/LeftPageFrame/ContentSlot
+@onready var right_page_frame: PanelContainer = $SpreadHBox/BinderColumn/BinderSpread/RightPageFrame
+@onready var right_page_slot: VBoxContainer = $SpreadHBox/BinderColumn/BinderSpread/RightPageFrame/RightPageViewport/RightPageSlot
+@onready var btn_prev_page: Button = $SpreadHBox/BinderColumn/PageNavFooter/BtnPrevPage
+@onready var lbl_page_counter: Label = $SpreadHBox/BinderColumn/PageNavFooter/LblPageCounter
+@onready var btn_next_page: Button = $SpreadHBox/BinderColumn/PageNavFooter/BtnNextPage
 
-var _directive_modal: Control = null
+var _paginator: PageSpreadPaginator = null
 
 func _ready() -> void:
 	RETRO_THEME.load_all_catalog_profiles("filofax")
 	RETRO_THEME.register_theme_listener(apply_visual_skin)
 	apply_visual_skin()
-	_setup_era_modal()
+	_setup_paginator()
 
 func _exit_tree() -> void:
 	RETRO_THEME.unregister_theme_listener(apply_visual_skin)
 
-func _setup_era_modal() -> void:
-	if _directive_modal == null:
-		_directive_modal = StickyOrderPadScene.instantiate() as Control
-		_directive_modal.visible = false
-		_directive_modal.z_index = 25
-		add_child(_directive_modal)
+func _setup_paginator() -> void:
+	var layout_mode: String = ShellRegistryScript.get_active_layout_mode()
+	match layout_mode:
+		"FIXED_PAGE_SPREAD":
+			_paginator = PageSpreadPaginatorScript.new()
+			_paginator.name = "PageSpreadPaginator"
+			add_child(_paginator)
+			_paginator.configure(
+				content_slot,
+				right_page_slot,
+				layout_mode,
+				btn_prev_page,
+				btn_next_page,
+				lbl_page_counter
+			)
+		_:
+			assert(false, "FATAL: [FilofaxSpread] Unsupported layout_mode '%s' for FilofaxSpread." % layout_mode)
 
-## Contract method for ViewHost to retrieve whatever input composer this era uses
-func get_directive_modal() -> Control:
-	if _directive_modal == null:
-		_setup_era_modal()
-	return _directive_modal
+## Restores any right-page parked nodes before ViewHost rebinds or swaps the active content view
+func prepare_for_rebind() -> void:
+	if is_instance_valid(_paginator):
+		_paginator.prepare_for_rebind()
+
+## Triggers a deferred pagination reflow after a mounted view finishes bind_data()
+func refresh_pagination() -> void:
+	if is_instance_valid(_paginator):
+		_paginator.schedule_reflow()
 
 func apply_visual_skin() -> void:
 	add_theme_stylebox_override("panel", RETRO_THEME.create_cover_style())
@@ -45,19 +64,17 @@ func apply_visual_skin() -> void:
 
 func get_slot(slot_name: String) -> Control:
 	match slot_name.to_upper():
-		"MODAL", "COMPOSER", "DIRECTIVE_MODAL":
-			return get_directive_modal()
 		"NAV":
 			if nav_slot != null:
 				return nav_slot
 			return get_node_or_null("SpreadHBox/NavSlot") as Control
-		"CONTENT", "DOSSIER", "MAIN":
+		"CONTENT", "DOSSIER", "MAIN", "PAGE_LEFT":
 			if content_slot != null:
 				return content_slot
-			return get_node_or_null("SpreadHBox/LeftPageFrame/ContentSlot") as Control
-		"ACTION", "PLANNER", "RIGHT":
-			if action_slot != null:
-				return action_slot
-			return get_node_or_null("SpreadHBox/RightPageFrame/ActionSlot") as Control
+			return get_node_or_null("SpreadHBox/BinderColumn/BinderSpread/LeftPageFrame/ContentSlot") as Control
+		"PAGE_RIGHT", "RIGHT":
+			if right_page_slot != null:
+				return right_page_slot
+			return get_node_or_null("SpreadHBox/BinderColumn/BinderSpread/RightPageFrame/RightPageViewport/RightPageSlot") as Control
 		_:
 			return get_node_or_null(slot_name) as Control

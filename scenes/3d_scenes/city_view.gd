@@ -11,6 +11,7 @@ extends Node3D
 
 const ViewHostScript = preload("res://scenes/ui/shell_host/view_host.gd")
 const UIActionCommandScript = preload("res://scenes/ui/shell_host/ui_action_command.gd")
+const WorkspaceMountManagerScript = preload("res://scenes/ui/shell_host/workspace_mount_manager.gd")
 const ShellRegistryScript = preload("res://scenes/ui/shell_host/shell_registry.gd")
 const OperationsControllerScript = preload("res://systems/operations_controller.gd")
 const DesktopSlipStackScene = preload("res://scenes/ui/feedback/desktop_slip_stack.tscn")
@@ -21,6 +22,7 @@ const SkyEnvironmentControllerScript = preload("res://scripts/world/sky_environm
 const TurnProgressBannerScript = preload("res://scenes/ui/components/turn_progress_banner.gd")
 
 var view_host: ViewHost = null
+var workspace_mount_manager: WorkspaceMountManager = null
 var order_shell: Control = null
 var shell_customizer: Control = null
 var feedback_inbox: Control = null
@@ -52,7 +54,13 @@ func _ready() -> void:
 	_sky_controller.bind_nodes(world_environment, sun_light)
 	_setup_turn_progress_banner()
 
-	# 1. Mount Presenter Host inside OuterShell
+	# 1. Mount WorkspaceMountManager & Presenter Host inside OuterShell
+	if workspace_canvas != null:
+		workspace_mount_manager = WorkspaceMountManagerScript.new()
+		workspace_mount_manager.name = "WorkspaceMountManager"
+		add_child(workspace_mount_manager)
+		workspace_mount_manager.configure(workspace_canvas)
+
 	if outer_shell != null:
 		view_host = ViewHostScript.new()
 		view_host.shell_node = outer_shell
@@ -124,9 +132,11 @@ func _exit_tree() -> void:
 			_turn_banner.finish_turn()
 		_turn_banner.queue_free()
 		_turn_banner = null
-	if is_instance_valid(order_shell):
-		order_shell.queue_free()
-		order_shell = null
+	if is_instance_valid(workspace_mount_manager):
+		workspace_mount_manager.cleanup()
+		workspace_mount_manager = null
+	order_shell = null
+	feedback_inbox = null
 	if is_instance_valid(view_host):
 		view_host.cleanup()
 	for indicator in _district_indicators.values():
@@ -288,31 +298,29 @@ func _mount_shell_and_views(initial_domain: String, preserved_directives: Array)
 	view_host.register_view("RESIDENTIAL_DOCKET", ShellRegistryScript.instantiate_generated_view("gen_residential_docket.gd", current_year))
 	view_host.register_view("OPERATIVE_DOSSIER", ShellRegistryScript.instantiate_generated_view("gen_operative_dossier.gd", current_year))
 	
-	# D. Mount Standalone Era Order Shell & Interactive Action Planner
-	if is_instance_valid(order_shell):
-		if order_shell.get_parent() != null:
-			order_shell.get_parent().remove_child(order_shell)
-		order_shell.queue_free()
-		order_shell = null
-
+	# D. Mount Standalone Era Order Shell & Interactive Action Planner via WorkspaceMountManager
 	order_shell = ShellRegistryScript.instantiate_active_order_shell(current_year)
 	assert(order_shell != null, "FATAL: [CityView] ShellRegistry returned null order_shell.")
 
 	var order_shell_size: Vector2 = ShellRegistryScript.get_active_order_shell_window_size(current_year)
-	if order_shell.has_method("apply_window_size"):
-		order_shell.apply_window_size(order_shell_size)
-	order_shell.z_index = 12
+	var inner_header: Control = order_shell.get_node_or_null("Layout/HeaderBar") as Control
+	if inner_header != null:
+		inner_header.visible = false
 
-	if workspace_canvas != null:
-		workspace_canvas.add_child(order_shell)
-
-	if order_shell.has_signal("close_requested"):
-		order_shell.close_requested.connect(func():
-			if is_instance_valid(order_shell):
-				order_shell.visible = false
-		)
-
-	_position_order_shell_beside_workspace()
+	assert(workspace_mount_manager != null, "FATAL: [CityView] WorkspaceMountManager is not initialized.")
+	workspace_mount_manager.mount_existing_content(
+		"ORDER_SHELL",
+		order_shell,
+		{
+			"title_token": "UI_HDR_ORDER_SHELL",
+			"window_size": order_shell_size,
+			"allow_pop_out": true,
+			"dock_on_os_close": true,
+			"persistent": true,
+			"initial_position": _compute_initial_order_shell_position(order_shell_size)
+		},
+		true
+	)
 
 	var action_planner_view: Control = ShellRegistryScript.instantiate_generated_view("gen_action_planner.gd", current_year)
 	assert(order_shell.has_method("mount_view"), "FATAL: [CityView] Active order_shell missing 'mount_view' contract.")
@@ -323,12 +331,22 @@ func _mount_shell_and_views(initial_domain: String, preserved_directives: Array)
 		if action_planner_view != null and action_planner_view.has_method("add_directive"):
 			action_planner_view.add_directive(dir_item)
 
-	# E. Mount Feedback Inbox Shell onto Canvas
-	if workspace_canvas and feedback_inbox == null:
+	# E. Mount Feedback Inbox Shell via WorkspaceMountManager (single persistent instance)
+	if not workspace_mount_manager.has_artifact("FEEDBACK_INBOX"):
 		feedback_inbox = DesktopSlipStackScene.instantiate() as Control
-		feedback_inbox.visible = false
-		feedback_inbox.z_index = 15
-		workspace_canvas.add_child(feedback_inbox)
+		workspace_mount_manager.mount_existing_content(
+			"FEEDBACK_INBOX",
+			feedback_inbox,
+			{
+				"title_token": "UI_HDR_FEEDBACK_INBOX",
+				"window_size": Vector2(400.0, 520.0),
+				"allow_pop_out": true,
+				"dock_on_os_close": true,
+				"persistent": true,
+				"start_hidden": true
+			},
+			false
+		)
 
 		if game_hud != null and feedback_inbox.has_signal("stack_count_changed"):
 			feedback_inbox.stack_count_changed.connect(game_hud.update_unread_message_count)
@@ -395,6 +413,7 @@ func _on_ui_command_dispatched(command: UIActionCommandScript) -> void:
 	var context_refs: Dictionary = {
 		"action_planner": view_host.get_action_component() if view_host != null else null,
 		"shell_customizer": shell_customizer,
+		"workspace_mount_manager": workspace_mount_manager,
 		"on_shell_switch": Callable(self, "_handle_shell_switch")
 	}
 	OperationsControllerScript.dispatch_ui_command(command, view_host, context_refs)
@@ -441,26 +460,19 @@ func _toggle_workspace_visibility() -> void:
 					maxf(min_y, (vp_size.y - shell_size.y) * 0.5)
 				)
 
-		if is_instance_valid(order_shell):
-			order_shell.visible = true
-			_position_order_shell_beside_workspace()
+		if workspace_mount_manager != null and workspace_mount_manager.has_artifact("ORDER_SHELL"):
+			workspace_mount_manager.focus_artifact("ORDER_SHELL")
 
 		if view_host != null:
 			OperationsControllerScript.refresh_domain_view(view_host.get_active_domain(), view_host)
 
-func _position_order_shell_beside_workspace() -> void:
-	if not is_instance_valid(order_shell):
-		return
+func _compute_initial_order_shell_position(pad_size: Vector2) -> Vector2:
 	var vp := get_viewport()
 	if vp == null:
-		return
+		return Vector2(20.0, 60.0)
 	var vp_size: Vector2 = vp.get_visible_rect().size
 	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
-		return
-
-	var pad_size: Vector2 = order_shell.size
-	if pad_size.x <= 0.0 or pad_size.y <= 0.0:
-		pad_size = order_shell.custom_minimum_size
+		return Vector2(20.0, 60.0)
 
 	var target_x: float = 20.0
 	var target_y: float = 60.0
@@ -470,19 +482,20 @@ func _position_order_shell_beside_workspace() -> void:
 
 	var max_x: float = maxf(20.0, vp_size.x - pad_size.x - 20.0)
 	var max_y: float = maxf(60.0, vp_size.y - pad_size.y - 20.0)
-	order_shell.global_position = Vector2(
+	return Vector2(
 		clampf(target_x, 20.0, max_x),
 		clampf(target_y, 60.0, max_y)
 	)
 
 func _toggle_feedback_inbox_visibility() -> void:
-	if feedback_inbox == null or workspace_canvas == null:
+	if workspace_mount_manager == null or workspace_canvas == null:
+		return
+	if not workspace_mount_manager.has_artifact("FEEDBACK_INBOX"):
 		return
 
-	workspace_canvas.visible = true
-	feedback_inbox.visible = not feedback_inbox.visible
-	if feedback_inbox.visible:
-		feedback_inbox.move_to_front()
+	var now_visible: bool = workspace_mount_manager.toggle_artifact_visibility("FEEDBACK_INBOX")
+	if now_visible:
+		workspace_canvas.visible = true
 
 func _setup_turn_progress_banner() -> void:
 	if _turn_banner != null and is_instance_valid(_turn_banner):

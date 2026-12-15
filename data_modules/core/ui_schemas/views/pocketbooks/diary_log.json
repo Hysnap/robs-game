@@ -8,22 +8,20 @@
     {
       "id": "signals",
       "type": "SIGNALS",
-      "signals": [
-        "action_clicked(action_code, payload)"
-      ]
+      "signals": ["action_clicked(action_code, payload)"]
     },
     {
       "id": "diary_header",
       "header_token": "UI_SEC_DISPATCH_DIARY",
       "color": "body",
-      "font_size": 8,
+      "font_size": 12,
       "rows": [
         {
           "id": "current_week",
           "field": "current_week_tick",
           "token": "UI_LBL_CURRENT_WEEK",
           "color": "body",
-          "font_size": 8,
+          "font_size": 12,
           "format": "INT",
           "autowrap": true
         },
@@ -32,7 +30,7 @@
           "field": "total_dispatched_orders",
           "token": "UI_LBL_DISPATCH_COUNT",
           "color": "body",
-          "font_size": 8,
+          "font_size": 12,
           "format": "INT",
           "autowrap": true
         }
@@ -42,13 +40,13 @@
       "id": "diary_calendar",
       "header_token": "UI_SEC_DIARY_CALENDAR",
       "color": "accent",
-      "font_size": 8,
+      "font_size": 12,
       "rows": [
         {
           "id": "calendar_nav",
           "type": "CALENDAR_NAVIGATOR",
           "field": "calendar_payload",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "action_signal": "action_clicked"
         }
@@ -57,7 +55,7 @@
     {
       "id": "inscriptions",
       "type": "INSCRIPTIONS",
-      "font_size": 8,
+      "font_size": 12,
       "color": "body",
       "header_token": "UI_SEC_DISPATCH_INSCRIPTIONS"
     }

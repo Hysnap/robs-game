@@ -28,7 +28,7 @@
     {
       "id": "employment_and_residence_section",
       "header_token": "UI_HDR_EMPLOYMENT_AND_RESIDENCE",
-      "font_size": 8,
+      "font_size": 12,
       "color": "body",
       "rows": [
         {
@@ -36,7 +36,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_OCCUPATION",
           "field": "job_display",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "autowrap": true
         },
@@ -45,7 +45,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_SHIFT",
           "field": "shift_display",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "autowrap": true
         },
@@ -54,7 +54,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_HOME_ADDRESS",
           "field": "home_address_display",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "autowrap": true
         },
@@ -63,7 +63,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_LOCAL_PUB",
           "field": "local_pub_display",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "autowrap": true
         },
@@ -72,7 +72,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_CHURCH",
           "field": "church_display",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "autowrap": true
         }
@@ -88,7 +88,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_CURRENT_LOCATION",
           "field": "current_location_name",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body"
         },
         {
@@ -96,7 +96,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_BASE_LOCATION",
           "field": "base_location_name",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body"
         },
         {
@@ -104,7 +104,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_RETURN_TO_BASE",
           "field": "return_to_base_status",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body"
         },
         {
@@ -112,7 +112,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_FATIGUE",
           "field": "fatigue_display",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body"
         },
         {
@@ -120,7 +120,7 @@
           "type": "TEXT_METRIC",
           "token": "UI_LBL_CASH_HELD",
           "field": "cash_display",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body"
         }
       ]
@@ -128,7 +128,7 @@
     {
       "id": "inventory_section",
       "header_token": "UI_HDR_PERSONAL_INVENTORY",
-      "font_size": 8,
+      "font_size": 12,
       "color": "body",
       "rows": [
         {
@@ -136,7 +136,7 @@
           "type": "ITEM_LIST",
           "token": "UI_LBL_INVENTORY_ITEMS",
           "field": "inventory_lines",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "min_height": 120
         }
@@ -145,7 +145,7 @@
     {
       "id": "family_bible_section",
       "header_token": "UI_HDR_FAMILY_BIBLE",
-      "font_size": 8,
+      "font_size": 12,
       "color": "body",
       "rows": [
         {
@@ -156,7 +156,7 @@
           "target_route": "OPEN_FAMILY_BIBLE",
           "label_field": "label",
           "sublabel_field": "summary_line",
-          "font_size": 8,
+          "font_size": 12,
           "action_signal": "item_selected",
           "autowrap": true
         }
@@ -170,14 +170,14 @@
     {
       "id": "navigation_section",
       "header_token": "UI_HDR_CREW_DOSSIER",
-      "font_size": 8,
+      "font_size": 12,
       "color": "body",
       "rows": [
         {
           "id": "op_btn_back",
           "type": "BUTTON",
           "token": "UI_BTN_BACK_ROSTER",
-          "font_size": 10,
+          "font_size": 14,
           "action_signal": "action_clicked",
           "emit_args": "\"open_roster\", {}"
         }

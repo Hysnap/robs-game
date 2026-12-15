@@ -25,7 +25,7 @@
     {
       "id": "intel_status_header",
       "header_token": "UI_HDR_SURVEY_INTELLIGENCE",
-      "font_size": 8,
+      "font_size": 12,
       "color": "body",
       "rows": [
         {
@@ -33,7 +33,7 @@
           "field": "intel_status_token",
           "type": "BADGE_STATUS",
           "format": "TOKEN",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "token": "UI_LBL_INTEL_STATUS",
           "autowrap": true
@@ -43,14 +43,14 @@
     {
       "id": "demographics_overview",
       "header_token": "UI_HDR_WARD_DEMOGRAPHICS",
-      "font_size": 8,
+      "font_size": 12,
       "color": "body",
       "rows": [
         {
           "id": "pop",
           "field": "active_population",
           "type": "TEXT_METRIC",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "format": "INT",
           "token": "UI_LBL_ACTIVE_POPULATION",
@@ -60,7 +60,7 @@
           "id": "households",
           "field": "total_households",
           "type": "TEXT_METRIC",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "format": "INT",
           "token": "UI_LBL_TOTAL_HOUSEHOLDS",
@@ -70,7 +70,7 @@
           "id": "unemployment_tier",
           "field": "unemployment_bucket_token",
           "type": "TEXT_METRIC",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "format": "TOKEN",
           "token": "UI_LBL_UNEMPLOYMENT_TIER",
@@ -80,7 +80,7 @@
           "id": "income",
           "field": "income_bucket_token",
           "type": "TEXT_METRIC",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "format": "TOKEN",
           "token": "UI_LBL_DISPOSABLE_INCOME",
@@ -91,7 +91,7 @@
     {
       "id": "civic_infrastructure",
       "header_token": "UI_HDR_CIVIC_FEATURES",
-      "font_size": 8,
+      "font_size": 12,
       "rows": [
         {
           "id": "civic_features",
@@ -111,7 +111,7 @@
     {
       "id": "residential_directory",
       "header_token": "UI_HDR_RESIDENTIAL_STREETS",
-      "font_size": 8,
+      "font_size": 12,
       "rows": [
         {
           "id": "residential_streets",
@@ -130,14 +130,14 @@
     {
       "id": "security_environment",
       "header_token": "UI_HDR_SECURITY_ENVIRONMENT",
-      "font_size": 8,
+      "font_size": 12,
       "color": "body",
       "rows": [
         {
           "id": "zhi",
           "field": "zone_health_bucket_token",
           "type": "TEXT_METRIC",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "format": "TOKEN",
           "token": "UI_LBL_ZONE_HEALTH",
@@ -147,7 +147,7 @@
           "id": "heat",
           "field": "heat_bucket_token",
           "type": "TEXT_METRIC",
-          "font_size": 8,
+          "font_size": 12,
           "color": "body",
           "format": "TOKEN",
           "token": "UI_LBL_POLICE_HEAT",
@@ -158,7 +158,7 @@
     {
       "id": "field_observations",
       "type": "INSCRIPTIONS",
-      "font_size": 8,
+      "font_size": 12,
       "color": "body",
       "header_token": "UI_SEC_FIELD_OBSERVATIONS"
     },

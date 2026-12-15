@@ -1,0 +1,87 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/components/node_board_canvas.gd" id="1_node_board"]
+
+[node name="NodeBoardCanvas" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_node_board")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="Toolbar" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblBoardTitle" type="Label" parent="Layout/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="BtnZoomOut" type="Button" parent="Layout/Toolbar"]
+custom_minimum_size = Vector2(36, 26)
+layout_mode = 2
+focus_mode = 0
+
+[node name="BtnZoomReset" type="Button" parent="Layout/Toolbar"]
+custom_minimum_size = Vector2(56, 26)
+layout_mode = 2
+focus_mode = 0
+
+[node name="BtnZoomIn" type="Button" parent="Layout/Toolbar"]
+custom_minimum_size = Vector2(36, 26)
+layout_mode = 2
+focus_mode = 0
+
+[node name="BtnFitView" type="Button" parent="Layout/Toolbar"]
+custom_minimum_size = Vector2(56, 26)
+layout_mode = 2
+focus_mode = 0
+
+[node name="CanvasFrame" type="PanelContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="CanvasViewport" type="Control" parent="Layout/CanvasFrame"]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="GraphWorld" type="Control" parent="Layout/CanvasFrame/CanvasViewport"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="EdgeLayer" type="Control" parent="Layout/CanvasFrame/CanvasViewport/GraphWorld"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="NodeLayer" type="Control" parent="Layout/CanvasFrame/CanvasViewport/GraphWorld"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="LblEmptyState" type="Label" parent="Layout/CanvasFrame/CanvasViewport"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

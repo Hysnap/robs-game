@@ -18,7 +18,7 @@ var _active_view: Control = null
 var _pages: Array = [] # Array[Array[Control]]
 var _current_spread_index: int = 0
 var _parked_right_entries: Array[Dictionary] = [] # [{node, original_parent, original_index}]
-var _paginator_hidden_nodes: Array[Control] = []
+var _paginator_hidden_nodes: Array = []
 var _reflow_queued: bool = false
 var _is_mutating_tree: bool = false
 var _last_measured_width: float = -1.0
@@ -101,21 +101,26 @@ func restore_parked_nodes() -> void:
 
 	for i in range(_parked_right_entries.size() - 1, -1, -1):
 		var entry: Dictionary = _parked_right_entries[i]
-		var node: Control = entry.get("node", null) as Control
-		var orig_parent: Node = entry.get("original_parent", null) as Node
+		var raw_node: Variant = entry.get("node", null)
+		var raw_parent: Variant = entry.get("original_parent", null)
 		var orig_index: int = int(entry.get("original_index", -1))
-		if is_instance_valid(node) and is_instance_valid(orig_parent):
-			if node.get_parent() != orig_parent:
-				if node.get_parent() != null:
-					node.get_parent().remove_child(node)
-				orig_parent.add_child(node)
-			if orig_index >= 0 and orig_index < orig_parent.get_child_count():
-				orig_parent.move_child(node, orig_index)
+		if is_instance_valid(raw_node) and is_instance_valid(raw_parent):
+			var node: Control = raw_node as Control
+			var orig_parent: Node = raw_parent as Node
+			if node != null and orig_parent != null:
+				if node.get_parent() != orig_parent:
+					if node.get_parent() != null:
+						node.get_parent().remove_child(node)
+					orig_parent.add_child(node)
+				if orig_index >= 0 and orig_index < orig_parent.get_child_count():
+					orig_parent.move_child(node, orig_index)
 	_parked_right_entries.clear()
 
-	for hidden_node in _paginator_hidden_nodes:
-		if is_instance_valid(hidden_node):
-			hidden_node.visible = true
+	for raw_hidden in _paginator_hidden_nodes:
+		if is_instance_valid(raw_hidden):
+			var hidden_node: Control = raw_hidden as Control
+			if hidden_node != null:
+				hidden_node.visible = true
 	_paginator_hidden_nodes.clear()
 
 	_is_mutating_tree = false
@@ -151,8 +156,7 @@ func _fit_active_view_to_left_slot() -> bool:
 	if target_w <= 1.0:
 		return false
 
-	var width_changed: bool = absf(_last_measured_width - target_w) > 1.0 or absf(_active_view.size.x - target_w) > 1.0
-	_active_view.size.x = target_w
+	var width_changed: bool = absf(_last_measured_width - target_w) > 1.0
 	_last_measured_width = target_w
 	return width_changed
 

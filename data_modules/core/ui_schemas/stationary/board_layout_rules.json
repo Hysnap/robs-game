@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "schema_type": "BOARD_LAYOUT_RULES",
+    "id": "default_board_layout_rules",
+    "description": "Config-driven card spacing, zoom bounds, edge-label pill clearance, and card-drag rules for NodeBoardCanvas."
+  },
+  "default_card_definition_path": "res://data_modules/core/ui_schemas/stationary/definitions/index_card.json",
+  "min_horizontal_gutter_px": 56.0,
+  "min_vertical_gutter_px": 96.0,
+  "edge_label_pill_padding": [6.0, 2.0],
+  "min_zoom": 0.2,
+  "max_zoom": 1.85,
+  "zoom_step": 0.12,
+  "fit_padding_px": 48.0,
+  "allow_card_drag": true
+}

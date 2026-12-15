@@ -7,7 +7,7 @@
   "inbox_manifest": "res://data_modules/core/ui_schemas/stationary/manifests/pocketbooks_inbox.json",
   "order_composer_manifest": "res://data_modules/core/ui_schemas/stationary/manifests/pocketbooks_order_pad.json",
   "default_theme_profile": "pocketbooks_stationers",
-  "window_size": [680, 520],
-  "order_shell_window_size": [360, 500],
+  "window_size": [964, 672],
+  "order_shell_window_size": [300, 420],
   "supports_customizer": true
 }

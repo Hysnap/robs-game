@@ -5,6 +5,7 @@ extends RefCounted
 const ShellRegistryScript = preload("res://scenes/ui/shell_host/shell_registry.gd")
 
 static var _cached_definitions: Dictionary = {} # "DEF_ID" -> Dictionary
+static var _cached_definitions_by_path: Dictionary = {} # "res://..." -> Dictionary
 static var _active_manifest: Dictionary = {}
 static var _active_manifest_path: String = ""
 
@@ -59,6 +60,23 @@ static func get_default_definition_id() -> String:
 static func get_definition(def_id: String) -> Dictionary:
 	initialize()
 	return _cached_definitions.get(def_id.to_upper(), {})
+
+## Loads and caches a specific stationery definition JSON directly by resource path (zero silent fallback)
+static func load_definition_from_path(def_path: String) -> Dictionary:
+	var clean_path: String = def_path.strip_edges()
+	assert(not clean_path.is_empty(), "FATAL: [StationeryRegistry] def_path cannot be empty.")
+	if _cached_definitions_by_path.has(clean_path):
+		return _cached_definitions_by_path[clean_path]
+
+	assert(FileAccess.file_exists(clean_path), "FATAL: [StationeryRegistry] Missing stationery definition at: %s" % clean_path)
+	var f := FileAccess.open(clean_path, FileAccess.READ)
+	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
+	assert(parsed is Dictionary and parsed.has("_meta"),
+		"FATAL: [StationeryRegistry] Malformed stationery definition JSON at: %s" % clean_path)
+
+	_cached_definitions_by_path[clean_path] = parsed
+	return parsed
 
 static func get_verb_binding(verb: String) -> Dictionary:
 	initialize()
